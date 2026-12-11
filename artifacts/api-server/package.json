@@ -1,0 +1,33 @@
+{
+  "name": "@workspace/api-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc -p tsconfig.json --noEmit",
+    "cf-typegen": "wrangler types",
+    "seed": "tsx src/seed.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
+  },
+  "dependencies": {
+    "@workspace/api-zod": "workspace:*",
+    "@workspace/db": "workspace:*",
+    "@workspace/shared-role": "workspace:*",
+    "better-auth": "^1.7.2",
+    "drizzle-orm": "catalog:",
+    "hono": "^4.9.9",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.22.0",
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "catalog:",
+    "better-sqlite3": "^12.4.1",
+    "tsx": "catalog:",
+    "vitest": "^4.1.10",
+    "wrangler": "^4.42.0"
+  }
+}

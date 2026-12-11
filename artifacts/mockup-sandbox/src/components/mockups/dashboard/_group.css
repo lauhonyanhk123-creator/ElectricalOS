@@ -1,0 +1,52 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+.el-root {
+  --bg: #f0ede8;
+  --surface: #fafaf8;
+  --surface-2: #eeeae4;
+  --surface-3: #e8e4dd;
+  --border: #d9d4ce;
+  --border-2: #cac4be;
+  --ink: #181410;
+  --ink-2: #4a4540;
+  --muted: #7a7469;
+  --muted-2: #8a8377;
+  --accent: #1b5e78;
+  --accent-bg: #e8f3f7;
+  --success: #2a6e45;
+  --warning: #b56918;
+  --danger: #c13a2a;
+  --info: #1b5e78;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+}
+
+.el-root *,
+.el-root *::before,
+.el-root *::after {
+  box-sizing: border-box;
+}
+.el-root ::selection {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.el-root h1,
+.el-root h2,
+.el-root h3 {
+  font-family: var(--font-display);
+}
+.el-root .tnum {
+  font-variant-numeric: tabular-nums;
+}

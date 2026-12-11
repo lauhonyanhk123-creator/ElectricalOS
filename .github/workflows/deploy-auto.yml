@@ -1,0 +1,18 @@
+name: Deploy (auto)
+
+# Automatic deployment on push to main via deploy-reusable.yml.
+# Add a matching `env.production` block in artifacts/api-server/wrangler.jsonc
+# and artifacts/electricalos/wrangler.jsonc plus a `production` GitHub
+# Environment holding CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID before
+# enabling auto-deploy for your primary tenant.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-production:
+    uses: ./.github/workflows/deploy-reusable.yml
+    with:
+      client: production
+      run_migrations: true
+    secrets: inherit

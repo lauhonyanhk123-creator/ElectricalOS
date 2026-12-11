@@ -1,0 +1,87 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "electricalos-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-08-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+
+  // ── Multi-client deployment ────────────────────────────────────────────
+  // ElectricalOS is single-tenant per deployment: each contractor gets their
+  // own Worker, D1 database, KV namespace and R2 bucket, configured as named
+  // Wrangler environments below (`env.<slug>`), deployed with
+  // `wrangler deploy --env <slug>`.
+  //
+  // The top-level fields below (`vars`, `d1_databases`, `kv_namespaces`,
+  // `r2_buckets`) are used by `wrangler dev` and vitest-pool-workers locally.
+  // Replace placeholder IDs with real Cloudflare resource IDs before remote deploy.
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "electricalos",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../lib/db/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "DOCS_BUCKET",
+      "bucket_name": "electricalos-docs-eu",
+      "jurisdiction": "eu"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "vars": {
+    "APP_URL": "https://app.electricalos.example.co.uk",
+    "BOOTSTRAP_ADMIN_EMAIL": "",
+    "SIGNUP_ALLOWED_EMAIL_DOMAINS": "",
+    "XERO_CLIENT_ID": "",
+    "XERO_REDIRECT_URI": "",
+    "QUICKBOOKS_CLIENT_ID": "",
+    "QUICKBOOKS_REDIRECT_URI": "",
+    "SAGE_CLIENT_ID": "",
+    "SAGE_REDIRECT_URI": "",
+    "FREEAGENT_CLIENT_ID": "",
+    "FREEAGENT_REDIRECT_URI": ""
+  },
+
+  // ── Secrets (set with `wrangler secret put <NAME> --env <slug>`, never
+  // committed) ── BETTER_AUTH_SECRET, XERO_CLIENT_SECRET,
+  // QUICKBOOKS_CLIENT_SECRET, SAGE_CLIENT_SECRET, FREEAGENT_CLIENT_SECRET.
+
+  "env": {
+    // Template for onboarding a client — copy this block, rename the key, and
+    // fill in the IDs from `wrangler d1 create`, `wrangler kv namespace create`,
+    // and `wrangler r2 bucket create`.
+    // "acme": {
+    //   "name": "electricalos-api-acme",
+    //   "account_id": "<acme's Cloudflare account id>",
+    //   "d1_databases": [
+    //     { "binding": "DB", "database_name": "electricalos", "database_id": "<...>", "migrations_dir": "../../lib/db/migrations" }
+    //   ],
+    //   "r2_buckets": [
+    //     { "binding": "DOCS_BUCKET", "bucket_name": "acme-electrical-docs", "jurisdiction": "eu" }
+    //   ],
+    //   "kv_namespaces": [
+    //     { "binding": "KV", "id": "<...>" }
+    //   ],
+    //   "vars": {
+    //     "APP_URL": "https://app.acme-electrical.co.uk",
+    //     "BOOTSTRAP_ADMIN_EMAIL": "admin@acme-electrical.co.uk",
+    //     "SIGNUP_ALLOWED_EMAIL_DOMAINS": "",
+    //     "XERO_CLIENT_ID": "", "XERO_REDIRECT_URI": "",
+    //     "QUICKBOOKS_CLIENT_ID": "", "QUICKBOOKS_REDIRECT_URI": "",
+    //     "SAGE_CLIENT_ID": "", "SAGE_REDIRECT_URI": "",
+    //     "FREEAGENT_CLIENT_ID": "", "FREEAGENT_REDIRECT_URI": ""
+    //   }
+    // }
+  }
+}

@@ -1,0 +1,124 @@
+name: EU data migration (one-off)
+
+# One-off, manually-triggered workflow to copy an existing "electricalos" D1
+# database's DATA (not schema - electricalos-eu already has the same schema
+# applied via migrations) into an EU-jurisdiction D1 database "electricalos-eu".
+#
+# Safety:
+#   - Only exports/imports D1 row data - never touches Worker bindings.
+#   - Refuses to run if electricalos-eu already has non-empty data tables.
+#   - The exported SQL dump is written only to the runner's temp directory and
+#     deleted at the end of the job.
+#   - Manual trigger only (workflow_dispatch) - never runs on push.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Confirm target schema is present
+        working-directory: artifacts/api-server
+        run: |
+          set -euo pipefail
+          COUNT=$(pnpm exec wrangler d1 execute electricalos-eu --remote --json \
+            --command "SELECT count(*) as c FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%'" \
+            | jq '.[0].results[0].c')
+          echo "electricalos-eu has $COUNT application tables"
+          if [ "$COUNT" -lt 1 ]; then
+            echo "::error::electricalos-eu has no schema yet - run 'wrangler d1 migrations apply electricalos-eu --remote' first, then re-run this workflow."
+            exit 1
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Refuse to run if electricalos-eu already has data
+        working-directory: artifacts/api-server
+        run: |
+          set -euo pipefail
+          TOTAL=$(pnpm exec wrangler d1 execute electricalos-eu --remote --json \
+            --command "SELECT (SELECT count(*) FROM clients) + (SELECT count(*) FROM jobs) + (SELECT count(*) FROM invoices) + (SELECT count(*) FROM user) as c" \
+            | jq '.[0].results[0].c')
+          echo "electricalos-eu currently has $TOTAL rows across a sample of key tables"
+          if [ "$TOTAL" -gt 0 ]; then
+            echo "::error::electricalos-eu is not empty - refusing to import on top of existing data. Investigate manually before re-running."
+            exit 1
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Export and import the "user" table first (everything else depends on it)
+        working-directory: artifacts/api-server
+        run: |
+          pnpm exec wrangler d1 export electricalos --remote --no-schema --table=user --output=/tmp/user-backup.sql
+          pnpm exec wrangler d1 execute electricalos-eu --remote --file=/tmp/user-backup.sql
+          rm -f /tmp/user-backup.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Export data-only dump from electricalos (all tables)
+        working-directory: artifacts/api-server
+        run: pnpm exec wrangler d1 export electricalos --remote --no-schema --output=/tmp/electricalos-backup.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Skip re-inserting rows already loaded by the user-first step
+        run: sed -i 's/^INSERT INTO/INSERT OR IGNORE INTO/' /tmp/electricalos-backup.sql
+
+      - name: Import everything else into electricalos-eu
+        working-directory: artifacts/api-server
+        run: pnpm exec wrangler d1 execute electricalos-eu --remote --file=/tmp/electricalos-backup.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Delete local backup (contains personal/financial data)
+        if: always()
+        run: rm -f /tmp/electricalos-backup.sql /tmp/user-backup.sql
+
+      - name: Verify row counts match between source and target
+        working-directory: artifacts/api-server
+        run: |
+          set -euo pipefail
+          FAIL=0
+          for t in clients jobs line_items quotes invoices subcontractors documents schedule_entries equipment certificates rate_book company_settings timesheets purchase_orders audit_logs id_counters account invitations session user verification rams_records xero_client_map xero_connection xero_invoice_map xero_quote_map xero_bill_map xero_credit_note_map xero_supplier_map xero_sync_log quickbooks_client_map quickbooks_connection quickbooks_invoice_map quickbooks_quote_map sage_client_map sage_connection sage_invoice_map sage_quote_map freeagent_client_map freeagent_connection freeagent_invoice_map freeagent_quote_map; do
+            SRC=$(pnpm exec wrangler d1 execute electricalos --remote --json --command "SELECT count(*) as c FROM $t" | jq '.[0].results[0].c')
+            DST=$(pnpm exec wrangler d1 execute electricalos-eu --remote --json --command "SELECT count(*) as c FROM $t" | jq '.[0].results[0].c')
+            if [ "$SRC" != "$DST" ]; then
+              echo "::error::Row count mismatch on $t: source=$SRC target=$DST"
+              FAIL=1
+            else
+              echo "OK  $t: $SRC rows"
+            fi
+          done
+          if [ "$FAIL" -ne 0 ]; then
+            echo "::error::One or more tables did not migrate cleanly - do NOT repoint bindings until this is resolved."
+            exit 1
+          fi
+          echo "All table row counts match. Data migration verified."
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

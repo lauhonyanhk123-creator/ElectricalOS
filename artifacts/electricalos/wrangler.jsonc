@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "electricalos",
+  "compatibility_date": "2025-08-25",
+  // Frontend is a static Vite SPA build (see vite.config.ts outDir) -
+  // served as Cloudflare Workers static assets. A thin Worker script
+  // (worker/index.js) also sits in front of the assets: it only runs for
+  // requests that don't match a static file, and forwards `/api/*` to the
+  // separately-deployed `electricalos-api` Worker via the service binding
+  // below, falling back to index.html for everything else (SPA client-side
+  // routes).
+  "main": "worker/index.js",
+  "assets": {
+    "directory": "dist/public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "services": [
+    {
+      "binding": "API",
+      // Must match the service's own `name` in
+      // artifacts/api-server/wrangler.jsonc.
+      "service": "electricalos-api"
+    }
+  ],
+
+  // ── Multi-client deployment ────────────────────────────────────────────
+  // Each client is a named Wrangler environment below, deployed with
+  // `wrangler deploy --env <slug>`, and its `services[0].service` must
+  // match that client's API Worker `name`.
+  "env": {
+    // Template for onboarding a client — copy this block, rename the key,
+    // and point `service` at that client's API Worker name.
+    // "acme": {
+    //   "name": "electricalos-acme",
+    //   "account_id": "<acme's Cloudflare account id>",
+    //   "services": [
+    //     { "binding": "API", "service": "electricalos-api-acme" }
+    //   ],
+    // },
+  }
+}

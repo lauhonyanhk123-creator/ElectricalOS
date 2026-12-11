@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline — ElectricalOS</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f4f4f5;
+        color: #0f172a;
+        font-family:
+          "Barlow",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        text-align: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .card {
+        max-width: 360px;
+      }
+      h1 {
+        font-family: "Barlow Condensed", sans-serif;
+        font-size: 22px;
+        font-weight: 600;
+        margin: 16px 0 8px;
+      }
+      p {
+        color: #52525b;
+        font-size: 14px;
+        line-height: 1.5;
+        margin: 0 0 20px;
+      }
+      button {
+        background: #0284c7;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0369a1;
+      }
+      svg {
+        opacity: 0.85;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="1.8">
+        <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+      </svg>
+      <h1>No connection right now</h1>
+      <p>
+        ElectricalOS couldn't reach the server. Check your signal on site —
+        any page you've already opened today may still be available.
+      </p>
+      <button onclick="location.reload()">Try again</button>
+    </div>
+  </body>
+</html>

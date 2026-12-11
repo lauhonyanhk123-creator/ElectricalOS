@@ -1,0 +1,180 @@
+@layer theme, base, components, utilities;
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap");
+@import "tailwindcss";
+
+:root {
+  /* ElectricalOS switchgear brand tokens */
+  --bg: #f4f4f5;
+  --surface: #ffffff;
+  --surface-2: #f0f1f2;
+  --surface-3: #e7e7ea;
+  --border: #e7e7ea;
+  --border-2: #d4d4d8;
+  --ink: #18181b;
+  --ink-2: #52525b;
+  --muted: #52525b;
+  --muted-2: #6b7280; /* >= 4.6:1 on --surface and --bg (WCAG 1.4.3) */
+
+  --ink-navy: #0f172a;
+  --amber: #eab308;
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-press: #075985;
+  --accent-bg: rgba(2, 132, 199, 0.1);
+  --orange: #c2410c;
+  --orange-hover: #9a3412;
+  --orange-press: #7c2d12;
+
+  --success: #15803d;
+  --success-bg: rgba(21, 128, 61, 0.1);
+  --warning: #b45309;
+  --warning-ink: #78350f;
+  --warning-sub: #92400e;
+  --warning-bg: #fef9c3;
+  --danger: #b91c1c;
+  --danger-ink: #991b1b;
+  --danger-sub: #7f1d1d;
+  --danger-bg: #fef2f2;
+  --info: #0284c7;
+
+  --overlay: rgba(15, 23, 42, 0.55);
+  --shadow-pop:
+    0 24px 60px -12px rgba(15, 23, 42, 0.28),
+    0 8px 20px -8px rgba(15, 23, 42, 0.16);
+
+  --font-heading: "Barlow Condensed", sans-serif;
+  --font-body: "Barlow", sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+.el-shadow {
+  box-shadow:
+    0 1px 3px 0 rgba(15, 23, 42, 0.08),
+    0 1px 2px -1px rgba(15, 23, 42, 0.05);
+}
+
+/* Schematic frame: square corners, hairline border, "+" registration marks */
+.blueprint {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 0 !important;
+}
+.blueprint .corner {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+}
+.blueprint .corner::before,
+.blueprint .corner::after {
+  content: "";
+  position: absolute;
+  background: var(--ink-navy);
+}
+.blueprint .corner::before {
+  width: 7px;
+  height: 1px;
+  top: 3px;
+  left: 0;
+}
+.blueprint .corner::after {
+  width: 1px;
+  height: 7px;
+  left: 3px;
+  top: 0;
+}
+.blueprint .corner.tl {
+  top: -1px;
+  left: -1px;
+}
+.blueprint .corner.tr {
+  top: -1px;
+  right: -1px;
+}
+.blueprint .corner.bl {
+  bottom: -1px;
+  left: -1px;
+}
+.blueprint .corner.br {
+  bottom: -1px;
+  right: -1px;
+}
+
+/* Keyboard focus: visible on every interactive element, without showing on mouse click */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* Shared form control (Input / Select / Textarea / auth fields) */
+  .el-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background-color: #fff;
+    border: 1px solid var(--border-2);
+    border-radius: 0;
+    min-height: 36px;
+    transition: border-color 0.1s;
+  }
+  .el-input::placeholder {
+    color: var(--muted-2);
+    opacity: 1;
+  }
+  .el-input:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .el-input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  /* Small icon-only buttons: 32px minimum on desktop, 44px on touch (WCAG 2.5.8 / Apple HIG) */
+  .el-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+    transition: background-color 0.1s;
+  }
+  .el-btn-sm {
+    min-height: 32px;
+  }
+  .el-btn-md {
+    min-height: 36px;
+  }
+  @media (pointer: coarse) {
+    .el-icon-btn,
+    .el-btn-sm,
+    .el-btn-md,
+    .el-input {
+      min-height: 44px;
+    }
+    .el-icon-btn {
+      min-width: 44px;
+    }
+  }
+}
