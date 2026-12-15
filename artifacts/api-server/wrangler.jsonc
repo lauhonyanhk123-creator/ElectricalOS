@@ -58,30 +58,43 @@
   // QUICKBOOKS_CLIENT_SECRET, SAGE_CLIENT_SECRET, FREEAGENT_CLIENT_SECRET.
 
   "env": {
-    // Template for onboarding a client — copy this block, rename the key, and
-    // fill in the IDs from `wrangler d1 create`, `wrangler kv namespace create`,
-    // and `wrangler r2 bucket create`.
-    // "acme": {
-    //   "name": "electricalos-api-acme",
-    //   "account_id": "<acme's Cloudflare account id>",
-    //   "d1_databases": [
-    //     { "binding": "DB", "database_name": "electricalos", "database_id": "<...>", "migrations_dir": "../../lib/db/migrations" }
-    //   ],
-    //   "r2_buckets": [
-    //     { "binding": "DOCS_BUCKET", "bucket_name": "acme-electrical-docs", "jurisdiction": "eu" }
-    //   ],
-    //   "kv_namespaces": [
-    //     { "binding": "KV", "id": "<...>" }
-    //   ],
-    //   "vars": {
-    //     "APP_URL": "https://app.acme-electrical.co.uk",
-    //     "BOOTSTRAP_ADMIN_EMAIL": "admin@acme-electrical.co.uk",
-    //     "SIGNUP_ALLOWED_EMAIL_DOMAINS": "",
-    //     "XERO_CLIENT_ID": "", "XERO_REDIRECT_URI": "",
-    //     "QUICKBOOKS_CLIENT_ID": "", "QUICKBOOKS_REDIRECT_URI": "",
-    //     "SAGE_CLIENT_ID": "", "SAGE_REDIRECT_URI": "",
-    //     "FREEAGENT_CLIENT_ID": "", "FREEAGENT_REDIRECT_URI": ""
-    //   }
-    // }
+    "production": {
+      "name": "electricalos-api-production",
+      "account_id": "ad5f455a1d44212f6a639eda6d1326f5",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "electricalos",
+          "database_id": "4d56736c-4485-4080-94e6-f5da499e65fd",
+          "migrations_dir": "../../lib/db/migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "DOCS_BUCKET",
+          "bucket_name": "electricalos-docs-eu",
+          "jurisdiction": "eu"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "KV",
+          "id": "5821a5bda2e04ff78f92c72aaaf77f34"
+        }
+      ],
+      "vars": {
+        "APP_URL": "https://electricalos-production.workers.dev",
+        "BOOTSTRAP_ADMIN_EMAIL": "Aselectricalcrmsystem@outlook.com",
+        "SIGNUP_ALLOWED_EMAIL_DOMAINS": "",
+        "XERO_CLIENT_ID": "",
+        "XERO_REDIRECT_URI": "",
+        "QUICKBOOKS_CLIENT_ID": "",
+        "QUICKBOOKS_REDIRECT_URI": "",
+        "SAGE_CLIENT_ID": "",
+        "SAGE_REDIRECT_URI": "",
+        "FREEAGENT_CLIENT_ID": "",
+        "FREEAGENT_REDIRECT_URI": ""
+      }
+    }
   }
 }

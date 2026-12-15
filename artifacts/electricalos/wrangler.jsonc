@@ -30,14 +30,15 @@
   // `wrangler deploy --env <slug>`, and its `services[0].service` must
   // match that client's API Worker `name`.
   "env": {
-    // Template for onboarding a client — copy this block, rename the key,
-    // and point `service` at that client's API Worker name.
-    // "acme": {
-    //   "name": "electricalos-acme",
-    //   "account_id": "<acme's Cloudflare account id>",
-    //   "services": [
-    //     { "binding": "API", "service": "electricalos-api-acme" }
-    //   ],
-    // },
+    "production": {
+      "name": "electricalos-production",
+      "account_id": "ad5f455a1d44212f6a639eda6d1326f5",
+      "services": [
+        {
+          "binding": "API",
+          "service": "electricalos-api-production"
+        }
+      ]
+    }
   }
 }
