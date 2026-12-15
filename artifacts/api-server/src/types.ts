@@ -16,6 +16,8 @@ export type Bindings = {
   BETTER_AUTH_SECRET: string;
   BOOTSTRAP_ADMIN_EMAIL?: string;
   SIGNUP_ALLOWED_EMAIL_DOMAINS?: string;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
 
   XERO_CLIENT_ID?: string;
   XERO_CLIENT_SECRET?: string;

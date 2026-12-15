@@ -75,7 +75,7 @@ export function UsersPage() {
       // Network error: fail closed and just show "Admin access required"
       // instead of the bootstrap screen.
     }
-  }, [currentUser]);
+  }, [currentUser, refetchSession]);
 
   const fetchUsers = useCallback(async () => {
     try {

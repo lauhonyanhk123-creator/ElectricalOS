@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createDb, userTable, sessionTable, accountTable, verificationTable } from "@workspace/db";
+import { sendPasswordResetEmail } from "./email";
 import type { Bindings } from "../types";
 
 /**
@@ -96,6 +97,9 @@ export function createAuth(env: Bindings) {
     emailAndPassword: {
       enabled: true,
       disableSignUp: false,
+      sendResetPassword: async ({ user, url }) => {
+        await sendPasswordResetEmail(env, { to: user.email, resetUrl: url });
+      },
     },
     user: {
       additionalFields: {

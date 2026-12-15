@@ -13,6 +13,7 @@ import {
   parseAllowedDomains,
 } from "../lib/signupPolicy.js";
 import { createAuth } from "../lib/betterAuth.js";
+import { sendInviteEmail } from "../lib/email.js";
 import { logAudit } from "./audit.js";
 import type { AppEnv } from "../types";
 
@@ -402,7 +403,17 @@ router.post("/admin/invitations", async (c) => {
       role,
     });
     const acceptUrl = `${(c.env.APP_URL ?? "").replace(/\/$/, "")}/accept-invite?token=${invitation.token}`;
-    return c.json({ ok: true, id: invitation.id, acceptUrl });
+    const emailResult = await sendInviteEmail(c.env, {
+      to: email,
+      role,
+      acceptUrl,
+    });
+    return c.json({
+      ok: true,
+      id: invitation.id,
+      acceptUrl,
+      emailSent: emailResult.sent,
+    });
   } catch (err) {
     return c.json(
       {
