@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
+import { useRole } from "../hooks/useRole";
 import {
   ShieldCheck,
   Info,
@@ -989,6 +990,7 @@ function cisFromSettings(s: CompanySettings) {
 
 export function SettingsPage() {
   const { state, dispatch } = useApp();
+  const role = useRole();
   const s = state.settings;
 
   const [company, setCompany] = useState(companyFromSettings(s));
@@ -1479,9 +1481,10 @@ export function SettingsPage() {
         />
       </Panel>
 
-      {ACCOUNTING_PROVIDERS.map((provider) => (
-        <AccountingProviderPanel key={provider.key} provider={provider} />
-      ))}
+      {role === "admin" &&
+        ACCOUNTING_PROVIDERS.map((provider) => (
+          <AccountingProviderPanel key={provider.key} provider={provider} />
+        ))}
     </div>
   );
 }
