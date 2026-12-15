@@ -84,7 +84,7 @@
       ],
       "vars": {
         "APP_URL": "https://electricalos-production.aselectricalcrmsystem.workers.dev",
-        "BOOTSTRAP_ADMIN_EMAIL": "Aselectricalcrmsystem@outlook.com",
+        "BOOTSTRAP_ADMIN_EMAIL": "",
         "SIGNUP_ALLOWED_EMAIL_DOMAINS": "",
         "XERO_CLIENT_ID": "",
         "XERO_REDIRECT_URI": "",
