@@ -37,7 +37,7 @@ import {
 import { useRole } from "../hooks/useRole";
 import { toast } from "sonner";
 
-const BASE = (import.meta as any).env?.BASE_URL?.replace(/\/$/, "") ?? "";
+const BASE = (import.meta.env.BASE_URL ?? "").replace(/\/$/, "");
 
 async function loadRows(
   path: string,
