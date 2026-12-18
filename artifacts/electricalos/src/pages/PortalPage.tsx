@@ -384,11 +384,7 @@ export function PortalPage() {
         >
           <StatCard label="Quote value" value={fmt(quote.totalAmount)} />
           <StatCard label="Line items" value={quote.lineItems.length} />
-          <StatCard
-            label="Status"
-            value={statusLabel}
-            accent={needsAction}
-          />
+          <StatCard label="Status" value={statusLabel} accent={needsAction} />
         </div>
 
         <Panel title="Shared with you" noPad className="mb-6">
@@ -404,7 +400,9 @@ export function PortalPage() {
             <FileText
               strokeWidth={1.5}
               className="w-4 h-4 flex-shrink-0"
-              style={{ color: needsAction ? "var(--warning-ink)" : "var(--accent)" }}
+              style={{
+                color: needsAction ? "var(--warning-ink)" : "var(--accent)",
+              }}
             />
             <div className="flex-1 min-w-0">
               <p
@@ -477,7 +475,10 @@ export function PortalPage() {
                   flexWrap: "wrap",
                 }}
               >
-                <FileText strokeWidth={1.5} style={{ width: 16, height: 16, color: "var(--accent)" }} />
+                <FileText
+                  strokeWidth={1.5}
+                  style={{ width: 16, height: 16, color: "var(--accent)" }}
+                />
                 <span
                   className="tnum"
                   style={{
@@ -619,7 +620,13 @@ export function PortalPage() {
           )}
 
           <div style={{ padding: "0 32px", overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 480 }}>
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                minWidth: 480,
+              }}
+            >
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--surface-3)" }}>
                   {["Description", "Qty", "Unit", "Unit Price", "Total"].map(
@@ -926,7 +933,9 @@ export function PortalPage() {
           </div>
         )}
 
-        {(isResolved || quote.status === "expired" || quote.status === "draft") &&
+        {(isResolved ||
+          quote.status === "expired" ||
+          quote.status === "draft") &&
           !resolvedByAction && (
             <div
               className="blueprint relative"
@@ -1028,12 +1037,32 @@ function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; bg: string; color: string }> = {
     draft: { label: "Draft", bg: "var(--surface-3)", color: "var(--ink-2)" },
     sent: { label: "Sent", bg: "var(--accent-bg)", color: "var(--accent)" },
-    accepted: { label: "Approved", bg: "var(--success-bg)", color: "var(--success)" },
-    approved: { label: "Approved", bg: "var(--success-bg)", color: "var(--success)" },
-    declined: { label: "Declined", bg: "var(--danger-bg)", color: "var(--danger)" },
-    expired: { label: "Expired", bg: "var(--warning-bg)", color: "var(--warning-ink)" },
+    accepted: {
+      label: "Approved",
+      bg: "var(--success-bg)",
+      color: "var(--success)",
+    },
+    approved: {
+      label: "Approved",
+      bg: "var(--success-bg)",
+      color: "var(--success)",
+    },
+    declined: {
+      label: "Declined",
+      bg: "var(--danger-bg)",
+      color: "var(--danger)",
+    },
+    expired: {
+      label: "Expired",
+      bg: "var(--warning-bg)",
+      color: "var(--warning-ink)",
+    },
   };
-  const s = map[status] ?? { label: status, bg: "var(--surface-3)", color: "var(--ink-2)" };
+  const s = map[status] ?? {
+    label: status,
+    bg: "var(--surface-3)",
+    color: "var(--ink-2)",
+  };
   return (
     <span
       style={{

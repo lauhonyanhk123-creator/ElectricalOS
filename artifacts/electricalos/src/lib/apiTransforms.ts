@@ -301,8 +301,7 @@ export function toInvoice(r: InvoiceRecord): Invoice {
     job: r.jobTitle ? { title: r.jobTitle } : null,
     quote_id: r.quoteId ?? null,
     subtotal: r.subtotal,
-    labour_amount:
-      rec.labourAmount != null ? Number(rec.labourAmount) : null,
+    labour_amount: rec.labourAmount != null ? Number(rec.labourAmount) : null,
     materials_amount:
       rec.materialsAmount != null ? Number(rec.materialsAmount) : null,
     vat_rate: rec.vatRate != null ? Number(rec.vatRate) : 0.2,

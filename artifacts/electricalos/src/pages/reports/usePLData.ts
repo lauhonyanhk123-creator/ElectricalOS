@@ -64,10 +64,7 @@ export function usePLData(
         );
         const collected = jobInvoices
           .filter((i) => i.status === "paid")
-          .reduce(
-            (s, i) => s + Number(i.subtotal ?? i.total_amount ?? 0),
-            0,
-          );
+          .reduce((s, i) => s + Number(i.subtotal ?? i.total_amount ?? 0), 0);
         const labour = timesheets
           .filter((t) => t.job_id === j.id)
           .reduce((s, t) => s + (t.cost ?? 0), 0);
@@ -125,7 +122,8 @@ export function usePLData(
         (t) => !t.job_id || activeJobIds.has(t.job_id),
       ).length,
       purchaseOrdersCount: purchaseOrders.filter(
-        (o) => o.status !== "draft" && (!o.job_id || activeJobIds.has(o.job_id)),
+        (o) =>
+          o.status !== "draft" && (!o.job_id || activeJobIds.has(o.job_id)),
       ).length,
     };
   }, [jobs, invoices, timesheets, purchaseOrders]);

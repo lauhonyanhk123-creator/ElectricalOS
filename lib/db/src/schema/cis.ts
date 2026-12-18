@@ -13,10 +13,13 @@ export const cisSubmissionsTable = sqliteTable("cis_submissions", {
     .$defaultFn(() => new Date()),
   submittedBy: text("submitted_by"),
   hmrcReceiptRef: text("hmrc_receipt_ref"),
-  nilReturn: integer("nil_return", { mode: "boolean" }).notNull().default(false),
+  nilReturn: integer("nil_return", { mode: "boolean" })
+    .notNull()
+    .default(false),
   notes: text("notes"),
 });
 
-export const insertCisSubmissionSchema = createInsertSchema(cisSubmissionsTable);
+export const insertCisSubmissionSchema =
+  createInsertSchema(cisSubmissionsTable);
 export type InsertCisSubmission = z.infer<typeof insertCisSubmissionSchema>;
 export type CisSubmission = typeof cisSubmissionsTable.$inferSelect;

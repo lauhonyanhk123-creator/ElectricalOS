@@ -211,9 +211,7 @@ export function DocumentsPage() {
   }
 
   async function handleDelete(id: string, name: string) {
-    const ok = await confirm(
-      `Delete "${name}"? This cannot be undone.`,
-    );
+    const ok = await confirm(`Delete "${name}"? This cannot be undone.`);
     if (!ok) return;
     try {
       await deleteDocument(id);
@@ -278,7 +276,10 @@ export function DocumentsPage() {
       {(expired.length > 0 || expiring.length > 0) && (
         <div
           className="flex items-start gap-3 p-4"
-          style={{ backgroundColor: "var(--surface-2)", border: "1px solid var(--border)" }}
+          style={{
+            backgroundColor: "var(--surface-2)",
+            border: "1px solid var(--border)",
+          }}
         >
           <AlertTriangle
             className="w-4 h-4 flex-shrink-0 mt-0.5"
@@ -300,7 +301,10 @@ export function DocumentsPage() {
                   style={{
                     backgroundColor: "var(--surface)",
                     border: "1px solid var(--border)",
-                    color: d.status === "expired" ? "var(--danger)" : "var(--warning)",
+                    color:
+                      d.status === "expired"
+                        ? "var(--danger)"
+                        : "var(--warning)",
                   }}
                 >
                   {d.name}{" "}
@@ -323,7 +327,11 @@ export function DocumentsPage() {
             [
               { id: "all", label: "All", count: documents.length },
               { id: "valid", label: "Valid", count: valid.length },
-              { id: "expiring_soon", label: "Expiring", count: expiring.length },
+              {
+                id: "expiring_soon",
+                label: "Expiring",
+                count: expiring.length,
+              },
               { id: "expired", label: "Expired", count: expired.length },
             ] as const
           ).map((tab) => (
@@ -479,7 +487,9 @@ export function DocumentsPage() {
                     className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-5 py-4 cursor-pointer group transition-colors hover:bg-[var(--surface-2)]"
                     style={{
                       borderBottom:
-                        i < filtered.length - 1 ? "1px solid var(--border)" : "none",
+                        i < filtered.length - 1
+                          ? "1px solid var(--border)"
+                          : "none",
                       backgroundColor:
                         selected === doc.id ? "var(--surface-2)" : rowTint,
                       borderLeft: `3px solid ${rowBorderColor}`,
@@ -510,7 +520,11 @@ export function DocumentsPage() {
                           <AlertTriangle
                             className="w-3.5 h-3.5 flex-shrink-0"
                             strokeWidth={1.5}
-                            style={{ color: isExpired ? "var(--danger)" : "var(--warning)" }}
+                            style={{
+                              color: isExpired
+                                ? "var(--danger)"
+                                : "var(--warning)",
+                            }}
                           />
                         )}
                         {doc.file_path && (
@@ -522,7 +536,10 @@ export function DocumentsPage() {
                           />
                         )}
                       </div>
-                      <div className="text-xs" style={{ color: "var(--muted)" }}>
+                      <div
+                        className="text-xs"
+                        style={{ color: "var(--muted)" }}
+                      >
                         <span className="font-medium">
                           {TYPE_LABELS[doc.type]}
                         </span>
@@ -631,14 +648,16 @@ export function DocumentsPage() {
                   {[
                     {
                       label: "Related To",
-                      value: `${(
-                        {
-                          company: "Company",
-                          job: "Job",
-                          subcontractor: "Subcontractor",
-                          equipment: "Test Gear & Fleet",
-                        } as Record<string, string>
-                      )[selectedDoc.related_to] ?? selectedDoc.related_to}${selectedDoc.related_name ? ` — ${selectedDoc.related_name}` : ""}`,
+                      value: `${
+                        (
+                          {
+                            company: "Company",
+                            job: "Job",
+                            subcontractor: "Subcontractor",
+                            equipment: "Test Gear & Fleet",
+                          } as Record<string, string>
+                        )[selectedDoc.related_to] ?? selectedDoc.related_to
+                      }${selectedDoc.related_name ? ` — ${selectedDoc.related_name}` : ""}`,
                     },
                     {
                       label: "Issued",
@@ -710,7 +729,10 @@ export function DocumentsPage() {
                       border: "1px solid var(--border-2)",
                     }}
                   >
-                    <Download className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
+                    <Download
+                      className="w-4 h-4 flex-shrink-0"
+                      strokeWidth={1.5}
+                    />
                     View / Download File
                   </a>
                 )}

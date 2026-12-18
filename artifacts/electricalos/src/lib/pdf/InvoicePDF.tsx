@@ -199,8 +199,8 @@ export function InvoicePDF({ invoice, company }: Props) {
         ? Math.round((invoice.vat_amount / invoice.subtotal) * 100) / 100
         : 0.2;
   const recipientName = isSubcontractor
-    ? invoice.subcontractor_name ?? invoice.client?.company_name ?? "—"
-    : invoice.client?.company_name ?? "—";
+    ? (invoice.subcontractor_name ?? invoice.client?.company_name ?? "—")
+    : (invoice.client?.company_name ?? "—");
 
   return (
     <Document title={`Invoice ${invoice.invoice_number}`} author={companyName}>
@@ -334,7 +334,8 @@ export function InvoicePDF({ invoice, company }: Props) {
             <Text style={S.totalValue}>{fmt(invoice.subtotal)}</Text>
           </View>
           {isSubcontractor &&
-            (invoice.labour_amount != null || invoice.materials_amount != null) && (
+            (invoice.labour_amount != null ||
+              invoice.materials_amount != null) && (
               <>
                 <View style={S.totalRow}>
                   <Text style={S.totalLabel}>Labour (CIS Deductible)</Text>

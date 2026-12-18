@@ -12,7 +12,9 @@ export const clientsTable = sqliteTable("clients", {
   address: text("address"),
   billingAddress: text("billing_address"),
   paymentTerms: text("payment_terms"),
-  cisEndUser: integer("cis_end_user", { mode: "boolean" }).notNull().default(false),
+  cisEndUser: integer("cis_end_user", { mode: "boolean" })
+    .notNull()
+    .default(false),
   vatNumber: text("vat_number"),
   notes: text("notes"),
   createdAt: integer("created_at", { mode: "timestamp_ms" })

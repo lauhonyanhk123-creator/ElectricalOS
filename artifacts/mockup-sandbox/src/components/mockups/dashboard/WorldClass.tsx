@@ -100,7 +100,12 @@ const COMPLIANCE_ALERTS = [
     title: "MFT Calibration — Megger MFT1741+",
     date: "18 Jun",
   },
-  { id: 2, type: "expiring", title: "ECS Gold Card — J. O'Connor", date: "02 Jul" },
+  {
+    id: 2,
+    type: "expiring",
+    title: "ECS Gold Card — J. O'Connor",
+    date: "02 Jul",
+  },
   {
     id: 3,
     type: "expiring",
@@ -551,10 +556,12 @@ export default function WorldClass() {
                         </div>
                         <div className="flex justify-between text-xs text-[var(--muted)]">
                           <span className="flex items-center gap-1">
-                            <HardHat className="w-3.5 h-3.5" /> {site.engineers} eng
+                            <HardHat className="w-3.5 h-3.5" /> {site.engineers}{" "}
+                            eng
                           </span>
                           <span className="flex items-center gap-1">
-                            <Truck className="w-3.5 h-3.5" /> {site.testers} testers
+                            <Truck className="w-3.5 h-3.5" /> {site.testers}{" "}
+                            testers
                           </span>
                           <span className="font-medium text-[var(--ink-2)]">
                             {site.leadElectrician}

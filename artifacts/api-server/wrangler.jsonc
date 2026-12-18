@@ -5,7 +5,7 @@
   "compatibility_date": "2025-08-25",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {
-    "enabled": true
+    "enabled": true,
   },
 
   // ── Multi-client deployment ────────────────────────────────────────────
@@ -23,21 +23,21 @@
       "binding": "DB",
       "database_name": "electricalos",
       "database_id": "00000000-0000-0000-0000-000000000000",
-      "migrations_dir": "../../lib/db/migrations"
-    }
+      "migrations_dir": "../../lib/db/migrations",
+    },
   ],
   "r2_buckets": [
     {
       "binding": "DOCS_BUCKET",
       "bucket_name": "electricalos-docs-eu",
-      "jurisdiction": "eu"
-    }
+      "jurisdiction": "eu",
+    },
   ],
   "kv_namespaces": [
     {
       "binding": "KV",
-      "id": "00000000000000000000000000000000"
-    }
+      "id": "00000000000000000000000000000000",
+    },
   ],
   "vars": {
     "APP_URL": "https://app.electricalos.example.co.uk",
@@ -50,7 +50,7 @@
     "SAGE_CLIENT_ID": "",
     "SAGE_REDIRECT_URI": "",
     "FREEAGENT_CLIENT_ID": "",
-    "FREEAGENT_REDIRECT_URI": ""
+    "FREEAGENT_REDIRECT_URI": "",
   },
 
   // ── Secrets (set with `wrangler secret put <NAME> --env <slug>`, never
@@ -66,21 +66,21 @@
           "binding": "DB",
           "database_name": "electricalos",
           "database_id": "4d56736c-4485-4080-94e6-f5da499e65fd",
-          "migrations_dir": "../../lib/db/migrations"
-        }
+          "migrations_dir": "../../lib/db/migrations",
+        },
       ],
       "r2_buckets": [
         {
           "binding": "DOCS_BUCKET",
           "bucket_name": "electricalos-docs-eu",
-          "jurisdiction": "eu"
-        }
+          "jurisdiction": "eu",
+        },
       ],
       "kv_namespaces": [
         {
           "binding": "KV",
-          "id": "5821a5bda2e04ff78f92c72aaaf77f34"
-        }
+          "id": "5821a5bda2e04ff78f92c72aaaf77f34",
+        },
       ],
       "vars": {
         "APP_URL": "https://electricalos-production.aselectricalcrmsystem.workers.dev",
@@ -93,8 +93,8 @@
         "SAGE_CLIENT_ID": "",
         "SAGE_REDIRECT_URI": "",
         "FREEAGENT_CLIENT_ID": "",
-        "FREEAGENT_REDIRECT_URI": ""
-      }
-    }
-  }
+        "FREEAGENT_REDIRECT_URI": "",
+      },
+    },
+  },
 }

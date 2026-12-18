@@ -48,8 +48,7 @@ export function RateBookTab({
   function openNew() {
     setEditing(null);
     setForm({
-      category:
-        rateCategory !== "all" ? rateCategory : "Power & Circuits",
+      category: rateCategory !== "all" ? rateCategory : "Power & Circuits",
       description: "",
       unit: "No",
       labourRate: "0",
@@ -76,7 +75,11 @@ export function RateBookTab({
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.category.trim() || !form.description.trim() || !form.unit.trim()) {
+    if (
+      !form.category.trim() ||
+      !form.description.trim() ||
+      !form.unit.trim()
+    ) {
       return;
     }
     const payload: RateBookDraft = {
@@ -112,10 +115,11 @@ export function RateBookTab({
     }
   }
 
-  const totalPreview =
-    (Math.max(0, Number(form.labourRate) || 0) +
-      Math.max(0, Number(form.materialRate) || 0) +
-      Math.max(0, Number(form.equipmentRate) || 0)).toFixed(2);
+  const totalPreview = (
+    Math.max(0, Number(form.labourRate) || 0) +
+    Math.max(0, Number(form.materialRate) || 0) +
+    Math.max(0, Number(form.equipmentRate) || 0)
+  ).toFixed(2);
 
   return (
     <div className="space-y-6">
@@ -232,7 +236,9 @@ export function RateBookTab({
                   {rates.map((r, i) => (
                     <tr
                       key={r.id}
-                      onClick={() => (onUpdateRate || onDeleteRate ? openEdit(r) : undefined)}
+                      onClick={() =>
+                        onUpdateRate || onDeleteRate ? openEdit(r) : undefined
+                      }
                       className="transition-colors hover:bg-[var(--surface-2)] group cursor-pointer"
                       style={{
                         borderBottom:

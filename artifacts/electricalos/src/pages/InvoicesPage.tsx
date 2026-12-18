@@ -84,7 +84,9 @@ export function InvoicesPage() {
   const [, navigate] = useLocation();
 
   const [tab, setTab] = useState("all");
-  const [kindFilter, setKindFilter] = useState<"all" | "client" | "subcontractor">("all");
+  const [kindFilter, setKindFilter] = useState<
+    "all" | "client" | "subcontractor"
+  >("all");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
@@ -139,11 +141,13 @@ export function InvoicesPage() {
   const total = Math.round((subtotal + vatAmount) * 100) / 100;
   const selectedSub =
     form.kind === "subcontractor"
-      ? subcontractors.find((s) => s.id === form.subcontractor_id) ?? null
+      ? (subcontractors.find((s) => s.id === form.subcontractor_id) ?? null)
       : null;
   const cisPreview = selectedSub
     ? Math.round(
-        (form.labour_amount !== "" ? labourNum : Math.max(0, subtotal - materialsNum)) *
+        (form.labour_amount !== ""
+          ? labourNum
+          : Math.max(0, subtotal - materialsNum)) *
           (selectedSub.cis_deduction_rate / 100) *
           100,
       ) / 100
@@ -151,7 +155,9 @@ export function InvoicesPage() {
 
   function openNew() {
     setEditingId(null);
-    setForm(createEmptyForm(settings.defaultVatRate ?? 0.2, settings.paymentTerms));
+    setForm(
+      createEmptyForm(settings.defaultVatRate ?? 0.2, settings.paymentTerms),
+    );
     setErrors({});
     setShowModal(true);
   }
@@ -175,7 +181,9 @@ export function InvoicesPage() {
       job_id: inv.job_id ?? "",
       subtotal: String(inv.subtotal),
       labour_amount:
-        inv.labour_amount != null ? String(inv.labour_amount) : String(inv.subtotal),
+        inv.labour_amount != null
+          ? String(inv.labour_amount)
+          : String(inv.subtotal),
       materials_amount:
         inv.materials_amount != null ? String(inv.materials_amount) : "0",
       vat_rate: vatRate,
@@ -252,7 +260,8 @@ export function InvoicesPage() {
         }));
 
       const payload: Record<string, unknown> = {
-        clientId: form.kind === "client" ? form.client_id : form.client_id || undefined,
+        clientId:
+          form.kind === "client" ? form.client_id : form.client_id || undefined,
         subcontractorId:
           form.kind === "subcontractor" ? form.subcontractor_id : undefined,
         jobId: form.job_id || undefined,
@@ -443,7 +452,10 @@ export function InvoicesPage() {
             <button
               onClick={() => setTab("overdue")}
               className="absolute bottom-4 right-4 text-xs font-semibold transition-colors hover:opacity-80"
-              style={{ color: "var(--danger)", fontFamily: "var(--font-heading)" }}
+              style={{
+                color: "var(--danger)",
+                fontFamily: "var(--font-heading)",
+              }}
             >
               Filter overdue →
             </button>
@@ -488,7 +500,9 @@ export function InvoicesPage() {
                   className="inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-bold tnum"
                   style={{
                     fontFamily: "var(--font-heading)",
-                    backgroundColor: isActive ? "var(--accent-bg)" : "var(--surface-3)",
+                    backgroundColor: isActive
+                      ? "var(--accent-bg)"
+                      : "var(--surface-3)",
                     color: isActive ? "var(--accent)" : "var(--muted-2)",
                   }}
                 >
@@ -556,7 +570,9 @@ export function InvoicesPage() {
                     className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-5 py-4 cursor-pointer transition-colors hover:bg-[var(--surface-2)] group"
                     style={{
                       borderBottom:
-                        i < filtered.length - 1 ? "1px solid var(--border)" : "none",
+                        i < filtered.length - 1
+                          ? "1px solid var(--border)"
+                          : "none",
                       backgroundColor: isOverdue
                         ? "var(--danger-bg)"
                         : selected === inv.id
@@ -592,7 +608,9 @@ export function InvoicesPage() {
                             className="text-sm font-semibold truncate"
                             style={{ color: "var(--ink)" }}
                           >
-                            {inv.subcontractor_name ?? inv.client?.company_name ?? "—"}
+                            {inv.subcontractor_name ??
+                              inv.client?.company_name ??
+                              "—"}
                           </span>
                           {inv.subcontractor_id && (
                             <span
@@ -627,7 +645,9 @@ export function InvoicesPage() {
                           <span className="font-mono font-medium">
                             {inv.invoice_number}
                           </span>
-                          <span className="truncate">{inv.job?.title ?? "—"}</span>
+                          <span className="truncate">
+                            {inv.job?.title ?? "—"}
+                          </span>
                           {overdueDays > 0 && (
                             <span
                               className="font-bold flex-shrink-0"
@@ -653,7 +673,9 @@ export function InvoicesPage() {
                         <div
                           className="text-[11px] mt-0.5"
                           style={{
-                            color: isOverdue ? "var(--danger-ink)" : "var(--muted)",
+                            color: isOverdue
+                              ? "var(--danger-ink)"
+                              : "var(--muted)",
                           }}
                         >
                           Due {formatDate(inv.due_date)}
@@ -718,7 +740,9 @@ export function InvoicesPage() {
                     className="text-base font-bold"
                     style={{ color: "var(--ink)" }}
                   >
-                    {selectedInv.subcontractor_name ?? selectedInv.client?.company_name ?? "—"}
+                    {selectedInv.subcontractor_name ??
+                      selectedInv.client?.company_name ??
+                      "—"}
                   </p>
                   {selectedInv.reverse_charge && (
                     <span
@@ -797,10 +821,16 @@ export function InvoicesPage() {
                         key={li.id}
                         className="flex justify-between gap-2 text-xs"
                       >
-                        <span className="truncate" style={{ color: "var(--ink-2)" }}>
+                        <span
+                          className="truncate"
+                          style={{ color: "var(--ink-2)" }}
+                        >
                           {li.quantity} {li.unit} · {li.description}
                         </span>
-                        <span className="font-mono flex-shrink-0" style={{ color: "var(--ink)" }}>
+                        <span
+                          className="font-mono flex-shrink-0"
+                          style={{ color: "var(--ink)" }}
+                        >
                           {formatCurrency(li.total)}
                         </span>
                       </div>
@@ -833,7 +863,8 @@ export function InvoicesPage() {
                         : `VAT (${Math.round((selectedInv.vat_rate ?? (selectedInv.subtotal > 0 ? selectedInv.vat_amount / selectedInv.subtotal : 0.2)) * 100)}%)`,
                       value: formatCurrency(selectedInv.vat_amount),
                     },
-                    ...(selectedInv.cis_deduction && selectedInv.cis_deduction > 0
+                    ...(selectedInv.cis_deduction &&
+                    selectedInv.cis_deduction > 0
                       ? [
                           {
                             label: "CIS Deduction",
@@ -849,7 +880,10 @@ export function InvoicesPage() {
                       >
                         {label}
                       </span>
-                      <span className="font-mono" style={{ color: "var(--muted-2)" }}>
+                      <span
+                        className="font-mono"
+                        style={{ color: "var(--muted-2)" }}
+                      >
                         {value}
                       </span>
                     </div>
@@ -919,7 +953,8 @@ export function InvoicesPage() {
                     className="w-full justify-center"
                     onClick={() => openEdit(selectedInv)}
                   >
-                    <Pencil className="w-3.5 h-3.5" strokeWidth={1.5} /> Edit Invoice
+                    <Pencil className="w-3.5 h-3.5" strokeWidth={1.5} /> Edit
+                    Invoice
                   </Btn>
                   {selectedInv.status !== "credited" &&
                     selectedInv.status !== "draft" && (
@@ -981,8 +1016,11 @@ export function InvoicesPage() {
                   style={{
                     border: `1px solid ${form.kind === k.id ? "var(--accent)" : "var(--border)"}`,
                     backgroundColor:
-                      form.kind === k.id ? "var(--accent-bg)" : "var(--surface)",
-                    color: form.kind === k.id ? "var(--accent)" : "var(--ink-2)",
+                      form.kind === k.id
+                        ? "var(--accent-bg)"
+                        : "var(--surface)",
+                    color:
+                      form.kind === k.id ? "var(--accent)" : "var(--ink-2)",
                   }}
                 >
                   {k.label}
@@ -1019,7 +1057,11 @@ export function InvoicesPage() {
               </Select>
             </Field>
           ) : (
-            <Field label="Subcontractor" required error={errors.subcontractor_id}>
+            <Field
+              label="Subcontractor"
+              required
+              error={errors.subcontractor_id}
+            >
               <Select
                 value={form.subcontractor_id}
                 onChange={(e) =>
@@ -1029,7 +1071,8 @@ export function InvoicesPage() {
                 <option value="">Select subcontractor...</option>
                 {subcontractors.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.company_name} ({s.cis_status.toUpperCase()} · {s.cis_deduction_rate}% CIS)
+                    {s.company_name} ({s.cis_status.toUpperCase()} ·{" "}
+                    {s.cis_deduction_rate}% CIS)
                   </option>
                 ))}
               </Select>
@@ -1163,7 +1206,9 @@ export function InvoicesPage() {
                   className="col-span-2"
                   placeholder="Unit"
                   value={li.unit}
-                  onChange={(e) => updateLineItem(li.id, "unit", e.target.value)}
+                  onChange={(e) =>
+                    updateLineItem(li.id, "unit", e.target.value)
+                  }
                 />
                 <Input
                   className="col-span-2"
@@ -1310,7 +1355,9 @@ export function InvoicesPage() {
                           : "var(--muted-2)",
                       fontFamily: "var(--font-heading)",
                       fontWeight:
-                        label === "Total" || label === "Net Payable" ? 600 : 400,
+                        label === "Total" || label === "Net Payable"
+                          ? 600
+                          : 400,
                     }}
                   >
                     {value}

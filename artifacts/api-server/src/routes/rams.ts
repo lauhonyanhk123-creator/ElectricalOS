@@ -49,7 +49,9 @@ router.get("/rams", requireRole("electrician"), async (c) => {
     .from(ramsTable)
     .leftJoin(jobsTable, eq(ramsTable.jobId, jobsTable.id))
     .orderBy(desc(ramsTable.createdAt));
-  return c.json(rows.map(({ rams, jobTitle }) => serializeRams(rams, jobTitle)));
+  return c.json(
+    rows.map(({ rams, jobTitle }) => serializeRams(rams, jobTitle)),
+  );
 });
 
 router.get("/rams/:id", requireRole("electrician"), async (c) => {
@@ -165,9 +167,19 @@ router.post("/rams/:id/acknowledge", requireRole("electrician"), async (c) => {
   const { name, role, subcontractorId } = parsed.data;
   const idx = attendees.findIndex((a) => a.name === name);
   if (idx >= 0) {
-    attendees[idx] = { ...attendees[idx], acknowledged: true, acknowledgedAt: now };
+    attendees[idx] = {
+      ...attendees[idx],
+      acknowledged: true,
+      acknowledgedAt: now,
+    };
   } else {
-    attendees.push({ name, role, subcontractorId, acknowledged: true, acknowledgedAt: now });
+    attendees.push({
+      name,
+      role,
+      subcontractorId,
+      acknowledged: true,
+      acknowledgedAt: now,
+    });
   }
 
   const briefedUpdate: Record<string, unknown> = {

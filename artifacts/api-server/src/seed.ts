@@ -134,7 +134,8 @@ async function seed() {
         phone: "0121 496 0820",
         address: "Unit 9, Hub Logistics Park, Coventry, CV7 9QA",
         vatNumber: "GB 512 9087 34",
-        notes: "24/7 distribution warehouse — out-of-hours shutdowns Sunday 06:00-14:00",
+        notes:
+          "24/7 distribution warehouse — out-of-hours shutdowns Sunday 06:00-14:00",
       },
     ])
     .onConflictDoNothing();
@@ -145,7 +146,8 @@ async function seed() {
       {
         id: "j1",
         jobNumber: `EL-${year}-001`,
-        title: "Unit 4 Commercial Distribution Board & High-Bay Lighting Fit-Out",
+        title:
+          "Unit 4 Commercial Distribution Board & High-Bay Lighting Fit-Out",
         clientId: "c1",
         type: "commercial_fitout",
         siteAddress: "Unit 4, Canalside Business Park, Birmingham, B12 0PQ",
@@ -229,7 +231,8 @@ async function seed() {
       {
         id: "j5",
         jobNumber: `EL-${year}-005`,
-        title: "Apex Hub Emergency Lighting (BS 5266) & Fire Alarm Panel Upgrade",
+        title:
+          "Apex Hub Emergency Lighting (BS 5266) & Fire Alarm Panel Upgrade",
         clientId: "c4",
         type: "emergency_lighting",
         siteAddress: "Unit 9, Hub Logistics Park, Coventry, CV7 9QA",
@@ -557,21 +560,24 @@ async function seed() {
             item: "No 30mA RCD protection to ground floor socket circuit likely to supply outdoor portable equipment",
             location: "Distribution Board 1 — Circuit 3",
             regulation: "411.3.3",
-            recommendation: "Upgrade consumer unit to Type-A 30mA RCBOs with Type 2 SPD",
+            recommendation:
+              "Upgrade consumer unit to Type-A 30mA RCBOs with Type 2 SPD",
           },
           {
             code: "C2",
             item: "Absent main protective bonding conductor to incoming metallic gas service",
             location: "External meter cabinet",
             regulation: "411.3.1.2",
-            recommendation: "Install continuous 10mm2 green/yellow bonding conductor and BS 951 clamp within 600mm of meter outlet",
+            recommendation:
+              "Install continuous 10mm2 green/yellow bonding conductor and BS 951 clamp within 600mm of meter outlet",
           },
           {
             code: "C3",
             item: "Existing consumer unit has non-combustible deficiency (insulated plastic enclosure in escape route)",
             location: "Hallway cupboard",
             regulation: "421.1.201",
-            recommendation: "Upgrade to steel non-combustible enclosure during remedial works",
+            recommendation:
+              "Upgrade to steel non-combustible enclosure during remedial works",
           },
         ]),
         notes: "Remedial quote required for landlord before tenancy renewal.",
@@ -605,7 +611,8 @@ async function seed() {
         c3Count: 0,
         fiCount: 0,
         observations: JSON.stringify([]),
-        notes: "Stage 1 DB schedule complete; final high-bay commissioning tests pending.",
+        notes:
+          "Stage 1 DB schedule complete; final high-bay commissioning tests pending.",
       },
       {
         id: "cert3",
@@ -667,7 +674,8 @@ async function seed() {
         c3Count: 0,
         fiCount: 0,
         observations: JSON.stringify([]),
-        notes: "3-hour duration discharge test passed across all 38 emergency bulkheads.",
+        notes:
+          "3-hour duration discharge test passed across all 38 emergency bulkheads.",
       },
     ])
     .onConflictDoNothing();
@@ -781,7 +789,8 @@ async function seed() {
       {
         id: "li6",
         quoteId: "q2",
-        description: "Complete 4-Bed Property First & Second Fix Rewire + Part P",
+        description:
+          "Complete 4-Bed Property First & Second Fix Rewire + Part P",
         quantity: 1,
         unit: "Sum",
         unitPrice: 7258.33,
@@ -1006,7 +1015,8 @@ async function seed() {
       {
         id: "rb1",
         category: "Consumer Units & Switchgear",
-        description: "Supply & fit 12-way Amendment 2 RCBO + SPD metal consumer unit (inc. EIC)",
+        description:
+          "Supply & fit 12-way Amendment 2 RCBO + SPD metal consumer unit (inc. EIC)",
         unit: "No",
         labourRate: 380,
         materialRate: 295,
@@ -1017,7 +1027,8 @@ async function seed() {
       {
         id: "rb2",
         category: "Testing & Certification",
-        description: "EICR periodic inspection & test — base 8 circuits + report",
+        description:
+          "EICR periodic inspection & test — base 8 circuits + report",
         unit: "No",
         labourRate: 185,
         materialRate: 0,
@@ -1028,7 +1039,8 @@ async function seed() {
       {
         id: "rb3",
         category: "EV Charging",
-        description: "Supply & install 7.4kW smart EV charger + O-PEN protection (up to 15m run)",
+        description:
+          "Supply & install 7.4kW smart EV charger + O-PEN protection (up to 15m run)",
         unit: "No",
         labourRate: 340,
         materialRate: 585,
@@ -1039,7 +1051,8 @@ async function seed() {
       {
         id: "rb4",
         category: "Power & Circuits",
-        description: "Double 13A switched socket outlet — 1st & 2nd fix Twin & Earth",
+        description:
+          "Double 13A switched socket outlet — 1st & 2nd fix Twin & Earth",
         unit: "Pt",
         labourRate: 62,
         materialRate: 18,
@@ -1050,7 +1063,8 @@ async function seed() {
       {
         id: "rb5",
         category: "Containment",
-        description: "Galvanised cable tray 150mm medium duty — supplied & fixed at <=4m",
+        description:
+          "Galvanised cable tray 150mm medium duty — supplied & fixed at <=4m",
         unit: "m",
         labourRate: 24,
         materialRate: 16,
@@ -1061,7 +1075,8 @@ async function seed() {
       {
         id: "rb6",
         category: "Fire & Emergency Lighting",
-        description: "3-hour self-test LED emergency bulkhead supplied, wired & certified (BS 5266)",
+        description:
+          "3-hour self-test LED emergency bulkhead supplied, wired & certified (BS 5266)",
         unit: "No",
         labourRate: 75,
         materialRate: 58,

@@ -56,54 +56,60 @@ function sendWebResponse(c: any, response: Response) {
   return c.body(response.body, response.status, headers);
 }
 
-router.post("/storage/uploads/request-url", requireRole("manager"), async (c) => {
-  const parsed = RequestUploadUrlBody.safeParse(await c.req.json());
-  if (!parsed.success) {
-    return c.json({ error: "Missing or invalid required fields" }, 400);
-  }
-
-  const normalizedType = normalizeMime(parsed.data.contentType);
-  if (!ALLOWED_UPLOAD_MIME_TYPES.has(normalizedType)) {
-    return c.json(
-      {
-        error: `Unsupported file type "${normalizedType || "unknown"}". Allowed: PDF, PNG, JPEG, WebP, CSV, TXT, Word, Excel.`,
-      },
-      400,
-    );
-  }
-
-  try {
-    const { name, size } = parsed.data;
-    const objectStorageService = new ObjectStorageService(c.env.DOCS_BUCKET);
-
-    const relayBaseUrl = c.req.path.replace(
-      /\/storage\/uploads\/request-url$/,
-      "/storage/uploads/direct",
-    );
-    const { uploadURL, objectPath } = await objectStorageService.getUploadURL({
-      relayBaseUrl,
-    });
-    const objectId = objectPath.split("/").pop() ?? "";
-    if (c.env.KV && objectId) {
-      await c.env.KV.put(
-        `upload-ticket:${objectId}`,
-        JSON.stringify({ contentType: normalizedType, maxSize: size }),
-        { expirationTtl: 900 },
-      ).catch(() => {});
+router.post(
+  "/storage/uploads/request-url",
+  requireRole("manager"),
+  async (c) => {
+    const parsed = RequestUploadUrlBody.safeParse(await c.req.json());
+    if (!parsed.success) {
+      return c.json({ error: "Missing or invalid required fields" }, 400);
     }
 
-    return c.json(
-      RequestUploadUrlResponse.parse({
-        uploadURL,
-        objectPath,
-        metadata: { name, size, contentType: normalizedType },
-      }),
-    );
-  } catch (error) {
-    c.get("logger").error({ err: error }, "Error generating upload URL");
-    return c.json({ error: "Failed to generate upload URL" }, 500);
-  }
-});
+    const normalizedType = normalizeMime(parsed.data.contentType);
+    if (!ALLOWED_UPLOAD_MIME_TYPES.has(normalizedType)) {
+      return c.json(
+        {
+          error: `Unsupported file type "${normalizedType || "unknown"}". Allowed: PDF, PNG, JPEG, WebP, CSV, TXT, Word, Excel.`,
+        },
+        400,
+      );
+    }
+
+    try {
+      const { name, size } = parsed.data;
+      const objectStorageService = new ObjectStorageService(c.env.DOCS_BUCKET);
+
+      const relayBaseUrl = c.req.path.replace(
+        /\/storage\/uploads\/request-url$/,
+        "/storage/uploads/direct",
+      );
+      const { uploadURL, objectPath } = await objectStorageService.getUploadURL(
+        {
+          relayBaseUrl,
+        },
+      );
+      const objectId = objectPath.split("/").pop() ?? "";
+      if (c.env.KV && objectId) {
+        await c.env.KV.put(
+          `upload-ticket:${objectId}`,
+          JSON.stringify({ contentType: normalizedType, maxSize: size }),
+          { expirationTtl: 900 },
+        ).catch(() => {});
+      }
+
+      return c.json(
+        RequestUploadUrlResponse.parse({
+          uploadURL,
+          objectPath,
+          metadata: { name, size, contentType: normalizedType },
+        }),
+      );
+    } catch (error) {
+      c.get("logger").error({ err: error }, "Error generating upload URL");
+      return c.json({ error: "Failed to generate upload URL" }, 500);
+    }
+  },
+);
 
 router.put("/storage/uploads/direct/:id", requireRole("manager"), async (c) => {
   const id = c.req.param("id");
@@ -122,7 +128,11 @@ router.put("/storage/uploads/direct/:id", requireRole("manager"), async (c) => {
   const contentLengthHeader = c.req.header("content-length");
   if (contentLengthHeader !== undefined) {
     const declaredSize = Number(contentLengthHeader);
-    if (!Number.isFinite(declaredSize) || declaredSize <= 0 || declaredSize > MAX_UPLOAD_BYTES) {
+    if (
+      !Number.isFinite(declaredSize) ||
+      declaredSize <= 0 ||
+      declaredSize > MAX_UPLOAD_BYTES
+    ) {
       return c.json({ error: "File size exceeds 25 MB limit" }, 413);
     }
   }
@@ -134,12 +144,20 @@ router.put("/storage/uploads/direct/:id", requireRole("manager"), async (c) => {
     }
 
     if (c.env.KV) {
-      const rawTicket = await c.env.KV.get(`upload-ticket:${id}`).catch(() => null);
+      const rawTicket = await c.env.KV.get(`upload-ticket:${id}`).catch(
+        () => null,
+      );
       if (rawTicket) {
         try {
-          const ticket = JSON.parse(rawTicket) as { contentType?: string; maxSize?: number };
+          const ticket = JSON.parse(rawTicket) as {
+            contentType?: string;
+            maxSize?: number;
+          };
           if (ticket.contentType && ticket.contentType !== contentType) {
-            return c.json({ error: "Content-Type does not match upload request" }, 400);
+            return c.json(
+              { error: "Content-Type does not match upload request" },
+              400,
+            );
           }
         } catch {
           // ignore malformed ticket
@@ -173,7 +191,8 @@ router.get("/storage/public-objects/:filePath{.+}", async (c) => {
   try {
     const filePath = c.req.param("filePath");
     const objectStorageService = new ObjectStorageService(c.env.DOCS_BUCKET);
-    const response = await objectStorageService.getPublicObjectResponse(filePath);
+    const response =
+      await objectStorageService.getPublicObjectResponse(filePath);
     if (!response) {
       return c.json({ error: "File not found" }, 404);
     }
@@ -198,7 +217,8 @@ router.get(
       const wildcardPath = c.req.param("wildcardPath");
       const objectPath = `/objects/${wildcardPath}`;
       const objectStorageService = new ObjectStorageService(c.env.DOCS_BUCKET);
-      const response = await objectStorageService.getPrivateObjectResponse(objectPath);
+      const response =
+        await objectStorageService.getPrivateObjectResponse(objectPath);
       return sendWebResponse(c, response);
     } catch (error) {
       if (error instanceof ObjectNotFoundError) {

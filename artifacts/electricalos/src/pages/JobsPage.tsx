@@ -257,7 +257,11 @@ export function JobsPage() {
       j.progress_percent,
       j.start_date ?? "",
     ]);
-    downloadCSV(`jobs-${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+    downloadCSV(
+      `jobs-${new Date().toISOString().slice(0, 10)}.csv`,
+      headers,
+      rows,
+    );
   }
 
   async function updateStatus(id: string, status: JobStatus) {
@@ -297,9 +301,7 @@ export function JobsPage() {
   }
 
   async function handleDelete(id: string, jobNumber: string) {
-    const ok = await confirm(
-      `Delete job ${jobNumber}? This cannot be undone.`,
-    );
+    const ok = await confirm(`Delete job ${jobNumber}? This cannot be undone.`);
     if (!ok) return;
     try {
       await deleteJob(id);
@@ -353,7 +355,11 @@ export function JobsPage() {
         <StatCard
           accent
           label="Active Value"
-          value={canManage ? formatCurrency(activeValue) : `${activeJobs.length} active`}
+          value={
+            canManage
+              ? formatCurrency(activeValue)
+              : `${activeJobs.length} active`
+          }
           sub={`${activeJobs.length} active jobs`}
         />
         <StatCard
@@ -400,7 +406,9 @@ export function JobsPage() {
                   className="inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-bold tnum"
                   style={{
                     fontFamily: "var(--font-heading)",
-                    backgroundColor: isActive ? "var(--accent-bg)" : "var(--surface-3)",
+                    backgroundColor: isActive
+                      ? "var(--accent-bg)"
+                      : "var(--surface-3)",
                     color: isActive ? "var(--accent)" : "var(--muted-2)",
                   }}
                 >
@@ -415,7 +423,8 @@ export function JobsPage() {
             <Search
               className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5"
               style={{ color: "var(--muted-2)" }}
-            strokeWidth={1.5} />
+              strokeWidth={1.5}
+            />
             <input
               type="text"
               placeholder="Search jobs..."
@@ -460,7 +469,10 @@ export function JobsPage() {
       {showFilters && (
         <div
           className="p-4 "
-          style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+          style={{
+            backgroundColor: "var(--surface)",
+            border: "1px solid var(--border)",
+          }}
         >
           <div className="flex items-center justify-between mb-3">
             <span
@@ -529,7 +541,9 @@ export function JobsPage() {
                 </div>
                 <span
                   style={{
-                    color: filterTypes.includes(t) ? "var(--ink)" : "var(--muted-2)",
+                    color: filterTypes.includes(t)
+                      ? "var(--ink)"
+                      : "var(--muted-2)",
                   }}
                   className="transition-colors group-hover:text-[var(--ink)]"
                 >
@@ -588,7 +602,9 @@ export function JobsPage() {
                     className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-5 py-4 cursor-pointer transition-colors hover:bg-[var(--surface-2)] group"
                     style={{
                       borderBottom:
-                        i < filtered.length - 1 ? "1px solid var(--border)" : "none",
+                        i < filtered.length - 1
+                          ? "1px solid var(--border)"
+                          : "none",
                       backgroundColor:
                         selected === job.id ? "var(--surface-2)" : undefined,
                       borderLeft:
@@ -640,7 +656,10 @@ export function JobsPage() {
                           </span>
                           {job.site_address && (
                             <span className="flex items-center gap-1">
-                              <MapPin className="w-3 h-3 opacity-70" strokeWidth={1.5} />{" "}
+                              <MapPin
+                                className="w-3 h-3 opacity-70"
+                                strokeWidth={1.5}
+                              />{" "}
                               {job.site_address.split(",")[0]}
                             </span>
                           )}
@@ -730,14 +749,16 @@ export function JobsPage() {
             <Panel
               actions={
                 <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => openEdit(selectedJob)}
-                    className="el-btn-sm px-2 py-1 hover:bg-[var(--surface-3)] transition-colors text-xs font-medium"
-                    style={{ color: "var(--accent)" }}
-                    title="Edit job"
-                  >
-                    Edit
-                  </button>
+                  {canManage && (
+                    <button
+                      onClick={() => openEdit(selectedJob)}
+                      className="el-btn-sm px-2 py-1 hover:bg-[var(--surface-3)] transition-colors text-xs font-medium"
+                      style={{ color: "var(--accent)" }}
+                      title="Edit job"
+                    >
+                      Edit
+                    </button>
+                  )}
                   {canManage && (
                     <button
                       onClick={() =>
@@ -832,7 +853,11 @@ export function JobsPage() {
                       }
                       className="w-full accent-[var(--accent)] cursor-pointer"
                     />
-                    <ProgressBar value={selectedJob.progress_percent} height="h-2" className="mt-3" />
+                    <ProgressBar
+                      value={selectedJob.progress_percent}
+                      height="h-2"
+                      className="mt-3"
+                    />
                   </div>
                 )}
 
@@ -915,7 +940,9 @@ export function JobsPage() {
                         className="flex justify-between items-baseline gap-4 px-4 py-2.5"
                         style={{
                           backgroundColor:
-                            idx % 2 === 0 ? "var(--surface)" : "var(--surface-2)",
+                            idx % 2 === 0
+                              ? "var(--surface)"
+                              : "var(--surface-2)",
                         }}
                       >
                         <span style={{ color: "var(--muted)", flexShrink: 0 }}>
@@ -964,7 +991,10 @@ export function JobsPage() {
                     <Eyebrow className="mb-2">Scope of Works</Eyebrow>
                     <p
                       className="text-sm leading-relaxed whitespace-pre-wrap p-4 bg-[var(--surface)]"
-                      style={{ color: "var(--ink-2)", border: "1px solid var(--surface-3)" }}
+                      style={{
+                        color: "var(--ink-2)",
+                        border: "1px solid var(--surface-3)",
+                      }}
                     >
                       {selectedJob.description}
                     </p>
@@ -975,7 +1005,9 @@ export function JobsPage() {
                   const jobCerts = certificates.filter(
                     (c) => c.job_id === selectedJob.id,
                   );
-                  const jobRams = rams.filter((r) => r.job_id === selectedJob.id);
+                  const jobRams = rams.filter(
+                    (r) => r.job_id === selectedJob.id,
+                  );
                   const jobHours = timesheets
                     .filter((t) => t.job_id === selectedJob.id)
                     .reduce((s, t) => s + t.hours_worked, 0);
@@ -1001,11 +1033,16 @@ export function JobsPage() {
                           className="p-2.5 text-left border hover:bg-[var(--surface-2)]"
                           style={{ borderColor: "var(--border)" }}
                         >
-                          <div className="font-semibold" style={{ color: "var(--ink)" }}>
+                          <div
+                            className="font-semibold"
+                            style={{ color: "var(--ink)" }}
+                          >
                             Certificates ({jobCerts.length})
                           </div>
                           <div style={{ color: "var(--muted)" }}>
-                            {jobCerts.length > 0 ? jobCerts[0].cert_number : "None raised"}
+                            {jobCerts.length > 0
+                              ? jobCerts[0].cert_number
+                              : "None raised"}
                           </div>
                         </button>
                         <button
@@ -1014,7 +1051,10 @@ export function JobsPage() {
                           className="p-2.5 text-left border hover:bg-[var(--surface-2)]"
                           style={{ borderColor: "var(--border)" }}
                         >
-                          <div className="font-semibold" style={{ color: "var(--ink)" }}>
+                          <div
+                            className="font-semibold"
+                            style={{ color: "var(--ink)" }}
+                          >
                             RAMS ({jobRams.length})
                           </div>
                           <div style={{ color: "var(--muted)" }}>
@@ -1029,7 +1069,10 @@ export function JobsPage() {
                           className="p-2.5 text-left border hover:bg-[var(--surface-2)]"
                           style={{ borderColor: "var(--border)" }}
                         >
-                          <div className="font-semibold" style={{ color: "var(--ink)" }}>
+                          <div
+                            className="font-semibold"
+                            style={{ color: "var(--ink)" }}
+                          >
                             Timesheets ({jobHours.toFixed(1)}h)
                           </div>
                           <div style={{ color: "var(--muted)" }}>
@@ -1043,11 +1086,15 @@ export function JobsPage() {
                             className="p-2.5 text-left border hover:bg-[var(--surface-2)]"
                             style={{ borderColor: "var(--border)" }}
                           >
-                            <div className="font-semibold" style={{ color: "var(--ink)" }}>
+                            <div
+                              className="font-semibold"
+                              style={{ color: "var(--ink)" }}
+                            >
                               Quotes & Billing
                             </div>
                             <div style={{ color: "var(--muted)" }}>
-                              {jobQuotes.length} quotes · {jobInvoices.length} inv · {jobPos.length} POs
+                              {jobQuotes.length} quotes · {jobInvoices.length}{" "}
+                              inv · {jobPos.length} POs
                             </div>
                           </button>
                         )}
@@ -1222,7 +1269,9 @@ export function JobsPage() {
                 }
               >
                 <option value="">Select supply...</option>
-                <option value="single_phase_tn_c_s">1-Phase TN-C-S (PME)</option>
+                <option value="single_phase_tn_c_s">
+                  1-Phase TN-C-S (PME)
+                </option>
                 <option value="single_phase_tn_s">1-Phase TN-S</option>
                 <option value="three_phase_tn_c_s">3-Phase TN-C-S (PME)</option>
                 <option value="three_phase_tn_s">3-Phase TN-S</option>

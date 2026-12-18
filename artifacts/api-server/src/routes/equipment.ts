@@ -3,10 +3,7 @@ import type { Database } from "@workspace/db";
 import { equipmentTable, jobsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { requireRole } from "../lib/auth.js";
-import {
-  CreateEquipmentInput,
-  UpdateEquipmentInput,
-} from "@workspace/api-zod";
+import { CreateEquipmentInput, UpdateEquipmentInput } from "@workspace/api-zod";
 import { logAudit } from "./audit.js";
 import { generateId } from "../lib/generateId.js";
 import type { AppEnv } from "../types";

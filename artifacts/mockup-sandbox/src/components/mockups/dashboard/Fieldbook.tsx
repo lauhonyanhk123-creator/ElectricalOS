@@ -373,8 +373,8 @@ export default function Fieldbook() {
                           {s.client}
                         </span>
                         <span>
-                          · Engineers {s.engineers} · Test Kits {s.testers} · Lead{" "}
-                          {s.leadElectrician}
+                          · Engineers {s.engineers} · Test Kits {s.testers} ·
+                          Lead {s.leadElectrician}
                         </span>
                       </div>
                     </div>

@@ -28,7 +28,9 @@ type InvoiceLineItem = {
   total: number;
 };
 
-function parseInvoiceLineItems(raw: string | null | undefined): InvoiceLineItem[] {
+function parseInvoiceLineItems(
+  raw: string | null | undefined,
+): InvoiceLineItem[] {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
@@ -96,8 +98,12 @@ async function enrichInvoice(
  * on labour only (excluding materials & VAT).
  */
 async function computeFinancials(db: Database, data: Record<string, any>) {
-  const { vatRate: rawVatRate, reverseCharge: rawReverseCharge, lineItems, ...rest } =
-    data;
+  const {
+    vatRate: rawVatRate,
+    reverseCharge: rawReverseCharge,
+    lineItems,
+    ...rest
+  } = data;
   const reverseCharge = Boolean(rawReverseCharge);
   const vatRate = reverseCharge
     ? 0
@@ -122,9 +128,13 @@ async function computeFinancials(db: Database, data: Record<string, any>) {
       };
     });
     subtotal =
-      Math.round(normalizedItems.reduce((s, li) => s + li.total, 0) * 100) / 100;
+      Math.round(normalizedItems.reduce((s, li) => s + li.total, 0) * 100) /
+      100;
   } else {
-    subtotal = Math.max(0, Math.round((Number(rest.subtotal) || 0) * 100) / 100);
+    subtotal = Math.max(
+      0,
+      Math.round((Number(rest.subtotal) || 0) * 100) / 100,
+    );
     if (Array.isArray(lineItems)) normalizedItems = [];
   }
 
@@ -265,7 +275,10 @@ router.post("/invoices", requireRole("manager"), async (c) => {
 router.get("/invoices/:id", requireRole("manager"), async (c) => {
   const db = c.get("db");
   const id = c.req.param("id");
-  const [inv] = await db.select().from(invoicesTable).where(eq(invoicesTable.id, id));
+  const [inv] = await db
+    .select()
+    .from(invoicesTable)
+    .where(eq(invoicesTable.id, id));
   if (!inv) return c.json({ error: "Not found" }, 404);
   return c.json(await enrichInvoice(db, inv));
 });
@@ -315,8 +328,7 @@ router.patch("/invoices/:id", requireRole("manager"), async (c) => {
   ) {
     return c.json(
       {
-        error:
-          "Cannot alter financial amounts on a paid or credited invoice.",
+        error: "Cannot alter financial amounts on a paid or credited invoice.",
       },
       409,
     );
@@ -353,7 +365,7 @@ router.patch("/invoices/:id", requireRole("manager"), async (c) => {
         vatRate:
           rest.vatRate !== undefined
             ? rest.vatRate
-            : existing.vatRate ?? VAT_RATE,
+            : (existing.vatRate ?? VAT_RATE),
         ...rest,
         ...(data.paidAt !== undefined && { paidAt: data.paidAt }),
       });

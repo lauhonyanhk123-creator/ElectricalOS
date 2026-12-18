@@ -1,4 +1,11 @@
-import { Suspense, lazy, useEffect, useRef, useState, type ComponentType } from "react";
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import {
   Switch,
   Route,
@@ -34,30 +41,67 @@ function lazyNamed<T extends Record<string, ComponentType<any>>>(
   loader: () => Promise<T>,
   exportName: keyof T & string,
 ) {
-  return lazy(() =>
-    loader().then((mod) => ({ default: mod[exportName] })),
-  );
+  return lazy(() => loader().then((mod) => ({ default: mod[exportName] })));
 }
 
-const DashboardPage = lazyNamed(() => import("./pages/DashboardPage"), "DashboardPage");
+const DashboardPage = lazyNamed(
+  () => import("./pages/DashboardPage"),
+  "DashboardPage",
+);
 const JobsPage = lazyNamed(() => import("./pages/JobsPage"), "JobsPage");
-const CertificatesPage = lazyNamed(() => import("./pages/CertificatesPage"), "CertificatesPage");
+const CertificatesPage = lazyNamed(
+  () => import("./pages/CertificatesPage"),
+  "CertificatesPage",
+);
 const QuotesPage = lazyNamed(() => import("./pages/QuotesPage"), "QuotesPage");
-const InvoicesPage = lazyNamed(() => import("./pages/InvoicesPage"), "InvoicesPage");
-const SchedulePage = lazyNamed(() => import("./pages/SchedulePage"), "SchedulePage");
-const ClientsPage = lazyNamed(() => import("./pages/ClientsPage"), "ClientsPage");
-const SubcontractorsPage = lazyNamed(() => import("./pages/SubcontractorsPage"), "SubcontractorsPage");
-const DocumentsPage = lazyNamed(() => import("./pages/DocumentsPage"), "DocumentsPage");
-const EquipmentPage = lazyNamed(() => import("./pages/EquipmentPage"), "EquipmentPage");
+const InvoicesPage = lazyNamed(
+  () => import("./pages/InvoicesPage"),
+  "InvoicesPage",
+);
+const SchedulePage = lazyNamed(
+  () => import("./pages/SchedulePage"),
+  "SchedulePage",
+);
+const ClientsPage = lazyNamed(
+  () => import("./pages/ClientsPage"),
+  "ClientsPage",
+);
+const SubcontractorsPage = lazyNamed(
+  () => import("./pages/SubcontractorsPage"),
+  "SubcontractorsPage",
+);
+const DocumentsPage = lazyNamed(
+  () => import("./pages/DocumentsPage"),
+  "DocumentsPage",
+);
+const EquipmentPage = lazyNamed(
+  () => import("./pages/EquipmentPage"),
+  "EquipmentPage",
+);
 const RamsPage = lazyNamed(() => import("./pages/RamsPage"), "RamsPage");
-const ReportsPage = lazyNamed(() => import("./pages/ReportsPage"), "ReportsPage");
-const TimesheetsPage = lazyNamed(() => import("./pages/TimesheetsPage"), "TimesheetsPage");
-const PurchaseOrdersPage = lazyNamed(() => import("./pages/PurchaseOrdersPage"), "PurchaseOrdersPage");
-const SettingsPage = lazyNamed(() => import("./pages/SettingsPage"), "SettingsPage");
+const ReportsPage = lazyNamed(
+  () => import("./pages/ReportsPage"),
+  "ReportsPage",
+);
+const TimesheetsPage = lazyNamed(
+  () => import("./pages/TimesheetsPage"),
+  "TimesheetsPage",
+);
+const PurchaseOrdersPage = lazyNamed(
+  () => import("./pages/PurchaseOrdersPage"),
+  "PurchaseOrdersPage",
+);
+const SettingsPage = lazyNamed(
+  () => import("./pages/SettingsPage"),
+  "SettingsPage",
+);
 const UsersPage = lazyNamed(() => import("./pages/UsersPage"), "UsersPage");
 const PortalPage = lazyNamed(() => import("./pages/PortalPage"), "PortalPage");
 const ImportPage = lazyNamed(() => import("./pages/ImportPage"), "ImportPage");
-const AuditLogPage = lazyNamed(() => import("./pages/AuditLogPage"), "AuditLogPage");
+const AuditLogPage = lazyNamed(
+  () => import("./pages/AuditLogPage"),
+  "AuditLogPage",
+);
 const NotFound = lazy(() => import("./pages/not-found"));
 
 const queryClient = new QueryClient({
@@ -261,7 +305,11 @@ function SetupPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ name: name.trim(), email: email.trim(), password }),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -377,8 +425,8 @@ function AcceptInvitePage() {
       <AuthPage>
         <AuthCard title="Invitation link problem">
           <AuthError>
-            This invitation link is missing its token. Ask your admin to
-            resend the invitation.
+            This invitation link is missing its token. Ask your admin to resend
+            the invitation.
           </AuthError>
         </AuthCard>
       </AuthPage>
@@ -516,29 +564,29 @@ function AppRoutes() {
         <DashboardLayout>
           <Suspense fallback={<RouteLoadingFallback />}>
             <Switch>
-            <Route path="/" component={DashboardPage} />
-            <Route path="/jobs" component={JobsPage} />
-            <Route path="/jobs/:id" component={JobsPage} />
-            <Route path="/certificates" component={CertificatesPage} />
-            <Route path="/quotes" component={QuotesPage} />
-            <Route path="/invoices" component={InvoicesPage} />
-            <Route path="/schedule" component={SchedulePage} />
-            <Route path="/clients" component={ClientsPage} />
-            <Route path="/subcontractors" component={SubcontractorsPage} />
-            <Route path="/documents" component={DocumentsPage} />
-            <Route path="/equipment" component={EquipmentPage} />
-            <Route path="/rams" component={RamsPage} />
-            <Route path="/timesheets" component={TimesheetsPage} />
-            <Route path="/purchase-orders" component={PurchaseOrdersPage} />
-            <Route path="/reports" component={ReportsPage} />
-            <Route path="/import" component={ImportPage} />
-            <Route path="/audit" component={AuditLogPage} />
-            {/* "/deploy" (DeployPage) removed from production routing - see
+              <Route path="/" component={DashboardPage} />
+              <Route path="/jobs" component={JobsPage} />
+              <Route path="/jobs/:id" component={JobsPage} />
+              <Route path="/certificates" component={CertificatesPage} />
+              <Route path="/quotes" component={QuotesPage} />
+              <Route path="/invoices" component={InvoicesPage} />
+              <Route path="/schedule" component={SchedulePage} />
+              <Route path="/clients" component={ClientsPage} />
+              <Route path="/subcontractors" component={SubcontractorsPage} />
+              <Route path="/documents" component={DocumentsPage} />
+              <Route path="/equipment" component={EquipmentPage} />
+              <Route path="/rams" component={RamsPage} />
+              <Route path="/timesheets" component={TimesheetsPage} />
+              <Route path="/purchase-orders" component={PurchaseOrdersPage} />
+              <Route path="/reports" component={ReportsPage} />
+              <Route path="/import" component={ImportPage} />
+              <Route path="/audit" component={AuditLogPage} />
+              {/* "/deploy" (DeployPage) removed from production routing - see
                 DashboardLayout.tsx for why. Falls through to NotFound below
                 if anything still links to it. */}
-            <Route path="/settings" component={SettingsPage} />
-            <Route path="/settings/users" component={UsersPage} />
-            <Route component={NotFound} />
+              <Route path="/settings" component={SettingsPage} />
+              <Route path="/settings/users" component={UsersPage} />
+              <Route component={NotFound} />
             </Switch>
           </Suspense>
         </DashboardLayout>

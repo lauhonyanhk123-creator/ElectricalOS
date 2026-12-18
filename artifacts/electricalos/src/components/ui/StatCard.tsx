@@ -24,7 +24,10 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <div
-      className={cn("blueprint relative p-5 overflow-hidden el-shadow", className)}
+      className={cn(
+        "blueprint relative p-5 overflow-hidden el-shadow",
+        className,
+      )}
       style={{
         backgroundColor: "var(--surface)",
         borderColor: danger ? "rgba(178,58,38,0.4)" : "var(--border)",

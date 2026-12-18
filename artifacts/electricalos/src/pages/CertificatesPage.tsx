@@ -44,8 +44,16 @@ import type {
 } from "../types";
 import { useConfirm } from "../components/ui/ConfirmDialog";
 
-const CERT_TYPE_OPTIONS: { value: CertificateType; label: string; short: string }[] = [
-  { value: "eic", label: "Electrical Installation Certificate (EIC)", short: "EIC" },
+const CERT_TYPE_OPTIONS: {
+  value: CertificateType;
+  label: string;
+  short: string;
+}[] = [
+  {
+    value: "eic",
+    label: "Electrical Installation Certificate (EIC)",
+    short: "EIC",
+  },
   { value: "meiwc", label: "Minor Works (MEIWC)", short: "MEIWC" },
   { value: "eicr", label: "Condition Report (EICR)", short: "EICR" },
   { value: "bs5266", label: "Emergency Lighting (BS 5266)", short: "BS 5266" },
@@ -104,9 +112,10 @@ function matchRateBookItem(
   obs: CertificateObservation,
   rateBook: RateBookEntry[],
 ): RateBookEntry | null {
-  const haystack = `${obs.item} ${obs.recommendation ?? ""} ${obs.location ?? ""}`
-    .toLowerCase()
-    .trim();
+  const haystack =
+    `${obs.item} ${obs.recommendation ?? ""} ${obs.location ?? ""}`
+      .toLowerCase()
+      .trim();
   if (!haystack || rateBook.length === 0) return null;
   let best: RateBookEntry | null = null;
   let bestScore = 0;
@@ -179,9 +188,14 @@ export function CertificatesPage() {
   const [exportingPdf, setExportingPdf] = useState(false);
 
   const testInstruments = equipment.filter((e) =>
-    ["mft_tester", "pat_tester", "thermal_camera", "earth_tester", "proving_unit", "clamp_meter"].includes(
-      e.category,
-    ),
+    [
+      "mft_tester",
+      "pat_tester",
+      "thermal_camera",
+      "earth_tester",
+      "proving_unit",
+      "clamp_meter",
+    ].includes(e.category),
   );
 
   const filtered = certificates.filter((cert) => {
@@ -238,7 +252,8 @@ export function CertificatesPage() {
       earthing_arrangement: cert.earthing_arrangement ?? "TN-C-S",
       ze_value: cert.ze_value != null ? String(cert.ze_value) : "",
       pfc_value: cert.pfc_value != null ? String(cert.pfc_value) : "",
-      circuit_count: cert.circuit_count != null ? String(cert.circuit_count) : "",
+      circuit_count:
+        cert.circuit_count != null ? String(cert.circuit_count) : "",
       observations: cert.observations.map((o) => ({ ...o })),
       distribution_boards: (cert.distribution_boards ?? []).map((b) => ({
         ...b,
@@ -325,7 +340,11 @@ export function CertificatesPage() {
 
   async function handleSave() {
     if (form.status === "issued") {
-      if (chosenModalInstrument && chosenCalDays !== null && chosenCalDays <= 0) {
+      if (
+        chosenModalInstrument &&
+        chosenCalDays !== null &&
+        chosenCalDays <= 0
+      ) {
         toast.error(
           `Cannot issue certificate with expired calibration on ${chosenModalInstrument.name}`,
         );
@@ -627,7 +646,9 @@ export function CertificatesPage() {
         <StatCard
           label="C1 / C2 Open Items"
           value={certificates.reduce(
-            (s, c) => s + (c.outcome === "unsatisfactory" ? c.c1_count + c.c2_count : 0),
+            (s, c) =>
+              s +
+              (c.outcome === "unsatisfactory" ? c.c1_count + c.c2_count : 0),
             0,
           )}
           sub="Across unsatisfactory reports"
@@ -739,9 +760,7 @@ export function CertificatesPage() {
                       return (
                         <tr
                           key={cert.id}
-                          onClick={() =>
-                            setSelected(isSel ? null : cert.id)
-                          }
+                          onClick={() => setSelected(isSel ? null : cert.id)}
                           className="cursor-pointer transition-colors hover:bg-[var(--surface-2)]"
                           style={{
                             borderBottom: "1px solid var(--border)",
@@ -763,7 +782,9 @@ export function CertificatesPage() {
                             <div
                               className={cn(
                                 "font-semibold text-[var(--ink)] truncate",
-                                selectedCert ? "max-w-[170px]" : "max-w-[260px]",
+                                selectedCert
+                                  ? "max-w-[170px]"
+                                  : "max-w-[260px]",
                               )}
                             >
                               {cert.site_address || cert.job_title || "—"}
@@ -776,16 +797,28 @@ export function CertificatesPage() {
                           <td className="py-3 px-3">
                             <div className="flex flex-wrap gap-1">
                               {cert.c1_count > 0 && (
-                                <Badge status="C1" label={`C1:${cert.c1_count}`} />
+                                <Badge
+                                  status="C1"
+                                  label={`C1:${cert.c1_count}`}
+                                />
                               )}
                               {cert.c2_count > 0 && (
-                                <Badge status="C2" label={`C2:${cert.c2_count}`} />
+                                <Badge
+                                  status="C2"
+                                  label={`C2:${cert.c2_count}`}
+                                />
                               )}
                               {cert.c3_count > 0 && (
-                                <Badge status="C3" label={`C3:${cert.c3_count}`} />
+                                <Badge
+                                  status="C3"
+                                  label={`C3:${cert.c3_count}`}
+                                />
                               )}
                               {cert.fi_count > 0 && (
-                                <Badge status="FI" label={`FI:${cert.fi_count}`} />
+                                <Badge
+                                  status="FI"
+                                  label={`FI:${cert.fi_count}`}
+                                />
                               )}
                               {cert.observations.length === 0 && (
                                 <span className="text-xs text-[var(--muted)]">
@@ -897,7 +930,8 @@ export function CertificatesPage() {
                         Unsatisfactory Report
                       </div>
                       <div className="text-[var(--ink-2)]">
-                        Turn {selectedCert.c1_count} C1 / {selectedCert.c2_count} C2
+                        Turn {selectedCert.c1_count} C1 /{" "}
+                        {selectedCert.c2_count} C2
                         {" / "}
                         {selectedCert.fi_count} FI codes directly into a client
                         remedial quote.
@@ -993,10 +1027,15 @@ export function CertificatesPage() {
                     style={{ borderColor: "var(--border)" }}
                   >
                     <div>
-                      <span className="font-semibold">Part P Notification: </span>
+                      <span className="font-semibold">
+                        Part P Notification:{" "}
+                      </span>
                       {selectedCert.part_p_notified ? (
                         <span className="text-[var(--success)] font-mono">
-                          Filed {selectedCert.part_p_ref ? `(${selectedCert.part_p_ref})` : ""}{" "}
+                          Filed{" "}
+                          {selectedCert.part_p_ref
+                            ? `(${selectedCert.part_p_ref})`
+                            : ""}{" "}
                           {formatDate(selectedCert.part_p_notified_date)}
                         </span>
                       ) : (
@@ -1024,7 +1063,8 @@ export function CertificatesPage() {
                       className="text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-2"
                       style={{ fontFamily: "var(--font-heading)" }}
                     >
-                      Distribution Boards ({selectedCert.distribution_boards!.length})
+                      Distribution Boards (
+                      {selectedCert.distribution_boards!.length})
                     </h4>
                     <div className="space-y-1.5">
                       {selectedCert.distribution_boards!.map((b, i) => (
@@ -1061,10 +1101,18 @@ export function CertificatesPage() {
                     >
                       Circuit Test Results ({selectedCert.circuits!.length})
                     </h4>
-                    <div className="overflow-x-auto border" style={{ borderColor: "var(--border)" }}>
+                    <div
+                      className="overflow-x-auto border"
+                      style={{ borderColor: "var(--border)" }}
+                    >
                       <table className="w-full text-left text-[11px]">
                         <thead>
-                          <tr style={{ backgroundColor: "var(--surface-2)", borderBottom: "1px solid var(--border)" }}>
+                          <tr
+                            style={{
+                              backgroundColor: "var(--surface-2)",
+                              borderBottom: "1px solid var(--border)",
+                            }}
+                          >
                             <th className="py-1.5 px-2">Cct</th>
                             <th className="py-1.5 px-2">Description</th>
                             <th className="py-1.5 px-2 font-mono">OCPD</th>
@@ -1076,7 +1124,12 @@ export function CertificatesPage() {
                         </thead>
                         <tbody>
                           {selectedCert.circuits!.map((c, i) => (
-                            <tr key={c.id ?? i} style={{ borderBottom: "1px solid var(--surface-3)" }}>
+                            <tr
+                              key={c.id ?? i}
+                              style={{
+                                borderBottom: "1px solid var(--surface-3)",
+                              }}
+                            >
                               <td className="py-1.5 px-2 font-mono font-semibold">
                                 {c.board_name ? `${c.board_name}/` : ""}
                                 {c.circuit_ref}
@@ -1087,13 +1140,17 @@ export function CertificatesPage() {
                                 {c.ocpd_rating_a ? `${c.ocpd_rating_a}A` : ""}
                               </td>
                               <td className="py-1.5 px-2 font-mono">
-                                {c.r1_plus_r2_ohms != null ? `${c.r1_plus_r2_ohms}Ω` : "—"}
+                                {c.r1_plus_r2_ohms != null
+                                  ? `${c.r1_plus_r2_ohms}Ω`
+                                  : "—"}
                               </td>
                               <td className="py-1.5 px-2 font-mono">
                                 {c.ir_live_earth_mohm || "—"}
                               </td>
                               <td className="py-1.5 px-2 font-mono">
-                                {c.measured_zs_ohms != null ? `${c.measured_zs_ohms}Ω` : "—"}
+                                {c.measured_zs_ohms != null
+                                  ? `${c.measured_zs_ohms}Ω`
+                                  : "—"}
                               </td>
                               <td className="py-1.5 px-2 uppercase font-bold">
                                 {c.result || "—"}
@@ -1125,7 +1182,9 @@ export function CertificatesPage() {
                             <strong>{s.ref}</strong> · {s.location}
                             {s.item_type ? ` (${s.item_type})` : ""}
                           </span>
-                          <span className="font-mono uppercase">{s.status || "—"}</span>
+                          <span className="font-mono uppercase">
+                            {s.status || "—"}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -1213,7 +1272,9 @@ export function CertificatesPage() {
       <Modal
         open={showModal}
         onClose={() => setShowModal(false)}
-        title={editing ? `Edit ${editing.cert_number}` : "New Electrical Certificate"}
+        title={
+          editing ? `Edit ${editing.cert_number}` : "New Electrical Certificate"
+        }
         wide
       >
         <div className="space-y-4">
@@ -1449,9 +1510,7 @@ export function CertificatesPage() {
                 {testInstruments.map((eq) => (
                   <option key={eq.id} value={eq.id}>
                     {eq.name}
-                    {eq.calibration_due
-                      ? ` (Cal ${eq.calibration_due})`
-                      : ""}
+                    {eq.calibration_due ? ` (Cal ${eq.calibration_due})` : ""}
                   </option>
                 ))}
               </Select>
@@ -1479,7 +1538,9 @@ export function CertificatesPage() {
                 borderColor:
                   chosenCalDays <= 0 ? "var(--danger)" : "var(--warning)",
                 color:
-                  chosenCalDays <= 0 ? "var(--danger-ink)" : "var(--warning-ink)",
+                  chosenCalDays <= 0
+                    ? "var(--danger-ink)"
+                    : "var(--warning-ink)",
               }}
             >
               <AlertTriangle className="w-4 h-4 flex-shrink-0" />
@@ -1552,7 +1613,9 @@ export function CertificatesPage() {
             )}
           </div>
 
-          {(form.type === "eic" || form.type === "eicr" || form.type === "meiwc") && (
+          {(form.type === "eic" ||
+            form.type === "eicr" ||
+            form.type === "meiwc") && (
             <div className="space-y-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -1581,8 +1644,9 @@ export function CertificatesPage() {
                       onChange={(e) =>
                         setForm((f) => ({
                           ...f,
-                          distribution_boards: f.distribution_boards.map((x, i) =>
-                            i === idx ? { ...x, name: e.target.value } : x,
+                          distribution_boards: f.distribution_boards.map(
+                            (x, i) =>
+                              i === idx ? { ...x, name: e.target.value } : x,
                           ),
                         }))
                       }
@@ -1593,8 +1657,11 @@ export function CertificatesPage() {
                       onChange={(e) =>
                         setForm((f) => ({
                           ...f,
-                          distribution_boards: f.distribution_boards.map((x, i) =>
-                            i === idx ? { ...x, location: e.target.value } : x,
+                          distribution_boards: f.distribution_boards.map(
+                            (x, i) =>
+                              i === idx
+                                ? { ...x, location: e.target.value }
+                                : x,
                           ),
                         }))
                       }
@@ -1605,8 +1672,11 @@ export function CertificatesPage() {
                       onChange={(e) =>
                         setForm((f) => ({
                           ...f,
-                          distribution_boards: f.distribution_boards.map((x, i) =>
-                            i === idx ? { ...x, main_switch_type: e.target.value } : x,
+                          distribution_boards: f.distribution_boards.map(
+                            (x, i) =>
+                              i === idx
+                                ? { ...x, main_switch_type: e.target.value }
+                                : x,
                           ),
                         }))
                       }
@@ -1619,13 +1689,16 @@ export function CertificatesPage() {
                       onChange={(e) =>
                         setForm((f) => ({
                           ...f,
-                          distribution_boards: f.distribution_boards.map((x, i) =>
-                            i === idx
-                              ? {
-                                  ...x,
-                                  zdb_ohms: e.target.value ? Number(e.target.value) : undefined,
-                                }
-                              : x,
+                          distribution_boards: f.distribution_boards.map(
+                            (x, i) =>
+                              i === idx
+                                ? {
+                                    ...x,
+                                    zdb_ohms: e.target.value
+                                      ? Number(e.target.value)
+                                      : undefined,
+                                  }
+                                : x,
                           ),
                         }))
                       }
@@ -1638,13 +1711,16 @@ export function CertificatesPage() {
                       onChange={(e) =>
                         setForm((f) => ({
                           ...f,
-                          distribution_boards: f.distribution_boards.map((x, i) =>
-                            i === idx
-                              ? {
-                                  ...x,
-                                  ipf_ka: e.target.value ? Number(e.target.value) : undefined,
-                                }
-                              : x,
+                          distribution_boards: f.distribution_boards.map(
+                            (x, i) =>
+                              i === idx
+                                ? {
+                                    ...x,
+                                    ipf_ka: e.target.value
+                                      ? Number(e.target.value)
+                                      : undefined,
+                                  }
+                                : x,
                           ),
                         }))
                       }
@@ -1697,7 +1773,9 @@ export function CertificatesPage() {
                           setForm((f) => ({
                             ...f,
                             circuits: f.circuits.map((x, i) =>
-                              i === idx ? { ...x, board_name: e.target.value } : x,
+                              i === idx
+                                ? { ...x, board_name: e.target.value }
+                                : x,
                             ),
                           }))
                         }
@@ -1709,7 +1787,9 @@ export function CertificatesPage() {
                           setForm((f) => ({
                             ...f,
                             circuits: f.circuits.map((x, i) =>
-                              i === idx ? { ...x, circuit_ref: e.target.value } : x,
+                              i === idx
+                                ? { ...x, circuit_ref: e.target.value }
+                                : x,
                             ),
                           }))
                         }
@@ -1722,7 +1802,9 @@ export function CertificatesPage() {
                             setForm((f) => ({
                               ...f,
                               circuits: f.circuits.map((x, i) =>
-                                i === idx ? { ...x, description: e.target.value } : x,
+                                i === idx
+                                  ? { ...x, description: e.target.value }
+                                  : x,
                               ),
                             }))
                           }
@@ -1735,7 +1817,9 @@ export function CertificatesPage() {
                           setForm((f) => ({
                             ...f,
                             circuits: f.circuits.map((x, i) =>
-                              i === idx ? { ...x, ocpd_type: e.target.value } : x,
+                              i === idx
+                                ? { ...x, ocpd_type: e.target.value }
+                                : x,
                             ),
                           }))
                         }
@@ -1884,7 +1968,8 @@ export function CertificatesPage() {
                               i === idx
                                 ? {
                                     ...x,
-                                    result: e.target.value as CircuitTestRow["result"],
+                                    result: e.target
+                                      .value as CircuitTestRow["result"],
                                   }
                                 : x,
                             ),
@@ -1988,7 +2073,8 @@ export function CertificatesPage() {
                           i === idx
                             ? {
                                 ...x,
-                                status: e.target.value as ComplianceScheduleItem["status"],
+                                status: e.target
+                                  .value as ComplianceScheduleItem["status"],
                               }
                             : x,
                         ),
@@ -2114,7 +2200,9 @@ export function CertificatesPage() {
           <Field label="Inspector Notes">
             <Textarea
               value={form.notes}
-              onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, notes: e.target.value }))
+              }
               placeholder="Additional testing observations or remedial notes..."
             />
           </Field>

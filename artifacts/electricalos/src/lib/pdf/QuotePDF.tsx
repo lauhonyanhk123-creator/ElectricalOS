@@ -374,9 +374,9 @@ export function QuotePDF({ quote, company }: Props) {
         {quote.reverse_charge && (
           <View style={[S.validBox, { marginTop: 12 }]}>
             <Text style={S.validText}>
-              VAT Domestic Reverse Charge applies (VAT Act 1994, s.55A): Customer
-              must account for VAT to HMRC if not an End User or Intermediary
-              Supplier.
+              VAT Domestic Reverse Charge applies (VAT Act 1994, s.55A):
+              Customer must account for VAT to HMRC if not an End User or
+              Intermediary Supplier.
             </Text>
           </View>
         )}

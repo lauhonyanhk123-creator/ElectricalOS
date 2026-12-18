@@ -44,7 +44,7 @@ pnpm exec wrangler r2 bucket create <your-bucket-name> --jurisdiction eu
 
 > **Data residency (GDPR/UK, or any jurisdiction-restricted client):** if
 > this deployment must keep data in a specific region, add `--jurisdiction
-> eu` to the `r2 bucket create` command above. R2 bucket names are unique
+eu` to the `r2 bucket create` command above. R2 bucket names are unique
 > **within a jurisdiction, not globally** — creating `<your-bucket-name>`
 > once without the flag and once with `--jurisdiction eu` silently produces
 > two separate buckets that share the same name but live in different
@@ -242,7 +242,7 @@ Push new commits to `main`:
 - `.github/workflows/deploy-auto.yml` runs automatically to apply pending D1
   migrations (`wrangler d1 migrations apply electricalos --remote`) and deploy
   both Workers for the primary client using `CLOUDFLARE_API_TOKEN`.
-- If the frontend is *also* connected via Cloudflare Pages' own Git
+- If the frontend is _also_ connected via Cloudflare Pages' own Git
   integration (Step 5), that project rebuilds and redeploys independently.
 
 ## Custom domain
@@ -298,7 +298,7 @@ Wrangler environments (`env.<slug>`) deployed via `.github/workflows/deploy.yml`
   at least 32 characters) — check `wrangler.jsonc` vars and secrets.
 - **D1 errors mentioning a missing table**: migrations haven't been applied
   to the remote database yet — re-run `wrangler d1 migrations apply
-  electricalos --remote`.
+electricalos --remote`.
 - **Uploads fail**: check that the R2 bucket in `wrangler.jsonc` exists and
   the binding name matches (`DOCS_BUCKET`).
 - **OAuth connect (Xero/QuickBooks/Sage/FreeAgent) fails at callback**:

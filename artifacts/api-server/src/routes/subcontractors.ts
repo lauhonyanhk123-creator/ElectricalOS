@@ -78,10 +78,7 @@ router.post("/subcontractors", requireRole("manager"), async (c) => {
   if (data.utrNumber !== undefined && data.utrNumber.trim() !== "") {
     const normalized = normalizeUkUtr(data.utrNumber);
     if (!normalized) {
-      return c.json(
-        { error: "UK HMRC UTR must be exactly 10 digits" },
-        400,
-      );
+      return c.json({ error: "UK HMRC UTR must be exactly 10 digits" }, 400);
     }
     data.utrNumber = normalized;
   }
@@ -145,10 +142,7 @@ router.patch("/subcontractors/:id", requireRole("manager"), async (c) => {
   if (typeof data.utrNumber === "string" && data.utrNumber.trim() !== "") {
     const normalized = normalizeUkUtr(data.utrNumber);
     if (!normalized) {
-      return c.json(
-        { error: "UK HMRC UTR must be exactly 10 digits" },
-        400,
-      );
+      return c.json({ error: "UK HMRC UTR must be exactly 10 digits" }, 400);
     }
     data.utrNumber = normalized;
   }

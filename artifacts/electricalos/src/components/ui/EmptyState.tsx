@@ -34,7 +34,11 @@ export function EmptyState({
         }}
       >
         <CornerMarks />
-        <Icon className="w-6 h-6" style={{ color: "var(--accent)" }} strokeWidth={1.5} />
+        <Icon
+          className="w-6 h-6"
+          style={{ color: "var(--accent)" }}
+          strokeWidth={1.5}
+        />
       </div>
       <div className="max-w-sm">
         <h3
@@ -100,7 +104,11 @@ export function ChartEmptyState({
         }}
       />
       <div className="relative z-10 flex flex-col items-center gap-3">
-        <Icon className="w-8 h-8" style={{ color: "var(--muted-2)" }} strokeWidth={1.5} />
+        <Icon
+          className="w-8 h-8"
+          style={{ color: "var(--muted-2)" }}
+          strokeWidth={1.5}
+        />
         <div>
           <p
             style={{
@@ -112,7 +120,10 @@ export function ChartEmptyState({
           >
             {title}
           </p>
-          <p className="mt-1 text-xs max-w-xs" style={{ color: "var(--muted)" }}>
+          <p
+            className="mt-1 text-xs max-w-xs"
+            style={{ color: "var(--muted)" }}
+          >
             {description}
           </p>
         </div>

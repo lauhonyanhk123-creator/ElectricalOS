@@ -17,7 +17,10 @@ import type { AppEnv } from "../types";
  * than the full app.ts) so no real Clerk network calls or CORS/rate-limit
  * middleware are involved.
  */
-function buildApp(role: "admin" | "manager" | "electrician" = "admin", userId = "integration-test-user") {
+function buildApp(
+  role: "admin" | "manager" | "electrician" = "admin",
+  userId = "integration-test-user",
+) {
   const app = new Hono<AppEnv>();
   app.use(async (c, next) => {
     c.set("db", createDb(env.DB));
@@ -168,7 +171,9 @@ describe("full write cycle for /timesheets/:id", () => {
     expect(approveRes.status).toBe(200);
     expect(await approveRes.json()).toEqual({ ok: true, approvedCount: 1 });
 
-    const listAfter = (await (await mgr.request("/timesheets")).json()) as any[];
+    const listAfter = (await (
+      await mgr.request("/timesheets")
+    ).json()) as any[];
     const approvedRow = listAfter.find((t) => t.id === createdA.id);
     expect(approvedRow?.status).toBe("approved");
     expect(approvedRow?.approvedBy).toBe("user-mgr");

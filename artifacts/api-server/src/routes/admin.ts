@@ -176,10 +176,7 @@ router.patch("/admin/users/:id/role", async (c) => {
     if (resolveRole(target.role) === "admin" && role !== "admin") {
       const admins = await findAdmins(c);
       if (admins.length <= 1) {
-        return c.json(
-          { error: "Cannot demote the last admin account" },
-          400,
-        );
+        return c.json({ error: "Cannot demote the last admin account" }, 400);
       }
     }
     await db
@@ -264,10 +261,7 @@ router.post("/admin/users/:id/reset-password", async (c) => {
   const targetId = c.req.param("id");
   const { password } = (await c.req.json()) as { password?: unknown };
   if (typeof password !== "string" || password.length < 8) {
-    return c.json(
-      { error: "Password must be at least 8 characters" },
-      400,
-    );
+    return c.json({ error: "Password must be at least 8 characters" }, 400);
   }
   try {
     const db = c.get("db");
@@ -298,8 +292,7 @@ router.post("/admin/users/:id/reset-password", async (c) => {
   } catch (err) {
     return c.json(
       {
-        error:
-          err instanceof Error ? err.message : "Failed to reset password",
+        error: err instanceof Error ? err.message : "Failed to reset password",
       },
       500,
     );
@@ -348,7 +341,8 @@ router.post("/admin/invitations", async (c) => {
   const denied = await requireAdmin(c);
   if (denied) return denied;
   const { email: rawEmail, role } = await c.req.json();
-  const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
+  const email =
+    typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
   if (!email || !email.includes("@")) {
     return c.json({ error: "A valid email address is required" }, 400);
   }
@@ -599,7 +593,8 @@ const ALREADY_SET_UP_ERROR = {
  */
 router.post("/setup/first-admin", async (c) => {
   const { name, email: rawEmail, password } = await c.req.json();
-  const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
+  const email =
+    typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
   if (
     typeof name !== "string" ||
     !email ||

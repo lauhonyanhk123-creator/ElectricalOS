@@ -75,8 +75,8 @@ export default function NotFound() {
             marginBottom: 28,
           }}
         >
-          Check the address, or you don't have access to it — head back to
-          the dashboard or search your jobs instead.
+          Check the address, or you don't have access to it — head back to the
+          dashboard or search your jobs instead.
         </p>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">

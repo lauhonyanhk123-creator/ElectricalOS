@@ -81,7 +81,12 @@ describe("rateLimits", () => {
 
     const env = { KV: kv } as any;
     for (let i = 0; i < 6; i++) {
-      const res = await app.request("/api/jobs", undefined, env, execCtx as any);
+      const res = await app.request(
+        "/api/jobs",
+        undefined,
+        env,
+        execCtx as any,
+      );
       expect(res.status).toBe(200);
     }
     await execCtx.flush();

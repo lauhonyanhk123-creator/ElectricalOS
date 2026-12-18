@@ -49,7 +49,10 @@ export async function logAudit(
     });
   } catch (err) {
     // audit log failures must never crash the main request
-    c.get("logger")?.warn({ err, entityType, entityId, action }, "Audit log write failed");
+    c.get("logger")?.warn(
+      { err, entityType, entityId, action },
+      "Audit log write failed",
+    );
   }
 }
 
@@ -59,8 +62,12 @@ router.get("/audit-logs", requireRole("admin"), async (c) => {
   const entityId = c.req.query("entityId");
   const rawDays = Number(c.req.query("days") ?? "30");
   const rawLimit = Number(c.req.query("limit") ?? "100");
-  const days = Number.isFinite(rawDays) ? Math.max(1, Math.min(3650, rawDays)) : 30;
-  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(500, Math.floor(rawLimit))) : 100;
+  const days = Number.isFinite(rawDays)
+    ? Math.max(1, Math.min(3650, rawDays))
+    : 30;
+  const limit = Number.isFinite(rawLimit)
+    ? Math.max(1, Math.min(500, Math.floor(rawLimit)))
+    : 100;
   const since = new Date(Date.now() - days * 86400000);
 
   const conditions = [gte(auditLogsTable.createdAt, since)];

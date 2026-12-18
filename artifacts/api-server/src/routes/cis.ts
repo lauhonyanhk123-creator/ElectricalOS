@@ -24,16 +24,15 @@ router.get("/cis/returns", requireRole("manager"), async (c) => {
   try {
     const db = c.get("db");
     const [paidInvoices, subs, submissions] = await Promise.all([
-      db
-        .select()
-        .from(invoicesTable)
-        .where(eq(invoicesTable.status, "paid")),
+      db.select().from(invoicesTable).where(eq(invoicesTable.status, "paid")),
       db.select().from(subcontractorsTable),
       db.select().from(cisSubmissionsTable),
     ]);
 
     const subMap = new Map(subs.map((s) => [s.id, s]));
-    const submissionMap = new Map(submissions.map((sub) => [sub.taxMonth, sub]));
+    const submissionMap = new Map(
+      submissions.map((sub) => [sub.taxMonth, sub]),
+    );
 
     type Bucket = {
       period: string;

@@ -9,13 +9,7 @@ export default defineConfig(({ command, isPreview }) => {
   let port: number | undefined;
 
   if (needsPort) {
-    const rawPort = process.env.PORT;
-
-    if (!rawPort) {
-      throw new Error(
-        "PORT environment variable is required but was not provided.",
-      );
-    }
+    const rawPort = process.env.PORT ?? "5173";
 
     port = Number(rawPort);
 

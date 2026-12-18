@@ -31,7 +31,9 @@ const SAFE_INLINE_TYPES = new Set([
 
 function isSafeRelativePath(path: string): boolean {
   if (!path || path.startsWith("/") || path.includes("\\")) return false;
-  return !path.split("/").some((seg) => seg === "" || seg === "." || seg === "..");
+  return !path
+    .split("/")
+    .some((seg) => seg === "" || seg === "." || seg === "..");
 }
 
 export class R2StorageBackend implements StorageBackend {

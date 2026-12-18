@@ -8,15 +8,15 @@ Manage jobs, BS 7671 & life-safety certification, CIS compliance, quotes, invoic
 
 ## Stack
 
-| Layer          | Technology                                                 |
-| -------------- | ---------------------------------------------------------- |
-| Frontend       | React 19 + Vite + Tailwind v4 + wouter                     |
-| Backend        | Hono + TypeScript, on Cloudflare Workers                   |
-| Database       | Cloudflare D1 (SQLite) + Drizzle ORM                       |
-| Object storage | Cloudflare R2 (RAMS PDFs, test certs, NICEIC/ECS cards)    |
-| Rate limiting  | Cloudflare KV (also OAuth CSRF state)                      |
-| Auth           | Better Auth (email + password, invite-only)                |
-| Monorepo       | pnpm workspaces                                            |
+| Layer          | Technology                                              |
+| -------------- | ------------------------------------------------------- |
+| Frontend       | React 19 + Vite + Tailwind v4 + wouter                  |
+| Backend        | Hono + TypeScript, on Cloudflare Workers                |
+| Database       | Cloudflare D1 (SQLite) + Drizzle ORM                    |
+| Object storage | Cloudflare R2 (RAMS PDFs, test certs, NICEIC/ECS cards) |
+| Rate limiting  | Cloudflare KV (also OAuth CSRF state)                   |
+| Auth           | Better Auth (email + password, invite-only)             |
+| Monorepo       | pnpm workspaces                                         |
 
 The frontend deploys to Cloudflare Pages and the backend deploys as a separate Cloudflare Worker — there is no single combined process serving both, unlike the project's earlier Express architecture.
 
@@ -172,11 +172,11 @@ Sign-in is email + password only (Better Auth) — no Google or other social/OAu
 
 Roles are stored in the `role` column of D1's `user` table (Better Auth's user schema, extended with this project's own field — see `lib/db/src/schema/auth.ts`). Set via the **Settings → Users** page (admin only), or directly with a D1 query if you're locked out.
 
-| Role          | Access                                                              |
-| ------------- | ------------------------------------------------------------------- |
-| `admin`       | Full access including Users, Audit Log                              |
+| Role          | Access                                                                            |
+| ------------- | --------------------------------------------------------------------------------- |
+| `admin`       | Full access including Users, Audit Log                                            |
 | `manager`     | All operational features: jobs, certificates, quotes, invoices, reports, settings |
-| `electrician` | Dashboard, jobs, certificates, schedule, timesheets                 |
+| `electrician` | Dashboard, jobs, certificates, schedule, timesheets                               |
 
 **First-time setup (bootstrap):** A user with no role set defaults to `electrician`. Because sign-up is invite-only, a brand-new deployment has zero users at all — and creating an invitation itself requires an admin — so the very first account has to be seeded directly in D1; see **[DEPLOYMENT.md](./DEPLOYMENT.md)**'s "First login and admin user" step for the exact command. Once that first person can sign in, the automatic bootstrap flow takes over: while the workspace has zero admins, the first non-admin who opens **Settings → Users** is promoted to `admin` the moment that page checks `GET /api/admin/bootstrap-status` — no button click required, the page just reloads itself once the promotion lands. `POST /api/admin/bootstrap` still exists and does the same promotion on demand, so a manual "Make me admin" button remains as a fallback for the rare case the automatic path doesn't apply to you (e.g. `BOOTSTRAP_ADMIN_EMAIL` is set to someone else). Either path only succeeds while no admin exists yet; once any account has `role: "admin"`, bootstrap permanently stops working and all further role changes must go through that admin's **Settings → Users** page. If you're locked out entirely (e.g. restoring from a backup with no admins left), you can also set a user's `role` column to `admin` directly with a D1 query.
 

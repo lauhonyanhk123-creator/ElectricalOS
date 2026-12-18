@@ -180,7 +180,14 @@ export function DataLoader() {
     if (!coreLoading) {
       dispatch({ type: "SET_LOADED" });
     }
-  }, [canManage, clientsLoading, jobsLoading, quotesLoading, invoicesLoading, dispatch]);
+  }, [
+    canManage,
+    clientsLoading,
+    jobsLoading,
+    quotesLoading,
+    invoicesLoading,
+    dispatch,
+  ]);
 
   useEffect(() => {
     const hasCoreError =
@@ -193,7 +200,15 @@ export function DataLoader() {
         ? "Some workspace records could not be loaded. Check your connection and refresh."
         : null,
     });
-  }, [canManage, jobsError, certsError, clientsError, quotesError, invoicesError, dispatch]);
+  }, [
+    canManage,
+    jobsError,
+    certsError,
+    clientsError,
+    quotesError,
+    invoicesError,
+    dispatch,
+  ]);
 
   useEffect(() => {
     if (!canManage) return;

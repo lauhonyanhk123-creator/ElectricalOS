@@ -1,6 +1,12 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { createDb, userTable, sessionTable, accountTable, verificationTable } from "@workspace/db";
+import {
+  createDb,
+  userTable,
+  sessionTable,
+  accountTable,
+  verificationTable,
+} from "@workspace/db";
 import { sendPasswordResetEmail } from "./email";
 import type { Bindings } from "../types";
 

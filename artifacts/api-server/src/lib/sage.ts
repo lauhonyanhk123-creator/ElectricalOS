@@ -17,7 +17,11 @@ const SAGE_AUTH_URL = "https://www.sageone.com/oauth2/auth/central";
 const SAGE_TOKEN_URL = "https://oauth.accounting.sage.com/token";
 const SAGE_API_BASE = "https://api.accounting.sage.com/v3.1";
 
-function sageTaxRateId(vatRate: number, vatAmount: number, reverseCharge: boolean): string {
+function sageTaxRateId(
+  vatRate: number,
+  vatAmount: number,
+  reverseCharge: boolean,
+): string {
   if (reverseCharge) return "GB_REVERSE_CHARGE";
   if (vatAmount <= 0 || vatRate <= 0) return "GB_ZERO";
   if (Math.abs(vatRate - 0.05) < 0.005) return "GB_LOWER";
@@ -395,11 +399,7 @@ export async function syncAllInvoices(db: Database, env: Bindings) {
 
 // ─── Quote sync ───────────────────────────────────────────────────────────────
 
-export async function syncQuote(
-  db: Database,
-  env: Bindings,
-  quoteId: string,
-) {
+export async function syncQuote(db: Database, env: Bindings, quoteId: string) {
   const [quote] = await db
     .select()
     .from(quotesTable)
@@ -483,7 +483,11 @@ export async function pullPayments(db: Database, env: Bindings) {
   let updated = 0;
 
   for (const { invoiceId, sageInvoiceId } of maps) {
-    const r = (await sageFetch(db, env, `/sales_invoices/${sageInvoiceId}`)) as {
+    const r = (await sageFetch(
+      db,
+      env,
+      `/sales_invoices/${sageInvoiceId}`,
+    )) as {
       sales_invoice?: { status?: { id?: string } };
     };
     const statusId = r.sales_invoice?.status?.id;

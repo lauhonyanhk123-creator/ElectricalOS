@@ -83,7 +83,9 @@ router.get("/schedule", requireRole("electrician"), async (c) => {
             : entry.endDatetime,
         jobNumber: job?.jobNumber ?? null,
         jobTitle: job?.title ?? null,
-        clientName: job?.clientId ? (clientMap.get(job.clientId) ?? null) : null,
+        clientName: job?.clientId
+          ? (clientMap.get(job.clientId) ?? null)
+          : null,
       };
     }),
   );

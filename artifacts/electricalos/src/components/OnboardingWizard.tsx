@@ -163,7 +163,13 @@ export function OnboardingWizard({ onComplete }: Props) {
           >
             Let's get you set up
           </h1>
-          <p style={{ color: "var(--muted)", fontSize: "14px", marginTop: "6px" }}>
+          <p
+            style={{
+              color: "var(--muted)",
+              fontSize: "14px",
+              marginTop: "6px",
+            }}
+          >
             Takes about 2 minutes — you can change everything in Settings later.
           </p>
         </div>
@@ -180,14 +186,19 @@ export function OnboardingWizard({ onComplete }: Props) {
                       ? { backgroundColor: "#2a6e45", color: "#ffffff" }
                       : i === step
                         ? { backgroundColor: "var(--accent)", color: "#ffffff" }
-                        : { backgroundColor: "#e0dbd5", color: "var(--muted-2)" }
+                        : {
+                            backgroundColor: "#e0dbd5",
+                            color: "var(--muted-2)",
+                          }
                   }
                 >
                   {i < step ? <CheckCircle className="w-3.5 h-3.5" /> : i + 1}
                 </div>
                 <span
                   className="hidden sm:block text-xs font-medium"
-                  style={{ color: i === step ? "var(--ink)" : "var(--muted-2)" }}
+                  style={{
+                    color: i === step ? "var(--ink)" : "var(--muted-2)",
+                  }}
                 >
                   {s.title}
                 </span>
@@ -195,7 +206,9 @@ export function OnboardingWizard({ onComplete }: Props) {
               {i < STEP_CONFIG.length - 1 && (
                 <div
                   className="w-8 h-px"
-                  style={{ backgroundColor: i < step ? "#2a6e45" : "var(--border)" }}
+                  style={{
+                    backgroundColor: i < step ? "#2a6e45" : "var(--border)",
+                  }}
                 />
               )}
             </div>
@@ -222,7 +235,10 @@ export function OnboardingWizard({ onComplete }: Props) {
               {(() => {
                 const Icon = STEP_CONFIG[step].icon;
                 return (
-                  <Icon className="w-5 h-5" style={{ color: "var(--accent)" }} />
+                  <Icon
+                    className="w-5 h-5"
+                    style={{ color: "var(--accent)" }}
+                  />
                 );
               })()}
               <div>
@@ -261,7 +277,10 @@ export function OnboardingWizard({ onComplete }: Props) {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className={labelCls} style={{ color: "var(--muted)" }}>
+                    <label
+                      className={labelCls}
+                      style={{ color: "var(--muted)" }}
+                    >
                       Company number
                     </label>
                     <input
@@ -273,7 +292,10 @@ export function OnboardingWizard({ onComplete }: Props) {
                     />
                   </div>
                   <div>
-                    <label className={labelCls} style={{ color: "var(--muted)" }}>
+                    <label
+                      className={labelCls}
+                      style={{ color: "var(--muted)" }}
+                    >
                       VAT number
                     </label>
                     <input
@@ -285,7 +307,10 @@ export function OnboardingWizard({ onComplete }: Props) {
                     />
                   </div>
                   <div>
-                    <label className={labelCls} style={{ color: "var(--muted)" }}>
+                    <label
+                      className={labelCls}
+                      style={{ color: "var(--muted)" }}
+                    >
                       UTR number
                     </label>
                     <input
@@ -297,7 +322,10 @@ export function OnboardingWizard({ onComplete }: Props) {
                     />
                   </div>
                   <div>
-                    <label className={labelCls} style={{ color: "var(--muted)" }}>
+                    <label
+                      className={labelCls}
+                      style={{ color: "var(--muted)" }}
+                    >
                       CIS reference
                     </label>
                     <input
@@ -324,7 +352,10 @@ export function OnboardingWizard({ onComplete }: Props) {
                     { k: "jobPrefix" as const, label: "Job prefix", ph: "EL" },
                   ].map(({ k, label, ph }) => (
                     <div key={k}>
-                      <label className={labelCls} style={{ color: "var(--muted)" }}>
+                      <label
+                        className={labelCls}
+                        style={{ color: "var(--muted)" }}
+                      >
                         {label}
                       </label>
                       <input
@@ -357,7 +388,10 @@ export function OnboardingWizard({ onComplete }: Props) {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className={labelCls} style={{ color: "var(--muted)" }}>
+                    <label
+                      className={labelCls}
+                      style={{ color: "var(--muted)" }}
+                    >
                       Phone
                     </label>
                     <input
@@ -369,7 +403,10 @@ export function OnboardingWizard({ onComplete }: Props) {
                     />
                   </div>
                   <div>
-                    <label className={labelCls} style={{ color: "var(--muted)" }}>
+                    <label
+                      className={labelCls}
+                      style={{ color: "var(--muted)" }}
+                    >
                       Email
                     </label>
                     <input
@@ -418,7 +455,10 @@ export function OnboardingWizard({ onComplete }: Props) {
               <>
                 <div
                   className="p-3 rounded-none text-sm"
-                  style={{ backgroundColor: "var(--accent-bg)", color: "var(--accent)" }}
+                  style={{
+                    backgroundColor: "var(--accent-bg)",
+                    color: "var(--accent)",
+                  }}
                 >
                   These details appear on your invoices so clients know where to
                   send payment.
@@ -437,7 +477,10 @@ export function OnboardingWizard({ onComplete }: Props) {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className={labelCls} style={{ color: "var(--muted)" }}>
+                    <label
+                      className={labelCls}
+                      style={{ color: "var(--muted)" }}
+                    >
                       Sort code
                     </label>
                     <input
@@ -449,7 +492,10 @@ export function OnboardingWizard({ onComplete }: Props) {
                     />
                   </div>
                   <div>
-                    <label className={labelCls} style={{ color: "var(--muted)" }}>
+                    <label
+                      className={labelCls}
+                      style={{ color: "var(--muted)" }}
+                    >
                       Account number
                     </label>
                     <input
@@ -510,7 +556,10 @@ export function OnboardingWizard({ onComplete }: Props) {
           </div>
         </div>
 
-        <p className="text-center text-xs mt-4" style={{ color: "var(--muted-2)" }}>
+        <p
+          className="text-center text-xs mt-4"
+          style={{ color: "var(--muted-2)" }}
+        >
           All details can be changed later in Settings
         </p>
       </div>

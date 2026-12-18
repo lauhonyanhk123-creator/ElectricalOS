@@ -91,7 +91,8 @@ function computePoFinancials(opts: {
       };
     });
     amount =
-      Math.round(normalizedLines.reduce((s, li) => s + li.total, 0) * 100) / 100;
+      Math.round(normalizedLines.reduce((s, li) => s + li.total, 0) * 100) /
+      100;
   } else {
     amount = Math.max(0, Math.round(Number(opts.amount ?? 0) * 100) / 100);
     if (Array.isArray(opts.lineItems)) normalizedLines = [];
@@ -183,7 +184,8 @@ router.post("/purchase-orders", requireRole("manager"), async (c) => {
   const rawPoPrefix = (settingsRow?.data as Record<string, unknown> | undefined)
     ?.poPrefix;
   const poPrefix =
-    typeof rawPoPrefix === "string" && /^[A-Z0-9]{1,8}$/i.test(rawPoPrefix.trim())
+    typeof rawPoPrefix === "string" &&
+    /^[A-Z0-9]{1,8}$/i.test(rawPoPrefix.trim())
       ? rawPoPrefix.trim().toUpperCase()
       : "PO";
   const poNumber = await nextSeqNumber(db, "purchase_orders", poPrefix);

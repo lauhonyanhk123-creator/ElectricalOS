@@ -237,7 +237,9 @@ export function CertificatePDF({ certificate, company }: Props) {
             <View style={S.col}>
               <Text style={S.label}>Ze (Ohms)</Text>
               <Text style={S.valueMono}>
-                {certificate.ze_value != null ? `${certificate.ze_value} Ω` : "—"}
+                {certificate.ze_value != null
+                  ? `${certificate.ze_value} Ω`
+                  : "—"}
               </Text>
             </View>
             <View style={S.col}>
@@ -337,13 +339,20 @@ export function CertificatePDF({ certificate, company }: Props) {
               <Text style={[S.tableHeaderText, { flex: 1.3 }]}>Board</Text>
               <Text style={[S.tableHeaderText, { flex: 1.5 }]}>Location</Text>
               <Text style={[S.tableHeaderText, { flex: 1.2 }]}>Phase</Text>
-              <Text style={[S.tableHeaderText, { flex: 1.4 }]}>Main Switch</Text>
+              <Text style={[S.tableHeaderText, { flex: 1.4 }]}>
+                Main Switch
+              </Text>
               <Text style={[S.tableHeaderText, { width: 52 }]}>Zdb (Ω)</Text>
               <Text style={[S.tableHeaderText, { width: 52 }]}>Ipf (kA)</Text>
             </View>
             {certificate.distribution_boards!.map((db, idx) => (
               <View key={db.id ?? idx} style={S.tableRow}>
-                <Text style={[S.tableCell, { flex: 1.3, fontFamily: "Helvetica-Bold" }]}>
+                <Text
+                  style={[
+                    S.tableCell,
+                    { flex: 1.3, fontFamily: "Helvetica-Bold" },
+                  ]}
+                >
                   {db.name}
                 </Text>
                 <Text style={[S.tableCell, { flex: 1.5 }]}>
@@ -354,12 +363,18 @@ export function CertificatePDF({ certificate, company }: Props) {
                 </Text>
                 <Text style={[S.tableCell, { flex: 1.4 }]}>
                   {db.main_switch_type || "—"}
-                  {db.main_switch_rating_a ? ` (${db.main_switch_rating_a}A)` : ""}
+                  {db.main_switch_rating_a
+                    ? ` (${db.main_switch_rating_a}A)`
+                    : ""}
                 </Text>
-                <Text style={[S.tableCell, { width: 52, fontFamily: "Courier" }]}>
+                <Text
+                  style={[S.tableCell, { width: 52, fontFamily: "Courier" }]}
+                >
                   {db.zdb_ohms != null ? String(db.zdb_ohms) : "—"}
                 </Text>
-                <Text style={[S.tableCell, { width: 52, fontFamily: "Courier" }]}>
+                <Text
+                  style={[S.tableCell, { width: 52, fontFamily: "Courier" }]}
+                >
                   {db.ipf_ka != null ? String(db.ipf_ka) : "—"}
                 </Text>
               </View>
@@ -375,7 +390,9 @@ export function CertificatePDF({ certificate, company }: Props) {
             </Text>
             <View style={S.tableHeader}>
               <Text style={[S.tableHeaderText, { width: 42 }]}>Cct</Text>
-              <Text style={[S.tableHeaderText, { flex: 1.8 }]}>Description</Text>
+              <Text style={[S.tableHeaderText, { flex: 1.8 }]}>
+                Description
+              </Text>
               <Text style={[S.tableHeaderText, { width: 52 }]}>OCPD</Text>
               <Text style={[S.tableHeaderText, { width: 46 }]}>Max Zs</Text>
               <Text style={[S.tableHeaderText, { width: 44 }]}>R1+R2</Text>
@@ -386,28 +403,49 @@ export function CertificatePDF({ certificate, company }: Props) {
             </View>
             {certificate.circuits!.map((c, idx) => (
               <View key={c.id ?? idx} style={S.tableRow}>
-                <Text style={[S.tableCell, { width: 42, fontFamily: "Courier-Bold" }]}>
+                <Text
+                  style={[
+                    S.tableCell,
+                    { width: 42, fontFamily: "Courier-Bold" },
+                  ]}
+                >
                   {c.board_name ? `${c.board_name}/` : ""}
                   {c.circuit_ref}
                 </Text>
-                <Text style={[S.tableCell, { flex: 1.8 }]}>{c.description}</Text>
-                <Text style={[S.tableCell, { width: 52, fontFamily: "Courier" }]}>
+                <Text style={[S.tableCell, { flex: 1.8 }]}>
+                  {c.description}
+                </Text>
+                <Text
+                  style={[S.tableCell, { width: 52, fontFamily: "Courier" }]}
+                >
                   {c.ocpd_type || ""}
                   {c.ocpd_rating_a != null ? ` ${c.ocpd_rating_a}A` : "—"}
                 </Text>
-                <Text style={[S.tableCell, { width: 46, fontFamily: "Courier" }]}>
+                <Text
+                  style={[S.tableCell, { width: 46, fontFamily: "Courier" }]}
+                >
                   {c.max_zs_ohms != null ? String(c.max_zs_ohms) : "—"}
                 </Text>
-                <Text style={[S.tableCell, { width: 44, fontFamily: "Courier" }]}>
+                <Text
+                  style={[S.tableCell, { width: 44, fontFamily: "Courier" }]}
+                >
                   {c.r1_plus_r2_ohms != null ? String(c.r1_plus_r2_ohms) : "—"}
                 </Text>
-                <Text style={[S.tableCell, { width: 46, fontFamily: "Courier" }]}>
+                <Text
+                  style={[S.tableCell, { width: 46, fontFamily: "Courier" }]}
+                >
                   {c.ir_live_earth_mohm || "—"}
                 </Text>
-                <Text style={[S.tableCell, { width: 46, fontFamily: "Courier" }]}>
-                  {c.measured_zs_ohms != null ? String(c.measured_zs_ohms) : "—"}
+                <Text
+                  style={[S.tableCell, { width: 46, fontFamily: "Courier" }]}
+                >
+                  {c.measured_zs_ohms != null
+                    ? String(c.measured_zs_ohms)
+                    : "—"}
                 </Text>
-                <Text style={[S.tableCell, { width: 44, fontFamily: "Courier" }]}>
+                <Text
+                  style={[S.tableCell, { width: 44, fontFamily: "Courier" }]}
+                >
                   {c.rcd_trip_ms != null ? String(c.rcd_trip_ms) : "—"}
                 </Text>
                 <Text
@@ -436,21 +474,34 @@ export function CertificatePDF({ certificate, company }: Props) {
             <View style={S.tableHeader}>
               <Text style={[S.tableHeaderText, { width: 52 }]}>Ref</Text>
               <Text style={[S.tableHeaderText, { flex: 1.4 }]}>Location</Text>
-              <Text style={[S.tableHeaderText, { flex: 1.4 }]}>Item / Device</Text>
-              <Text style={[S.tableHeaderText, { flex: 1.4 }]}>Test / Reading</Text>
+              <Text style={[S.tableHeaderText, { flex: 1.4 }]}>
+                Item / Device
+              </Text>
+              <Text style={[S.tableHeaderText, { flex: 1.4 }]}>
+                Test / Reading
+              </Text>
               <Text style={[S.tableHeaderText, { width: 48 }]}>Status</Text>
             </View>
             {certificate.schedules!.map((item, idx) => (
               <View key={item.id ?? idx} style={S.tableRow}>
-                <Text style={[S.tableCell, { width: 52, fontFamily: "Courier-Bold" }]}>
+                <Text
+                  style={[
+                    S.tableCell,
+                    { width: 52, fontFamily: "Courier-Bold" },
+                  ]}
+                >
                   {item.ref}
                 </Text>
-                <Text style={[S.tableCell, { flex: 1.4 }]}>{item.location}</Text>
+                <Text style={[S.tableCell, { flex: 1.4 }]}>
+                  {item.location}
+                </Text>
                 <Text style={[S.tableCell, { flex: 1.4 }]}>
                   {item.item_type || "—"}
                 </Text>
                 <Text style={[S.tableCell, { flex: 1.4 }]}>
-                  {[item.test_detail, item.reading].filter(Boolean).join(" · ") || "—"}
+                  {[item.test_detail, item.reading]
+                    .filter(Boolean)
+                    .join(" · ") || "—"}
                 </Text>
                 <Text
                   style={[
@@ -472,8 +523,8 @@ export function CertificatePDF({ certificate, company }: Props) {
 
         <View style={{ marginTop: 4 }}>
           <Text style={[S.label, { marginBottom: 6 }]}>
-            Observations & Classification Codes (C1: {certificate.c1_count} · C2:{" "}
-            {certificate.c2_count} · C3: {certificate.c3_count} · FI:{" "}
+            Observations & Classification Codes (C1: {certificate.c1_count} ·
+            C2: {certificate.c2_count} · C3: {certificate.c3_count} · FI:{" "}
             {certificate.fi_count})
           </Text>
           <View style={S.tableHeader}>
@@ -514,10 +565,7 @@ export function CertificatePDF({ certificate, company }: Props) {
                 </Text>
                 <Text style={[S.tableCell, { flex: 2.6 }]}>{obs.item}</Text>
                 <Text
-                  style={[
-                    S.tableCell,
-                    { width: 64, fontFamily: "Courier" },
-                  ]}
+                  style={[S.tableCell, { width: 64, fontFamily: "Courier" }]}
                 >
                   {obs.regulation || "—"}
                 </Text>

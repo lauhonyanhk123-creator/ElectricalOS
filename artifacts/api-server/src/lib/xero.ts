@@ -25,14 +25,22 @@ const XERO_TOKEN_URL = "https://identity.xero.com/connect/token";
 const XERO_CONNECTIONS_URL = "https://api.xero.com/connections";
 const XERO_API = "https://api.xero.com/api.xro/2.0";
 
-function xeroSalesTaxType(vatRate: number, vatAmount: number, reverseCharge: boolean): string {
+function xeroSalesTaxType(
+  vatRate: number,
+  vatAmount: number,
+  reverseCharge: boolean,
+): string {
   if (reverseCharge) return "REVERSECHARGES";
   if (vatAmount <= 0 || vatRate <= 0) return "NONE";
   if (Math.abs(vatRate - 0.05) < 0.005) return "RROUTPUT";
   return "OUTPUT2";
 }
 
-function xeroPurchaseTaxType(vatRate: number, vatAmount: number, reverseCharge: boolean): string {
+function xeroPurchaseTaxType(
+  vatRate: number,
+  vatAmount: number,
+  reverseCharge: boolean,
+): string {
   if (reverseCharge) return "REVERSECHARGES";
   if (vatAmount <= 0 || vatRate <= 0) return "NONE";
   if (Math.abs(vatRate - 0.05) < 0.005) return "RRINPUT";
@@ -447,7 +455,8 @@ export async function syncInvoice(
   }
 
   const salesTaxType = xeroSalesTaxType(
-    invoice.vatRate ?? (invoice.subtotal > 0 ? invoice.vatAmount / invoice.subtotal : 0.2),
+    invoice.vatRate ??
+      (invoice.subtotal > 0 ? invoice.vatAmount / invoice.subtotal : 0.2),
     invoice.vatAmount,
     Boolean(invoice.reverseCharge),
   );
@@ -507,7 +516,9 @@ export async function syncAllInvoices(db: Database, env: Bindings) {
   await ensureFreshConnection(db, env);
   const [invoices, existingMaps] = await Promise.all([
     db.select().from(invoicesTable),
-    db.select({ invoiceId: xeroInvoiceMapTable.invoiceId }).from(xeroInvoiceMapTable),
+    db
+      .select({ invoiceId: xeroInvoiceMapTable.invoiceId })
+      .from(xeroInvoiceMapTable),
   ]);
   const mappedIds = new Set(existingMaps.map((m) => m.invoiceId));
   // Skip credited invoices that were never pushed to Xero: Xero rejects
@@ -558,7 +569,8 @@ export async function syncQuote(db: Database, env: Bindings, quoteId: string) {
     .where(eq(xeroQuoteMapTable.quoteId, quoteId));
 
   const quoteTaxType = xeroSalesTaxType(
-    quote.vatRate ?? (quote.subtotal > 0 ? quote.vatAmount / quote.subtotal : 0.2),
+    quote.vatRate ??
+      (quote.subtotal > 0 ? quote.vatAmount / quote.subtotal : 0.2),
     quote.vatAmount,
     Boolean(quote.reverseCharge),
   );

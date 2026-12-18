@@ -407,11 +407,7 @@ export async function syncAllInvoices(db: Database, env: Bindings) {
 
 // ─── Quote (Estimate) sync ─────────────────────────────────────────────────────
 
-export async function syncQuote(
-  db: Database,
-  env: Bindings,
-  quoteId: string,
-) {
+export async function syncQuote(db: Database, env: Bindings, quoteId: string) {
   const [quote] = await db
     .select()
     .from(quotesTable)

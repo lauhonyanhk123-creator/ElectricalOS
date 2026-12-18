@@ -170,7 +170,9 @@ describe("GET /cis/returns", () => {
     });
     expect(submitRes.status).toBe(200);
 
-    const afterSubmit = (await (await app.request("/cis/returns")).json()) as any;
+    const afterSubmit = (await (
+      await app.request("/cis/returns")
+    ).json()) as any;
     const submittedMay = afterSubmit.find(
       (r: any) =>
         r.company_name === "CIS Returns Ltd" && r.period === "2026-05",

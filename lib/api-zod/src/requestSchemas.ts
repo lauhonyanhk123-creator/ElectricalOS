@@ -206,7 +206,9 @@ export const CreateCertificateInput = z
 
 export const UpdateCertificateInput = z
   .object({
-    type: z.enum(["eic", "meiwc", "eicr", "bs5266", "bs5839", "pat"]).optional(),
+    type: z
+      .enum(["eic", "meiwc", "eicr", "bs5266", "bs5839", "pat"])
+      .optional(),
     jobId: z.string().optional(),
     clientId: z.string().optional(),
     siteAddress: z.string().optional(),

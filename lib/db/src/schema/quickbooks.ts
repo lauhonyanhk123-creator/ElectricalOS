@@ -25,16 +25,13 @@ export const quickbooksClientMapTable = sqliteTable("quickbooks_client_map", {
     .$defaultFn(() => new Date()),
 });
 
-export const quickbooksInvoiceMapTable = sqliteTable(
-  "quickbooks_invoice_map",
-  {
-    invoiceId: text("invoice_id").primaryKey(),
-    quickbooksInvoiceId: text("quickbooks_invoice_id").notNull(),
-    syncedAt: integer("synced_at", { mode: "timestamp_ms" })
-      .notNull()
-      .$defaultFn(() => new Date()),
-  },
-);
+export const quickbooksInvoiceMapTable = sqliteTable("quickbooks_invoice_map", {
+  invoiceId: text("invoice_id").primaryKey(),
+  quickbooksInvoiceId: text("quickbooks_invoice_id").notNull(),
+  syncedAt: integer("synced_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
 
 export const quickbooksQuoteMapTable = sqliteTable("quickbooks_quote_map", {
   quoteId: text("quote_id").primaryKey(),

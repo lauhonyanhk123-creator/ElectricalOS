@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   ShoppingCart,
   Plus,
@@ -35,7 +35,12 @@ const STATUS_CONFIG: Record<
   PurchaseOrderStatus,
   { label: string; color: string; bg: string; icon: React.FC<any> }
 > = {
-  draft: { label: "Draft", color: "var(--muted)", bg: "var(--surface-2)", icon: AlertCircle },
+  draft: {
+    label: "Draft",
+    color: "var(--muted)",
+    bg: "var(--surface-2)",
+    icon: AlertCircle,
+  },
   ordered: {
     label: "Ordered",
     color: "var(--warning)",
@@ -105,6 +110,15 @@ export function PurchaseOrdersPage() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  useEffect(() => {
+    if (!showModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showModal]);
+
   // Jobs whose cumulative non-draft ex-VAT PO spend has exceeded their contract value.
   const overBudgetJobIds = useMemo(() => {
     const spendByJob = new Map<string, number>();
@@ -117,7 +131,11 @@ export function PurchaseOrdersPage() {
     }
     const ids = new Set<string>();
     for (const j of jobs) {
-      if (j.value != null && j.value > 0 && (spendByJob.get(j.id) ?? 0) > j.value) {
+      if (
+        j.value != null &&
+        j.value > 0 &&
+        (spendByJob.get(j.id) ?? 0) > j.value
+      ) {
         ids.add(j.id);
       }
     }
@@ -142,7 +160,14 @@ export function PurchaseOrdersPage() {
       );
     }
     return list;
-  }, [purchaseOrders, statusFilter, jobFilter, overBudgetOnly, overBudgetJobIds, search]);
+  }, [
+    purchaseOrders,
+    statusFilter,
+    jobFilter,
+    overBudgetOnly,
+    overBudgetJobIds,
+    search,
+  ]);
 
   const totalSpend = purchaseOrders.reduce((s, o) => s + o.total_amount, 0);
   const pendingCount = purchaseOrders.filter(
@@ -170,7 +195,11 @@ export function PurchaseOrdersPage() {
       jobId: o.job_id ?? "",
       subcontractorId: o.subcontractor_id ?? "",
       amount: String(o.amount),
-      vatRate: o.vat_rate ?? (o.amount > 0 ? Math.round((o.vat_amount / o.amount) * 100) / 100 : 0.2),
+      vatRate:
+        o.vat_rate ??
+        (o.amount > 0
+          ? Math.round((o.vat_amount / o.amount) * 100) / 100
+          : 0.2),
       reverseCharge: Boolean(o.reverse_charge),
       status: o.status,
       orderDate: o.order_date,
@@ -239,9 +268,7 @@ export function PurchaseOrdersPage() {
   }
 
   async function handleDelete(o: PurchaseOrder) {
-    const ok = await confirm(
-      `Delete ${o.po_number}? This cannot be undone.`,
-    );
+    const ok = await confirm(`Delete ${o.po_number}? This cannot be undone.`);
     if (!ok) return;
     setDeleting(true);
     try {
@@ -372,11 +399,17 @@ export function PurchaseOrdersPage() {
           danger={overBudgetJobIds.size > 0}
           label="Over Budget"
           value={overBudgetJobIds.size}
-          sub={overBudgetJobIds.size === 1 ? "job over budget" : "jobs over budget"}
+          sub={
+            overBudgetJobIds.size === 1 ? "job over budget" : "jobs over budget"
+          }
           actionLabel={overBudgetJobIds.size > 0 ? "Review" : undefined}
           onAction={() => setOverBudgetOnly(true)}
         />
-        <StatCard label="Open Orders" value={pendingCount} sub="draft + ordered" />
+        <StatCard
+          label="Open Orders"
+          value={pendingCount}
+          sub="draft + ordered"
+        />
         <StatCard label="Received" value={receivedCount} sub="this period" />
       </div>
 
@@ -384,15 +417,15 @@ export function PurchaseOrdersPage() {
         className="flex items-center gap-1 overflow-x-auto overflow-y-hidden"
         style={{ borderBottom: "1px solid var(--border)" }}
       >
-        {(
-          [
-            { id: "all" as const, label: "All" },
-            ...(Object.keys(STATUS_CONFIG) as PurchaseOrderStatus[]).map((id) => ({
+        {[
+          { id: "all" as const, label: "All" },
+          ...(Object.keys(STATUS_CONFIG) as PurchaseOrderStatus[]).map(
+            (id) => ({
               id,
               label: STATUS_CONFIG[id].label,
-            })),
-          ]
-        ).map((tab) => {
+            }),
+          ),
+        ].map((tab) => {
           const count =
             tab.id === "all"
               ? purchaseOrders.length
@@ -423,7 +456,9 @@ export function PurchaseOrdersPage() {
                       ? "var(--accent-bg)"
                       : "var(--surface-3)",
                   color:
-                    statusFilter === tab.id ? "var(--accent)" : "var(--muted-2)",
+                    statusFilter === tab.id
+                      ? "var(--accent)"
+                      : "var(--muted-2)",
                   minWidth: "18px",
                 }}
               >
@@ -437,7 +472,10 @@ export function PurchaseOrdersPage() {
       <div className="flex flex-wrap items-center gap-3">
         <div
           className="flex items-center gap-2 flex-1 min-w-[200px] max-w-sm px-3 py-2"
-          style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+          style={{
+            backgroundColor: "var(--surface)",
+            border: "1px solid var(--border)",
+          }}
         >
           <Search
             className="w-3.5 h-3.5 flex-shrink-0"
@@ -501,7 +539,9 @@ export function PurchaseOrdersPage() {
                   : "Try a different status, job or search term."
               }
               primaryLabel={
-                purchaseOrders.length === 0 ? "Create your first purchase order" : undefined
+                purchaseOrders.length === 0
+                  ? "Create your first purchase order"
+                  : undefined
               }
               onPrimary={purchaseOrders.length === 0 ? openAdd : undefined}
               secondaryLabel="Import from spreadsheet"
@@ -510,7 +550,9 @@ export function PurchaseOrdersPage() {
           ) : (
             <div>
               {filtered.map((o, i) => {
-                const isOverBudget = !!(o.job_id && overBudgetJobIds.has(o.job_id));
+                const isOverBudget = !!(
+                  o.job_id && overBudgetJobIds.has(o.job_id)
+                );
                 const RowIcon = STATUS_CONFIG[o.status]?.icon ?? Package;
                 return (
                   <div
@@ -592,7 +634,9 @@ export function PurchaseOrdersPage() {
                           </>
                         )}
                         <span>&middot;</span>
-                        <span className="font-mono tnum">{formatDate(o.order_date)}</span>
+                        <span className="font-mono tnum">
+                          {formatDate(o.order_date)}
+                        </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">
@@ -627,7 +671,10 @@ export function PurchaseOrdersPage() {
               })}
               <div
                 className="flex items-center justify-between px-5 py-2.5"
-                style={{ borderTop: "1px solid var(--border)", backgroundColor: "var(--surface)" }}
+                style={{
+                  borderTop: "1px solid var(--border)",
+                  backgroundColor: "var(--surface)",
+                }}
               >
                 <span
                   className="text-xs font-bold uppercase tracking-widest"
@@ -639,7 +686,9 @@ export function PurchaseOrdersPage() {
                   className="text-sm font-mono font-bold tnum"
                   style={{ color: "var(--ink)" }}
                 >
-                  {formatCurrency(filtered.reduce((s, o) => s + o.total_amount, 0))}
+                  {formatCurrency(
+                    filtered.reduce((s, o) => s + o.total_amount, 0),
+                  )}
                 </span>
               </div>
             </div>
@@ -672,15 +721,16 @@ export function PurchaseOrdersPage() {
                   aria-label="Close purchase order details"
                   className="el-icon-btn hover:bg-[var(--surface-2)]"
                 >
-                  <X className="w-4 h-4" strokeWidth={1.5} style={{ color: "var(--muted-2)" }} />
+                  <X
+                    className="w-4 h-4"
+                    strokeWidth={1.5}
+                    style={{ color: "var(--muted-2)" }}
+                  />
                 </button>
               </div>
 
               <div className="grid grid-cols-2 gap-3 mb-4">
-                <div
-                  className="p-3"
-                  style={{ backgroundColor: "var(--bg)" }}
-                >
+                <div className="p-3" style={{ backgroundColor: "var(--bg)" }}>
                   <div
                     className="text-[10px] font-bold uppercase tracking-widest mb-1"
                     style={{ color: "var(--muted)" }}
@@ -694,10 +744,7 @@ export function PurchaseOrdersPage() {
                     {formatCurrency(selected.amount)}
                   </div>
                 </div>
-                <div
-                  className="p-3"
-                  style={{ backgroundColor: "var(--bg)" }}
-                >
+                <div className="p-3" style={{ backgroundColor: "var(--bg)" }}>
                   <div
                     className="text-[10px] font-bold uppercase tracking-widest mb-1"
                     style={{ color: "var(--muted)" }}
@@ -742,7 +789,10 @@ export function PurchaseOrdersPage() {
                     <span style={{ color: "var(--muted)" }}>Job</span>
                     <span
                       className="font-mono text-xs font-bold px-2 py-0.5"
-                      style={{ backgroundColor: "var(--surface-2)", color: "var(--ink-2)" }}
+                      style={{
+                        backgroundColor: "var(--surface-2)",
+                        color: "var(--ink-2)",
+                      }}
                     >
                       {selected.job_number}{" "}
                       {selected.job_title && `— ${selected.job_title}`}
@@ -766,7 +816,10 @@ export function PurchaseOrdersPage() {
                 {selected.delivery_date && (
                   <div className="flex items-center justify-between">
                     <span style={{ color: "var(--muted)" }}>Delivered</span>
-                    <span className="font-medium" style={{ color: "var(--success)" }}>
+                    <span
+                      className="font-medium"
+                      style={{ color: "var(--success)" }}
+                    >
                       {formatDate(selected.delivery_date)}
                     </span>
                   </div>
@@ -889,9 +942,14 @@ export function PurchaseOrdersPage() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={editing ? `Edit ${editing.po_number}` : "New Purchase Order"}
+            aria-label={
+              editing ? `Edit ${editing.po_number}` : "New Purchase Order"
+            }
             className="w-full max-w-lg shadow-2xl overflow-hidden"
-            style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+            style={{
+              backgroundColor: "var(--surface)",
+              border: "1px solid var(--border)",
+            }}
           >
             <div
               className="flex items-center justify-between px-6 py-4"
@@ -911,7 +969,11 @@ export function PurchaseOrdersPage() {
                 aria-label="Close"
                 className="p-1.5 hover:bg-[var(--surface-2)]"
               >
-                <X className="w-4 h-4" strokeWidth={1.5} style={{ color: "var(--muted)" }} />
+                <X
+                  className="w-4 h-4"
+                  strokeWidth={1.5}
+                  style={{ color: "var(--muted)" }}
+                />
               </button>
             </div>
 
@@ -997,7 +1059,10 @@ export function PurchaseOrdersPage() {
                     disabled={form.reverseCharge}
                     value={String(form.reverseCharge ? 0 : form.vatRate)}
                     onChange={(e) =>
-                      setForm((f) => ({ ...f, vatRate: Number(e.target.value) }))
+                      setForm((f) => ({
+                        ...f,
+                        vatRate: Number(e.target.value),
+                      }))
                     }
                     className="w-full px-3 py-2 text-sm focus:outline-none"
                     style={{
@@ -1015,7 +1080,10 @@ export function PurchaseOrdersPage() {
                       type="checkbox"
                       checked={form.reverseCharge}
                       onChange={(e) =>
-                        setForm((f) => ({ ...f, reverseCharge: e.target.checked }))
+                        setForm((f) => ({
+                          ...f,
+                          reverseCharge: e.target.checked,
+                        }))
                       }
                     />
                     <span style={{ color: "var(--muted)" }}>

@@ -74,7 +74,10 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return (
     <div
       className="px-3 py-2.5 el-shadow text-xs"
-      style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+      style={{
+        backgroundColor: "var(--surface)",
+        border: "1px solid var(--border)",
+      }}
     >
       <div
         className="font-medium mb-1.5"
@@ -124,7 +127,10 @@ function HeroStat({
   return (
     <div
       className="blueprint relative p-6 overflow-hidden el-shadow flex flex-col justify-center"
-      style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+      style={{
+        backgroundColor: "var(--surface)",
+        borderColor: "var(--border)",
+      }}
     >
       <CornerMarks />
       <div
@@ -183,7 +189,11 @@ function AttentionTile({
   ctaHref,
 }: {
   variant: AttentionVariant;
-  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties; strokeWidth?: number }>;
+  icon: React.ComponentType<{
+    className?: string;
+    style?: React.CSSProperties;
+    strokeWidth?: number;
+  }>;
   label: string;
   value: string;
   sub: string;
@@ -192,10 +202,22 @@ function AttentionTile({
 }) {
   const tone =
     variant === "danger"
-      ? { bar: "var(--danger)", ink: "var(--danger-ink)", border: "rgba(178,58,38,0.3)" }
+      ? {
+          bar: "var(--danger)",
+          ink: "var(--danger-ink)",
+          border: "rgba(178,58,38,0.3)",
+        }
       : variant === "warning"
-        ? { bar: "var(--warning)", ink: "var(--warning-ink)", border: "rgba(184,115,12,0.3)" }
-        : { bar: "var(--border-2)", ink: "var(--ink)", border: "var(--border)" };
+        ? {
+            bar: "var(--warning)",
+            ink: "var(--warning-ink)",
+            border: "rgba(184,115,12,0.3)",
+          }
+        : {
+            bar: "var(--border-2)",
+            ink: "var(--ink)",
+            border: "var(--border)",
+          };
 
   const body = (
     <div
@@ -280,9 +302,27 @@ const ENTITY_LABELS: Record<string, string> = {
 };
 
 const ACTION_ICON: Record<string, React.ReactNode> = {
-  create: <PlusCircle className="w-3.5 h-3.5" style={{ color: "var(--success)" }} strokeWidth={1.5} />,
-  update: <Edit2 className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} strokeWidth={1.5} />,
-  delete: <Trash2 className="w-3.5 h-3.5" style={{ color: "var(--danger)" }} strokeWidth={1.5} />,
+  create: (
+    <PlusCircle
+      className="w-3.5 h-3.5"
+      style={{ color: "var(--success)" }}
+      strokeWidth={1.5}
+    />
+  ),
+  update: (
+    <Edit2
+      className="w-3.5 h-3.5"
+      style={{ color: "var(--accent)" }}
+      strokeWidth={1.5}
+    />
+  ),
+  delete: (
+    <Trash2
+      className="w-3.5 h-3.5"
+      style={{ color: "var(--danger)" }}
+      strokeWidth={1.5}
+    />
+  ),
 };
 
 const ACTION_COLOR: Record<string, string> = {
@@ -384,21 +424,54 @@ export function DashboardPage() {
 
   const agedBands = useMemo(() => {
     const bands = [
-      { key: "0-30", label: "0–30d", min: 0, max: 30, value: 0, color: "var(--border-2)" },
-      { key: "31-60", label: "31–60d", min: 31, max: 60, value: 0, color: "var(--muted-2)" },
-      { key: "61-90", label: "61–89d", min: 61, max: 89, value: 0, color: "var(--warning)" },
-      { key: "90+", label: "90+d", min: 90, max: Infinity, value: 0, color: "var(--danger)" },
+      {
+        key: "0-30",
+        label: "0–30d",
+        min: 0,
+        max: 30,
+        value: 0,
+        color: "var(--border-2)",
+      },
+      {
+        key: "31-60",
+        label: "31–60d",
+        min: 31,
+        max: 60,
+        value: 0,
+        color: "var(--muted-2)",
+      },
+      {
+        key: "61-90",
+        label: "61–89d",
+        min: 61,
+        max: 89,
+        value: 0,
+        color: "var(--warning)",
+      },
+      {
+        key: "90+",
+        label: "90+d",
+        min: 90,
+        max: Infinity,
+        value: 0,
+        color: "var(--danger)",
+      },
     ];
     for (const inv of outstandingInvoices) {
       const days = Math.max(0, daysOverdue(inv.due_date));
-      const band = bands.find((b) => days >= b.min && days <= b.max) ?? bands[0];
+      const band =
+        bands.find((b) => days >= b.min && days <= b.max) ?? bands[0];
       band.value += inv.total_amount;
     }
     return bands;
   }, [outstandingInvoices]);
 
   const largestRiskBand = useMemo(
-    () => agedBands.reduce((max, b) => (b.value > max.value ? b : max), agedBands[0]),
+    () =>
+      agedBands.reduce(
+        (max, b) => (b.value > max.value ? b : max),
+        agedBands[0],
+      ),
     [agedBands],
   );
   const agedTotal = agedBands.reduce((s, b) => s + b.value, 0);
@@ -446,7 +519,10 @@ export function DashboardPage() {
           <div>
             <h2
               className="text-xs font-bold uppercase tracking-widest mb-3"
-              style={{ color: "var(--muted)", fontFamily: "var(--font-heading)" }}
+              style={{
+                color: "var(--muted)",
+                fontFamily: "var(--font-heading)",
+              }}
             >
               Money in motion
             </h2>
@@ -480,11 +556,17 @@ export function DashboardPage() {
               />
               <h2
                 className="text-xs font-bold uppercase tracking-widest"
-                style={{ color: "var(--danger)", fontFamily: "var(--font-heading)" }}
+                style={{
+                  color: "var(--danger)",
+                  fontFamily: "var(--font-heading)",
+                }}
               >
                 Needs attention
               </h2>
-              <div className="flex-1 h-px" style={{ backgroundColor: "var(--border)" }} />
+              <div
+                className="flex-1 h-px"
+                style={{ backgroundColor: "var(--border)" }}
+              />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {overdueInvoices.length > 0 ? (
@@ -548,7 +630,10 @@ export function DashboardPage() {
         <Link href="/certificates">
           <div
             className="flex items-center gap-3 px-4 py-3.5 cursor-pointer transition-colors hover:opacity-80"
-            style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+            style={{
+              backgroundColor: "var(--surface)",
+              border: "1px solid var(--border)",
+            }}
           >
             <div
               className="w-8 h-8 flex items-center justify-center flex-shrink-0"
@@ -588,7 +673,8 @@ export function DashboardPage() {
                 }}
               >
                 {extraStats?.certificatesIssued ??
-                  state.certificates.filter((c) => c.status === "issued").length}
+                  state.certificates.filter((c) => c.status === "issued")
+                    .length}
                 {(extraStats?.unsatisfactoryCerts ?? 0) > 0 && (
                   <span
                     className="ml-1.5 text-xs font-semibold"
@@ -606,13 +692,20 @@ export function DashboardPage() {
             <Link href="/jobs">
               <div
                 className="flex items-center gap-3 px-4 py-3.5 cursor-pointer transition-colors hover:opacity-80"
-                style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+                style={{
+                  backgroundColor: "var(--surface)",
+                  border: "1px solid var(--border)",
+                }}
               >
                 <div
                   className="w-8 h-8 flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: "var(--accent-bg)" }}
                 >
-                  <Briefcase className="w-4 h-4" style={{ color: "var(--accent)" }} strokeWidth={1.5} />
+                  <Briefcase
+                    className="w-4 h-4"
+                    style={{ color: "var(--accent)" }}
+                    strokeWidth={1.5}
+                  />
                 </div>
                 <div>
                   <div
@@ -641,13 +734,20 @@ export function DashboardPage() {
             <Link href="/subcontractors">
               <div
                 className="flex items-center gap-3 px-4 py-3.5 cursor-pointer transition-colors hover:opacity-80"
-                style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+                style={{
+                  backgroundColor: "var(--surface)",
+                  border: "1px solid var(--border)",
+                }}
               >
                 <div
                   className="w-8 h-8 flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: "var(--success-bg)" }}
                 >
-                  <Users className="w-4 h-4" style={{ color: "var(--success)" }} strokeWidth={1.5} />
+                  <Users
+                    className="w-4 h-4"
+                    style={{ color: "var(--success)" }}
+                    strokeWidth={1.5}
+                  />
                 </div>
                 <div>
                   <div
@@ -677,13 +777,20 @@ export function DashboardPage() {
             <Link href="/jobs">
               <div
                 className="flex items-center gap-3 px-4 py-3.5 cursor-pointer transition-colors hover:opacity-80"
-                style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+                style={{
+                  backgroundColor: "var(--surface)",
+                  border: "1px solid var(--border)",
+                }}
               >
                 <div
                   className="w-8 h-8 flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: "var(--accent-bg)" }}
                 >
-                  <Briefcase className="w-4 h-4" style={{ color: "var(--accent)" }} strokeWidth={1.5} />
+                  <Briefcase
+                    className="w-4 h-4"
+                    style={{ color: "var(--accent)" }}
+                    strokeWidth={1.5}
+                  />
                 </div>
                 <div>
                   <div
@@ -710,13 +817,20 @@ export function DashboardPage() {
             <Link href="/rams">
               <div
                 className="flex items-center gap-3 px-4 py-3.5 cursor-pointer transition-colors hover:opacity-80"
-                style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+                style={{
+                  backgroundColor: "var(--surface)",
+                  border: "1px solid var(--border)",
+                }}
               >
                 <div
                   className="w-8 h-8 flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: "var(--success-bg)" }}
                 >
-                  <ShieldCheck className="w-4 h-4" style={{ color: "var(--success)" }} strokeWidth={1.5} />
+                  <ShieldCheck
+                    className="w-4 h-4"
+                    style={{ color: "var(--success)" }}
+                    strokeWidth={1.5}
+                  />
                 </div>
                 <div>
                   <div
@@ -745,13 +859,20 @@ export function DashboardPage() {
         <Link href="/equipment">
           <div
             className="flex items-center gap-3 px-4 py-3.5 cursor-pointer transition-colors hover:opacity-80"
-            style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+            style={{
+              backgroundColor: "var(--surface)",
+              border: "1px solid var(--border)",
+            }}
           >
             <div
               className="w-8 h-8 flex items-center justify-center flex-shrink-0"
               style={{ backgroundColor: "var(--warning-bg)" }}
             >
-              <Wrench className="w-4 h-4" style={{ color: "var(--warning)" }} strokeWidth={1.5} />
+              <Wrench
+                className="w-4 h-4"
+                style={{ color: "var(--warning)" }}
+                strokeWidth={1.5}
+              />
             </div>
             <div>
               <div
@@ -786,7 +907,8 @@ export function DashboardPage() {
                 actions={
                   <Link href="/reports">
                     <Btn variant="ghost" size="sm">
-                      Reports <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+                      Reports{" "}
+                      <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
                     </Btn>
                   </Link>
                 }
@@ -798,177 +920,181 @@ export function DashboardPage() {
                     onCta={() => navigate("/invoices")}
                   />
                 ) : (
-              <>
-                <div style={{ height: 240 }} className="mt-1">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={revenueData}
-                      barGap={6}
-                      barCategoryGap="30%"
-                      margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
+                  <>
+                    <div style={{ height: 240 }} className="mt-1">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={revenueData}
+                          barGap={6}
+                          barCategoryGap="30%"
+                          margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
+                        >
+                          <CartesianGrid
+                            vertical={false}
+                            stroke="var(--surface-3)"
+                            strokeDasharray="3 3"
+                          />
+                          <XAxis
+                            dataKey="month"
+                            tick={{
+                              fill: "var(--muted)",
+                              fontSize: 11,
+                              fontFamily: "var(--font-heading)",
+                            }}
+                            axisLine={false}
+                            tickLine={false}
+                            dy={6}
+                          />
+                          <YAxis
+                            tick={{
+                              fill: "var(--muted)",
+                              fontSize: 10,
+                              fontFamily: "var(--font-heading)",
+                            }}
+                            axisLine={false}
+                            tickLine={false}
+                            tickFormatter={(v) =>
+                              v === 0 ? "" : `£${(v / 1000).toFixed(0)}k`
+                            }
+                            width={40}
+                          />
+                          <Tooltip
+                            content={<CustomTooltip />}
+                            cursor={{ fill: "var(--surface-2)", opacity: 0.5 }}
+                          />
+                          <Bar
+                            dataKey="invoiced"
+                            name="Invoiced"
+                            fill="var(--border-2)"
+                            maxBarSize={44}
+                          />
+                          <Bar
+                            dataKey="collected"
+                            name="Collected"
+                            fill="var(--accent)"
+                            maxBarSize={44}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div
+                      className="flex items-center gap-6 mt-5 pt-4"
+                      style={{ borderTop: "1px solid var(--border)" }}
                     >
-                      <CartesianGrid
-                        vertical={false}
-                        stroke="var(--surface-3)"
-                        strokeDasharray="3 3"
-                      />
-                      <XAxis
-                        dataKey="month"
-                        tick={{
-                          fill: "var(--muted)",
-                          fontSize: 11,
-                          fontFamily: "var(--font-heading)",
-                        }}
-                        axisLine={false}
-                        tickLine={false}
-                        dy={6}
-                      />
-                      <YAxis
-                        tick={{
-                          fill: "var(--muted)",
-                          fontSize: 10,
-                          fontFamily: "var(--font-heading)",
-                        }}
-                        axisLine={false}
-                        tickLine={false}
-                        tickFormatter={(v) =>
-                          v === 0 ? "" : `£${(v / 1000).toFixed(0)}k`
-                        }
-                        width={40}
-                      />
-                      <Tooltip
-                        content={<CustomTooltip />}
-                        cursor={{ fill: "var(--surface-2)", opacity: 0.5 }}
-                      />
-                      <Bar
-                        dataKey="invoiced"
-                        name="Invoiced"
-                        fill="var(--border-2)"
-                        maxBarSize={44}
-                      />
-                      <Bar
-                        dataKey="collected"
-                        name="Collected"
-                        fill="var(--accent)"
-                        maxBarSize={44}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-                <div
-                  className="flex items-center gap-6 mt-5 pt-4"
-                  style={{ borderTop: "1px solid var(--border)" }}
-                >
-                  <div
-                    className="flex items-center gap-2 text-xs"
-                    style={{ color: "var(--muted)" }}
-                  >
-                    <span
-                      className="w-3 h-3 inline-block"
-                      style={{ backgroundColor: "var(--border-2)" }}
-                    />{" "}
-                    Invoiced
-                  </div>
-                  <div
-                    className="flex items-center gap-2 text-xs"
-                    style={{ color: "var(--muted)" }}
-                  >
-                    <span
-                      className="w-3 h-3 inline-block"
-                      style={{ backgroundColor: "var(--accent)" }}
-                    />{" "}
-                    Collected
-                  </div>
-                </div>
-              </>
-            )}
-          </Panel>
-
-          <Panel title="Aged debtors">
-            {outstandingInvoices.length === 0 ? (
-              <ChartEmptyState
-                icon={Clock}
-                title="No data yet"
-                description="Outstanding invoices will appear here once you send your first one."
-                ctaLabel="Raise your first invoice"
-                onCta={() => navigate("/invoices")}
-              />
-            ) : (
-              <>
-                <div style={{ height: 190 }} className="mt-1">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={agedBands}
-                      layout="vertical"
-                      margin={{ top: 4, right: 24, left: 4, bottom: 0 }}
-                      barCategoryGap="28%"
-                    >
-                      <CartesianGrid
-                        horizontal={false}
-                        stroke="var(--surface-3)"
-                        strokeDasharray="3 3"
-                      />
-                      <XAxis
-                        type="number"
-                        tick={{
-                          fill: "var(--muted)",
-                          fontSize: 10,
-                          fontFamily: "var(--font-heading)",
-                        }}
-                        axisLine={false}
-                        tickLine={false}
-                        tickFormatter={(v) =>
-                          v === 0 ? "" : `£${(v / 1000).toFixed(0)}k`
-                        }
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="label"
-                        tick={{
-                          fill: "var(--ink-2)",
-                          fontSize: 12,
-                          fontFamily: "var(--font-heading)",
-                          fontWeight: 600,
-                        }}
-                        axisLine={false}
-                        tickLine={false}
-                        width={56}
-                      />
-                      <Tooltip
-                        content={<CustomTooltip />}
-                        cursor={{ fill: "var(--surface-2)", opacity: 0.5 }}
-                      />
-                      <Bar dataKey="value" name="Outstanding" maxBarSize={26}>
-                        {agedBands.map((band) => (
-                          <Cell key={band.key} fill={band.color} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-                {riskCalloutText && (
-                  <div
-                    className="flex items-start gap-2 mt-4 pt-4 text-xs"
-                    style={{
-                      borderTop: "1px solid var(--border)",
-                      color:
-                        largestRiskBand.key === "90+"
-                          ? "var(--danger-ink)"
-                          : largestRiskBand.key === "61-90"
-                            ? "var(--warning-ink)"
-                            : "var(--muted)",
-                    }}
-                  >
-                    <AlertTriangle
-                      className="w-3.5 h-3.5 flex-shrink-0 mt-0.5"
-                      strokeWidth={1.5}
-                    />
-                    <span>{riskCalloutText}</span>
-                  </div>
+                      <div
+                        className="flex items-center gap-2 text-xs"
+                        style={{ color: "var(--muted)" }}
+                      >
+                        <span
+                          className="w-3 h-3 inline-block"
+                          style={{ backgroundColor: "var(--border-2)" }}
+                        />{" "}
+                        Invoiced
+                      </div>
+                      <div
+                        className="flex items-center gap-2 text-xs"
+                        style={{ color: "var(--muted)" }}
+                      >
+                        <span
+                          className="w-3 h-3 inline-block"
+                          style={{ backgroundColor: "var(--accent)" }}
+                        />{" "}
+                        Collected
+                      </div>
+                    </div>
+                  </>
                 )}
-              </>
-            )}
-          </Panel>
+              </Panel>
+
+              <Panel title="Aged debtors">
+                {outstandingInvoices.length === 0 ? (
+                  <ChartEmptyState
+                    icon={Clock}
+                    title="No data yet"
+                    description="Outstanding invoices will appear here once you send your first one."
+                    ctaLabel="Raise your first invoice"
+                    onCta={() => navigate("/invoices")}
+                  />
+                ) : (
+                  <>
+                    <div style={{ height: 190 }} className="mt-1">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={agedBands}
+                          layout="vertical"
+                          margin={{ top: 4, right: 24, left: 4, bottom: 0 }}
+                          barCategoryGap="28%"
+                        >
+                          <CartesianGrid
+                            horizontal={false}
+                            stroke="var(--surface-3)"
+                            strokeDasharray="3 3"
+                          />
+                          <XAxis
+                            type="number"
+                            tick={{
+                              fill: "var(--muted)",
+                              fontSize: 10,
+                              fontFamily: "var(--font-heading)",
+                            }}
+                            axisLine={false}
+                            tickLine={false}
+                            tickFormatter={(v) =>
+                              v === 0 ? "" : `£${(v / 1000).toFixed(0)}k`
+                            }
+                          />
+                          <YAxis
+                            type="category"
+                            dataKey="label"
+                            tick={{
+                              fill: "var(--ink-2)",
+                              fontSize: 12,
+                              fontFamily: "var(--font-heading)",
+                              fontWeight: 600,
+                            }}
+                            axisLine={false}
+                            tickLine={false}
+                            width={56}
+                          />
+                          <Tooltip
+                            content={<CustomTooltip />}
+                            cursor={{ fill: "var(--surface-2)", opacity: 0.5 }}
+                          />
+                          <Bar
+                            dataKey="value"
+                            name="Outstanding"
+                            maxBarSize={26}
+                          >
+                            {agedBands.map((band) => (
+                              <Cell key={band.key} fill={band.color} />
+                            ))}
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    {riskCalloutText && (
+                      <div
+                        className="flex items-start gap-2 mt-4 pt-4 text-xs"
+                        style={{
+                          borderTop: "1px solid var(--border)",
+                          color:
+                            largestRiskBand.key === "90+"
+                              ? "var(--danger-ink)"
+                              : largestRiskBand.key === "61-90"
+                                ? "var(--warning-ink)"
+                                : "var(--muted)",
+                        }}
+                      >
+                        <AlertTriangle
+                          className="w-3.5 h-3.5 flex-shrink-0 mt-0.5"
+                          strokeWidth={1.5}
+                        />
+                        <span>{riskCalloutText}</span>
+                      </div>
+                    )}
+                  </>
+                )}
+              </Panel>
             </>
           )}
 
@@ -1148,7 +1274,10 @@ export function DashboardPage() {
                             style={{ color: "var(--danger)" }}
                           >
                             Review{" "}
-                            <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" strokeWidth={1.5} />
+                            <ArrowRight
+                              className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity"
+                              strokeWidth={1.5}
+                            />
                           </div>
                         </div>
                       </div>
@@ -1185,7 +1314,9 @@ export function DashboardPage() {
                           className="mt-1.5 w-2 h-2 flex-shrink-0"
                           style={{
                             backgroundColor:
-                              doc.status === "expired" ? "var(--danger)" : "var(--warning)",
+                              doc.status === "expired"
+                                ? "var(--danger)"
+                                : "var(--warning)",
                           }}
                         />
                         <div className="flex-1 min-w-0">
@@ -1225,7 +1356,8 @@ export function DashboardPage() {
               actions={
                 <Link href="/audit">
                   <Btn variant="ghost" size="sm">
-                    Full log <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+                    Full log{" "}
+                    <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
                   </Btn>
                 </Link>
               }
@@ -1259,7 +1391,8 @@ export function DashboardPage() {
                         key={entry.id}
                         className="flex items-start gap-3 px-5 py-3 transition-colors hover:bg-[var(--surface-2)]"
                         style={{
-                          borderTop: i > 0 ? "1px solid var(--surface-3)" : "none",
+                          borderTop:
+                            i > 0 ? "1px solid var(--surface-3)" : "none",
                         }}
                       >
                         <div

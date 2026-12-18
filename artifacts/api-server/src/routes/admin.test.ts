@@ -181,7 +181,11 @@ describe("GET /admin/bootstrap-status", () => {
 
   it("auto-bootstraps the configured caller on a genuinely admin-less workspace, with no separate click", async () => {
     const users = [
-      makeUser({ id: "user_1", role: "electrician", email: "owner@example.com" }),
+      makeUser({
+        id: "user_1",
+        role: "electrician",
+        email: "owner@example.com",
+      }),
     ];
     const app = buildApp({ userId: "user_1", users, logger: makeLogger() });
 
@@ -259,7 +263,11 @@ describe("POST /admin/bootstrap", () => {
 
   it("promotes the configured caller to admin on a genuinely admin-less workspace", async () => {
     const users = [
-      makeUser({ id: "user_1", role: "electrician", email: "owner@example.com" }),
+      makeUser({
+        id: "user_1",
+        role: "electrician",
+        email: "owner@example.com",
+      }),
     ];
     const app = buildApp({ userId: "user_1", users, logger: makeLogger() });
 
@@ -290,7 +298,11 @@ describe("POST /admin/bootstrap", () => {
 
   it("refuses to bootstrap when an admin already exists (409)", async () => {
     const users = [
-      makeUser({ id: "user_1", role: "electrician", email: "owner@example.com" }),
+      makeUser({
+        id: "user_1",
+        role: "electrician",
+        email: "owner@example.com",
+      }),
       makeUser({ id: "existing_admin", role: "admin" }),
     ];
     const app = buildApp({ userId: "user_1", users, logger: makeLogger() });
@@ -327,7 +339,11 @@ describe("POST /admin/bootstrap", () => {
     it("does not warn when BOOTSTRAP_ADMIN_EMAIL is set", async () => {
       const logger = makeLogger();
       const users = [
-        makeUser({ id: "user_1", role: "electrician", email: "owner@example.com" }),
+        makeUser({
+          id: "user_1",
+          role: "electrician",
+          email: "owner@example.com",
+        }),
       ];
       const app = buildApp({ userId: "user_1", users, logger });
 
@@ -342,7 +358,11 @@ describe("POST /admin/bootstrap", () => {
 
     it("allows bootstrap for the configured email", async () => {
       const users = [
-        makeUser({ id: "user_1", role: "electrician", email: "owner@example.com" }),
+        makeUser({
+          id: "user_1",
+          role: "electrician",
+          email: "owner@example.com",
+        }),
       ];
       const app = buildApp({ userId: "user_1", users, logger: makeLogger() });
 
@@ -358,7 +378,11 @@ describe("POST /admin/bootstrap", () => {
 
     it("matches the configured email case-insensitively", async () => {
       const users = [
-        makeUser({ id: "user_1", role: "electrician", email: "OWNER@EXAMPLE.COM" }),
+        makeUser({
+          id: "user_1",
+          role: "electrician",
+          email: "OWNER@EXAMPLE.COM",
+        }),
       ];
       const app = buildApp({ userId: "user_1", users, logger: makeLogger() });
 

@@ -9,8 +9,7 @@ import type { CumulativeRevenuePoint } from "./useReportsData";
 export function escapeCSVCell(v: string | number): string {
   const raw = String(v ?? "");
   const isSignedNumber = /^-?\d+(\.\d+)?$/.test(raw);
-  const safe =
-    !isSignedNumber && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const safe = !isSignedNumber && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   return safe.includes(",") ||
     safe.includes('"') ||
     safe.includes("\n") ||

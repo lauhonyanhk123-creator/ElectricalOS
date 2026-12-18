@@ -189,7 +189,10 @@ export function TimesheetsPage() {
       .map((id) => timesheets.find((t) => t.id === id))
       .filter((t): t is Timesheet => Boolean(t));
     if (entries.some((e) => getStatus(e) === "queried")) return "queried";
-    if (entries.length > 0 && entries.every((e) => getStatus(e) === "approved")) {
+    if (
+      entries.length > 0 &&
+      entries.every((e) => getStatus(e) === "approved")
+    ) {
       return "approved";
     }
     return "pending";
@@ -245,9 +248,7 @@ export function TimesheetsPage() {
   }
 
   async function handleDelete(id: string) {
-    const ok = await confirm(
-      "Delete this timesheet entry?",
-    );
+    const ok = await confirm("Delete this timesheet entry?");
     if (!ok) return;
     try {
       await apiFetch(`/api/timesheets/${id}`, { method: "DELETE" });
@@ -255,7 +256,9 @@ export function TimesheetsPage() {
       if (selected === id) setSelected(null);
       toast.success("Entry deleted");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete entry");
+      toast.error(
+        err instanceof Error ? err.message : "Failed to delete entry",
+      );
     }
   }
 
@@ -469,14 +472,21 @@ export function TimesheetsPage() {
           {filtered.length === 0 ? (
             <Panel title="No entries">
               <div className="text-center py-16">
-                <Clock strokeWidth={1.5}
+                <Clock
+                  strokeWidth={1.5}
                   className="w-10 h-10 mx-auto mb-3 opacity-20"
                   style={{ color: "var(--accent)" }}
                 />
-                <p className="text-sm font-medium" style={{ color: "var(--ink-2)" }}>
+                <p
+                  className="text-sm font-medium"
+                  style={{ color: "var(--ink-2)" }}
+                >
                   No timesheet entries found
                 </p>
-                <p className="text-sm mt-1 mb-5" style={{ color: "var(--muted-2)" }}>
+                <p
+                  className="text-sm mt-1 mb-5"
+                  style={{ color: "var(--muted-2)" }}
+                >
                   {tab === "week"
                     ? "No hours logged this week"
                     : tab === "month"
@@ -491,136 +501,143 @@ export function TimesheetsPage() {
           ) : (
             <div className="space-y-4">
               {tab === "week" && (
-              <Panel
-                title="Week Grid"
-                badge={`${weekGridRows.length} operative${weekGridRows.length === 1 ? "" : "s"}`}
-                noPad
-              >
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[760px]">
-                    <thead>
-                      <tr
-                        style={{
-                          borderBottom: "1px solid var(--border)",
-                          backgroundColor: "var(--surface-2)",
-                        }}
-                      >
-                        <th
-                          className="py-2.5 px-4 text-[10px] font-bold uppercase tracking-widest"
-                          style={{ color: "var(--muted)" }}
+                <Panel
+                  title="Week Grid"
+                  badge={`${weekGridRows.length} operative${weekGridRows.length === 1 ? "" : "s"}`}
+                  noPad
+                >
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse min-w-[760px]">
+                      <thead>
+                        <tr
+                          style={{
+                            borderBottom: "1px solid var(--border)",
+                            backgroundColor: "var(--surface-2)",
+                          }}
                         >
-                          Operative
-                        </th>
-                        {weekDays.map((d) => (
                           <th
-                            key={d.toISOString()}
-                            className="py-2.5 px-2 text-center text-[10px] font-bold uppercase tracking-widest"
+                            className="py-2.5 px-4 text-[10px] font-bold uppercase tracking-widest"
                             style={{ color: "var(--muted)" }}
                           >
-                            {d.toLocaleDateString("en-GB", { weekday: "short" })}
+                            Operative
                           </th>
-                        ))}
-                        <th
-                          className="py-2.5 px-4 text-center text-[10px] font-bold uppercase tracking-widest"
-                          style={{ color: "var(--muted)" }}
-                        >
-                          Total
-                        </th>
-                        <th
-                          className="py-2.5 px-4 text-center text-[10px] font-bold uppercase tracking-widest"
-                          style={{ color: "var(--muted)" }}
-                        >
-                          Status
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {weekGridRows.map((row, i) => {
-                        const status = rowStatus(row.ids);
-                        const isQuery = status === "queried";
-                        return (
-                          <tr
-                            key={row.worker}
-                            style={{
-                              borderBottom:
-                                i < weekGridRows.length - 1
-                                  ? "1px solid var(--surface-3)"
-                                  : "none",
-                              backgroundColor: isQuery
-                                ? "var(--danger-bg)"
-                                : undefined,
-                              borderLeft: isQuery
-                                ? "3px solid var(--danger)"
-                                : "3px solid transparent",
-                            }}
+                          {weekDays.map((d) => (
+                            <th
+                              key={d.toISOString()}
+                              className="py-2.5 px-2 text-center text-[10px] font-bold uppercase tracking-widest"
+                              style={{ color: "var(--muted)" }}
+                            >
+                              {d.toLocaleDateString("en-GB", {
+                                weekday: "short",
+                              })}
+                            </th>
+                          ))}
+                          <th
+                            className="py-2.5 px-4 text-center text-[10px] font-bold uppercase tracking-widest"
+                            style={{ color: "var(--muted)" }}
                           >
-                            <td className="py-3 px-4">
-                              <div className="flex items-center gap-2.5">
-                                <div
-                                  className="w-7 h-7 flex items-center justify-center flex-shrink-0 text-[11px] font-bold"
+                            Total
+                          </th>
+                          <th
+                            className="py-2.5 px-4 text-center text-[10px] font-bold uppercase tracking-widest"
+                            style={{ color: "var(--muted)" }}
+                          >
+                            Status
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {weekGridRows.map((row, i) => {
+                          const status = rowStatus(row.ids);
+                          const isQuery = status === "queried";
+                          return (
+                            <tr
+                              key={row.worker}
+                              style={{
+                                borderBottom:
+                                  i < weekGridRows.length - 1
+                                    ? "1px solid var(--surface-3)"
+                                    : "none",
+                                backgroundColor: isQuery
+                                  ? "var(--danger-bg)"
+                                  : undefined,
+                                borderLeft: isQuery
+                                  ? "3px solid var(--danger)"
+                                  : "3px solid transparent",
+                              }}
+                            >
+                              <td className="py-3 px-4">
+                                <div className="flex items-center gap-2.5">
+                                  <div
+                                    className="w-7 h-7 flex items-center justify-center flex-shrink-0 text-[11px] font-bold"
+                                    style={{
+                                      backgroundColor: "var(--accent-bg)",
+                                      color: "var(--accent)",
+                                      fontFamily: "var(--font-heading)",
+                                    }}
+                                  >
+                                    {row.worker
+                                      .split(" ")
+                                      .map((n) => n[0])
+                                      .join("")
+                                      .toUpperCase()
+                                      .slice(0, 2)}
+                                  </div>
+                                  <span
+                                    className="text-sm font-semibold whitespace-nowrap"
+                                    style={{ color: "var(--ink)" }}
+                                  >
+                                    {row.worker}
+                                  </span>
+                                </div>
+                              </td>
+                              {row.cells.map((h, di) => (
+                                <td
+                                  key={di}
+                                  className="py-3 px-2 text-center text-xs tnum"
                                   style={{
-                                    backgroundColor: "var(--accent-bg)",
-                                    color: "var(--accent)",
-                                    fontFamily: "var(--font-heading)",
+                                    color:
+                                      h > 0 ? "var(--ink)" : "var(--muted-2)",
                                   }}
                                 >
-                                  {row.worker
-                                    .split(" ")
-                                    .map((n) => n[0])
-                                    .join("")
-                                    .toUpperCase()
-                                    .slice(0, 2)}
-                                </div>
-                                <span
-                                  className="text-sm font-semibold whitespace-nowrap"
-                                  style={{ color: "var(--ink)" }}
-                                >
-                                  {row.worker}
-                                </span>
-                              </div>
-                            </td>
-                            {row.cells.map((h, di) => (
+                                  {h > 0 ? h.toFixed(1) : "–"}
+                                </td>
+                              ))}
                               <td
-                                key={di}
-                                className="py-3 px-2 text-center text-xs tnum"
-                                style={{
-                                  color: h > 0 ? "var(--ink)" : "var(--muted-2)",
-                                }}
+                                className="py-3 px-4 text-center text-sm font-semibold tnum"
+                                style={{ color: "var(--ink)" }}
                               >
-                                {h > 0 ? h.toFixed(1) : "–"}
+                                {row.total.toFixed(1)}h
                               </td>
-                            ))}
-                            <td
-                              className="py-3 px-4 text-center text-sm font-semibold tnum"
-                              style={{ color: "var(--ink)" }}
-                            >
-                              {row.total.toFixed(1)}h
-                            </td>
-                            <td className="py-3 px-4 text-center">
-                              <Badge status={status} />
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                <div
-                  className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 p-4"
-                  style={{ borderTop: "1px solid var(--border)" }}
-                >
-                  <Btn variant="outline" size="sm" onClick={handleExport}>
-                    <Download strokeWidth={1.5} className="w-3.5 h-3.5" />
-                    Export for payroll
-                  </Btn>
-                  {canManage && (
-                    <Btn size="sm" onClick={handleApproveAll} loading={approving}>
-                      <CheckCheck strokeWidth={1.5} className="w-3.5 h-3.5" />
-                      Approve all
+                              <td className="py-3 px-4 text-center">
+                                <Badge status={status} />
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div
+                    className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 p-4"
+                    style={{ borderTop: "1px solid var(--border)" }}
+                  >
+                    <Btn variant="outline" size="sm" onClick={handleExport}>
+                      <Download strokeWidth={1.5} className="w-3.5 h-3.5" />
+                      Export for payroll
                     </Btn>
-                  )}
-                </div>
-              </Panel>
+                    {canManage && (
+                      <Btn
+                        size="sm"
+                        onClick={handleApproveAll}
+                        loading={approving}
+                      >
+                        <CheckCheck strokeWidth={1.5} className="w-3.5 h-3.5" />
+                        Approve all
+                      </Btn>
+                    )}
+                  </div>
+                </Panel>
               )}
               {grouped.map(([date, entries]) => {
                 const dayHours = entries.reduce(
@@ -639,111 +656,111 @@ export function TimesheetsPage() {
                       const status = getStatus(entry);
                       const isQuery = status === "queried";
                       return (
-                      <div
-                        key={entry.id}
-                        onClick={() =>
-                          setSelected(selected === entry.id ? null : entry.id)
-                        }
-                        className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-4 sm:px-5 py-4 sm:py-3.5 cursor-pointer transition-colors hover:bg-[var(--surface-2)] group min-h-[64px]"
-                        style={{
-                          borderBottom:
-                            i < entries.length - 1
-                              ? "1px solid var(--surface-3)"
-                              : "none",
-                          backgroundColor: isQuery
-                            ? "var(--danger-bg)"
-                            : selected === entry.id
-                              ? "var(--surface-2)"
-                              : undefined,
-                          borderLeft: isQuery
-                            ? "3px solid var(--danger)"
-                            : selected === entry.id
-                              ? "3px solid var(--accent)"
-                              : "3px solid transparent",
-                        }}
-                      >
-                        <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                          <div
-                            className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center flex-shrink-0 text-xs font-bold"
-                            style={{
-                              backgroundColor: "var(--accent-bg)",
-                              color: "var(--accent)",
-                              fontFamily: "var(--font-heading)",
-                            }}
-                          >
-                            {entry.worker_name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")
-                              .toUpperCase()
-                              .slice(0, 2)}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-0.5">
-                              <span
-                                className="text-sm font-semibold"
-                                style={{ color: "var(--ink)" }}
-                              >
-                                {entry.worker_name}
-                              </span>
-                              {entry.job_title && (
+                        <div
+                          key={entry.id}
+                          onClick={() =>
+                            setSelected(selected === entry.id ? null : entry.id)
+                          }
+                          className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-4 sm:px-5 py-4 sm:py-3.5 cursor-pointer transition-colors hover:bg-[var(--surface-2)] group min-h-[64px]"
+                          style={{
+                            borderBottom:
+                              i < entries.length - 1
+                                ? "1px solid var(--surface-3)"
+                                : "none",
+                            backgroundColor: isQuery
+                              ? "var(--danger-bg)"
+                              : selected === entry.id
+                                ? "var(--surface-2)"
+                                : undefined,
+                            borderLeft: isQuery
+                              ? "3px solid var(--danger)"
+                              : selected === entry.id
+                                ? "3px solid var(--accent)"
+                                : "3px solid transparent",
+                          }}
+                        >
+                          <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                            <div
+                              className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center flex-shrink-0 text-xs font-bold"
+                              style={{
+                                backgroundColor: "var(--accent-bg)",
+                                color: "var(--accent)",
+                                fontFamily: "var(--font-heading)",
+                              }}
+                            >
+                              {entry.worker_name
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                                .toUpperCase()
+                                .slice(0, 2)}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-0.5">
                                 <span
-                                  className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 flex-shrink-0 hidden sm:inline"
-                                  style={{
-                                    backgroundColor: "var(--surface-3)",
-                                    color: "var(--ink-2)",
-                                  }}
+                                  className="text-sm font-semibold"
+                                  style={{ color: "var(--ink)" }}
                                 >
-                                  {entry.job_number}
+                                  {entry.worker_name}
                                 </span>
+                                {entry.job_title && (
+                                  <span
+                                    className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 flex-shrink-0 hidden sm:inline"
+                                    style={{
+                                      backgroundColor: "var(--surface-3)",
+                                      color: "var(--ink-2)",
+                                    }}
+                                  >
+                                    {entry.job_number}
+                                  </span>
+                                )}
+                              </div>
+                              {entry.description && (
+                                <p
+                                  className="text-xs truncate"
+                                  style={{ color: "var(--muted)" }}
+                                >
+                                  {entry.description}
+                                </p>
+                              )}
+                              {entry.job_title && !entry.description && (
+                                <p
+                                  className="text-xs truncate"
+                                  style={{ color: "var(--muted)" }}
+                                >
+                                  {entry.job_title}
+                                </p>
                               )}
                             </div>
-                            {entry.description && (
-                              <p
-                                className="text-xs truncate"
-                                style={{ color: "var(--muted)" }}
-                              >
-                                {entry.description}
-                              </p>
-                            )}
-                            {entry.job_title && !entry.description && (
-                              <p
-                                className="text-xs truncate"
-                                style={{ color: "var(--muted)" }}
-                              >
-                                {entry.job_title}
-                              </p>
-                            )}
                           </div>
-                        </div>
-                        <div className="flex items-center gap-3 sm:gap-4 justify-between sm:justify-end flex-shrink-0 pl-[52px] sm:pl-0">
-                          <Badge status={status} />
-                          <div className="text-right flex-shrink-0">
-                            <div
-                              className="text-sm font-semibold tnum"
-                              style={{ color: "var(--ink)" }}
-                            >
-                              {entry.hours_worked % 1 === 0
-                                ? entry.hours_worked
-                                : entry.hours_worked.toFixed(1)}
-                              h
-                            </div>
-                            {entry.cost != null && entry.cost > 0 && (
+                          <div className="flex items-center gap-3 sm:gap-4 justify-between sm:justify-end flex-shrink-0 pl-[52px] sm:pl-0">
+                            <Badge status={status} />
+                            <div className="text-right flex-shrink-0">
                               <div
-                                className="text-xs tnum"
-                                style={{ color: "var(--muted)" }}
+                                className="text-sm font-semibold tnum"
+                                style={{ color: "var(--ink)" }}
                               >
-                                {formatCurrency(entry.cost)}
+                                {entry.hours_worked % 1 === 0
+                                  ? entry.hours_worked
+                                  : entry.hours_worked.toFixed(1)}
+                                h
                               </div>
-                            )}
+                              {entry.cost != null && entry.cost > 0 && (
+                                <div
+                                  className="text-xs tnum"
+                                  style={{ color: "var(--muted)" }}
+                                >
+                                  {formatCurrency(entry.cost)}
+                                </div>
+                              )}
+                            </div>
+                            <ChevronRight
+                              strokeWidth={1.5}
+                              className="w-5 h-5 sm:w-4 sm:h-4 flex-shrink-0 opacity-40 group-hover:opacity-70 transition-opacity"
+                              style={{ color: "var(--accent)" }}
+                            />
                           </div>
-                          <ChevronRight
-                            strokeWidth={1.5}
-                            className="w-5 h-5 sm:w-4 sm:h-4 flex-shrink-0 opacity-40 group-hover:opacity-70 transition-opacity"
-                            style={{ color: "var(--accent)" }}
-                          />
                         </div>
-                      </div>
                       );
                     })}
                   </Panel>
@@ -834,7 +851,9 @@ export function TimesheetsPage() {
                     <div
                       className="text-2xl font-bold font-mono"
                       style={{
-                        color: selectedEntry.cost ? "var(--ink)" : "var(--muted-2)",
+                        color: selectedEntry.cost
+                          ? "var(--ink)"
+                          : "var(--muted-2)",
                         fontFamily: "var(--font-body)",
                       }}
                     >
@@ -1000,9 +1019,13 @@ export function TimesheetsPage() {
                 <button
                   onClick={() => handleDelete(selectedEntry.id)}
                   className="flex items-center gap-2 text-sm mt-2 px-3 py-2 w-full justify-center transition-colors hover:bg-red-50"
-                  style={{ color: "var(--danger)", border: "1px solid #fca5a5" }}
+                  style={{
+                    color: "var(--danger)",
+                    border: "1px solid #fca5a5",
+                  }}
                 >
-                  <Trash2 strokeWidth={1.5} className="w-3.5 h-3.5" /> Delete Entry
+                  <Trash2 strokeWidth={1.5} className="w-3.5 h-3.5" /> Delete
+                  Entry
                 </button>
               </div>
             </Panel>
@@ -1106,7 +1129,9 @@ export function TimesheetsPage() {
                   className="flex items-center justify-between px-3 py-2 text-sm"
                   style={{ backgroundColor: "var(--accent-bg)" }}
                 >
-                  <span style={{ color: "var(--accent)" }}>Calculated cost</span>
+                  <span style={{ color: "var(--accent)" }}>
+                    Calculated cost
+                  </span>
                   <span
                     className="font-semibold font-mono"
                     style={{ color: "var(--accent)" }}

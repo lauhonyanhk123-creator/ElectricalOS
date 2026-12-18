@@ -56,15 +56,15 @@ describe("validateEnv - BETTER_AUTH_SECRET strength", () => {
 
   it("does not duplicate the missing-var error with the strength error when absent", () => {
     const errors = validateEnv(env({ BETTER_AUTH_SECRET: undefined }));
-    expect(
-      errors.filter((e) => e.includes("BETTER_AUTH_SECRET")),
-    ).toHaveLength(1);
+    expect(errors.filter((e) => e.includes("BETTER_AUTH_SECRET"))).toHaveLength(
+      1,
+    );
   });
 
   it("passes when the secret meets the minimum length", () => {
-    expect(
-      validateEnv(env({ BETTER_AUTH_SECRET: "b".repeat(32) })),
-    ).toEqual([]);
+    expect(validateEnv(env({ BETTER_AUTH_SECRET: "b".repeat(32) }))).toEqual(
+      [],
+    );
   });
 
   it("fails when the secret is one character short of the minimum", () => {

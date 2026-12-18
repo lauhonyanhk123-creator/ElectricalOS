@@ -533,7 +533,9 @@ function AccountingProviderPanel({
     if (!ok) return;
     setDisconnecting(true);
     try {
-      await fetch(`${BASE}/api/${provider.key}/disconnect`, { method: "DELETE" });
+      await fetch(`${BASE}/api/${provider.key}/disconnect`, {
+        method: "DELETE",
+      });
       setSyncResults({});
       setBanner({
         type: "success",
@@ -860,8 +862,10 @@ function AccountingProviderPanel({
               className="px-5 py-4"
               style={{ borderBottom: "1px solid var(--border)" }}
             >
-              <Eyebrow className="mb-3 flex items-center gap-2"><History className="w-3.5 h-3.5" strokeWidth={1.5} />
-                Recent activity</Eyebrow>
+              <Eyebrow className="mb-3 flex items-center gap-2">
+                <History className="w-3.5 h-3.5" strokeWidth={1.5} />
+                Recent activity
+              </Eyebrow>
               {syncLog.length === 0 ? (
                 <p className="text-xs" style={{ color: "var(--muted)" }}>
                   Nothing synced yet.
@@ -1444,9 +1448,7 @@ export function SettingsPage() {
         <SettingsRow label="Scheme Registration No">
           <Inp
             value={scheme.schemeRegNumber}
-            onChange={(v) =>
-              setScheme((n) => ({ ...n, schemeRegNumber: v }))
-            }
+            onChange={(v) => setScheme((n) => ({ ...n, schemeRegNumber: v }))}
             placeholder="e.g. NIC-049281"
             isMono
           />

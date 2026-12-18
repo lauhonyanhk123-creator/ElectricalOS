@@ -181,7 +181,8 @@ function StepStrip({ current }: { current: number }) {
                       : state === "current"
                         ? "var(--accent)"
                         : "var(--surface-2)",
-                  border: state === "todo" ? "1px solid var(--border-2)" : "none",
+                  border:
+                    state === "todo" ? "1px solid var(--border-2)" : "none",
                 }}
               >
                 {state === "done" ? (
@@ -426,7 +427,9 @@ export function ImportPage() {
             trade: d.trade || undefined,
             email: d.email || undefined,
             phone: d.phone || undefined,
-            utrNumber: d.utr_number ? d.utr_number.replace(/\s+/g, "") : undefined,
+            utrNumber: d.utr_number
+              ? d.utr_number.replace(/\s+/g, "")
+              : undefined,
             cisStatus,
             cisDeductionRate:
               cisStatus === "gross"
@@ -534,7 +537,11 @@ export function ImportPage() {
         {[
           { id: "clients" as const, label: "Clients", icon: Users },
           { id: "jobs" as const, label: "Jobs", icon: Briefcase },
-          { id: "subcontractors" as const, label: "Subcontractors", icon: HardHat },
+          {
+            id: "subcontractors" as const,
+            label: "Subcontractors",
+            icon: HardHat,
+          },
           { id: "ratebook" as const, label: "Rate Book", icon: BookOpen },
         ].map((t) => (
           <button
@@ -575,7 +582,9 @@ export function ImportPage() {
               className="cursor-pointer flex flex-col items-center justify-center gap-4 py-16 transition-all"
               style={{
                 border: `2px dashed ${dragging ? "var(--accent)" : "var(--border)"}`,
-                backgroundColor: dragging ? "var(--accent-bg)" : "var(--surface)",
+                backgroundColor: dragging
+                  ? "var(--accent-bg)"
+                  : "var(--surface)",
               }}
             >
               <input
@@ -591,10 +600,17 @@ export function ImportPage() {
                 className="w-12 h-12 flex items-center justify-center"
                 style={{ backgroundColor: "var(--surface-2)" }}
               >
-                <Upload className="w-6 h-6" style={{ color: "var(--muted)" }} strokeWidth={1.5} />
+                <Upload
+                  className="w-6 h-6"
+                  style={{ color: "var(--muted)" }}
+                  strokeWidth={1.5}
+                />
               </div>
               <div className="text-center">
-                <p className="text-sm font-medium" style={{ color: "var(--ink)" }}>
+                <p
+                  className="text-sm font-medium"
+                  style={{ color: "var(--ink)" }}
+                >
                   Drop your CSV here or click to browse
                 </p>
                 <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>
@@ -608,7 +624,8 @@ export function ImportPage() {
               title="Map columns"
               actions={
                 <span className="text-xs" style={{ color: "var(--muted)" }}>
-                  {headers.length} column{headers.length !== 1 ? "s" : ""} detected
+                  {headers.length} column{headers.length !== 1 ? "s" : ""}{" "}
+                  detected
                 </span>
               }
             >
@@ -697,14 +714,22 @@ export function ImportPage() {
                 <div className="flex items-center gap-2.5">
                   {done && (
                     <div className="flex items-center gap-3 text-xs font-mono tnum">
-                      <span style={{ color: "var(--success)" }}>✓ {success}</span>
+                      <span style={{ color: "var(--success)" }}>
+                        ✓ {success}
+                      </span>
                       {errors > 0 && (
-                        <span style={{ color: "var(--danger)" }}>✗ {errors}</span>
+                        <span style={{ color: "var(--danger)" }}>
+                          ✗ {errors}
+                        </span>
                       )}
                     </div>
                   )}
                   {!done && !importing && (
-                    <Btn size="sm" variant="outline" onClick={() => setReviewed(false)}>
+                    <Btn
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setReviewed(false)}
+                    >
                       Back
                     </Btn>
                   )}
@@ -712,7 +737,11 @@ export function ImportPage() {
                     onClick={reset}
                     className="el-icon-btn hover:bg-[var(--surface-2)]"
                   >
-                    <X className="w-4 h-4" style={{ color: "var(--muted)" }} strokeWidth={1.5} />
+                    <X
+                      className="w-4 h-4"
+                      style={{ color: "var(--muted)" }}
+                      strokeWidth={1.5}
+                    />
                   </button>
                 </div>
               }
@@ -786,14 +815,20 @@ export function ImportPage() {
                         ))}
                         <td className="py-2 px-3">
                           {row.status === "pending" && (
-                            <span style={{ color: "var(--muted-2)" }}>Pending</span>
+                            <span style={{ color: "var(--muted-2)" }}>
+                              Pending
+                            </span>
                           )}
                           {row.status === "success" && (
                             <span
                               className="flex items-center gap-1"
                               style={{ color: "var(--success)" }}
                             >
-                              <CheckCircle className="w-3 h-3" strokeWidth={1.5} /> Imported
+                              <CheckCircle
+                                className="w-3 h-3"
+                                strokeWidth={1.5}
+                              />{" "}
+                              Imported
                             </span>
                           )}
                           {row.status === "error" && (
@@ -802,7 +837,10 @@ export function ImportPage() {
                               style={{ color: "var(--danger)" }}
                               title={row.error}
                             >
-                              <AlertCircle className="w-3 h-3" strokeWidth={1.5} />{" "}
+                              <AlertCircle
+                                className="w-3 h-3"
+                                strokeWidth={1.5}
+                              />{" "}
                               {row.error?.slice(0, 24)}
                             </span>
                           )}
@@ -813,7 +851,10 @@ export function ImportPage() {
                 </table>
               </div>
               {!done && pending > 0 && (
-                <div className="p-4" style={{ borderTop: "1px solid var(--surface-3)" }}>
+                <div
+                  className="p-4"
+                  style={{ borderTop: "1px solid var(--surface-3)" }}
+                >
                   <Btn
                     className="w-full justify-center"
                     onClick={runImport}
@@ -826,7 +867,10 @@ export function ImportPage() {
                 </div>
               )}
               {done && errors > 0 && (
-                <div className="p-4" style={{ borderTop: "1px solid var(--surface-3)" }}>
+                <div
+                  className="p-4"
+                  style={{ borderTop: "1px solid var(--surface-3)" }}
+                >
                   <Btn
                     className="w-full justify-center"
                     onClick={runImport}
@@ -852,7 +896,8 @@ export function ImportPage() {
               className="w-full justify-center"
               onClick={() => downloadCSV(sampleCSV, sampleFile)}
             >
-              <Download className="w-3.5 h-3.5" strokeWidth={1.5} /> Download sample CSV
+              <Download className="w-3.5 h-3.5" strokeWidth={1.5} /> Download
+              sample CSV
             </Btn>
           </Panel>
 

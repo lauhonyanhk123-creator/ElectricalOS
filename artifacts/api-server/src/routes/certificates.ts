@@ -140,7 +140,9 @@ router.get("/certificates", requireRole("electrician"), async (c) => {
         schedules: parseJsonArray(cert.schedules),
         jobNumber: job?.jobNumber ?? null,
         jobTitle: job?.title ?? null,
-        clientName: cert.clientId ? (clientMap.get(cert.clientId) ?? null) : null,
+        clientName: cert.clientId
+          ? (clientMap.get(cert.clientId) ?? null)
+          : null,
         testEquipmentName: cert.testEquipmentId
           ? (equipMap.get(cert.testEquipmentId) ?? null)
           : null,
@@ -158,13 +160,8 @@ router.post("/certificates", requireRole("electrician"), async (c) => {
     );
   }
   const db = c.get("db");
-  const {
-    observations,
-    distributionBoards,
-    circuits,
-    schedules,
-    ...rest
-  } = parsed.data;
+  const { observations, distributionBoards, circuits, schedules, ...rest } =
+    parsed.data;
   const obsList = observations ?? [];
   const counts = countObservations(obsList);
   const hasUnsatisfactoryObs =
@@ -210,7 +207,10 @@ router.post("/certificates", requireRole("electrician"), async (c) => {
       return c.json({ error: "Selected test equipment does not exist" }, 400);
     }
     if (rest.status === "issued") {
-      const equipError = validateCertificateInstrument(equip, rest.inspectionDate);
+      const equipError = validateCertificateInstrument(
+        equip,
+        rest.inspectionDate,
+      );
       if (equipError) {
         return c.json({ error: equipError }, 400);
       }
@@ -269,13 +269,8 @@ router.patch("/certificates/:id", requireRole("electrician"), async (c) => {
   }
   const db = c.get("db");
   const id = c.req.param("id");
-  const {
-    observations,
-    distributionBoards,
-    circuits,
-    schedules,
-    ...rest
-  } = parsed.data;
+  const { observations, distributionBoards, circuits, schedules, ...rest } =
+    parsed.data;
 
   const [existing] = await db
     .select()
@@ -321,7 +316,10 @@ router.patch("/certificates/:id", requireRole("electrician"), async (c) => {
   const nextType = rest.type ?? existing.type;
 
   // Enforce BS 7671 Appendix 6: cannot be Satisfactory with open C1/C2/FI codes
-  if (effectiveC1 + effectiveC2 + effectiveFi > 0 && effectiveOutcome === "satisfactory") {
+  if (
+    effectiveC1 + effectiveC2 + effectiveFi > 0 &&
+    effectiveOutcome === "satisfactory"
+  ) {
     if (rest.outcome === "satisfactory") {
       return c.json(
         {
@@ -372,7 +370,11 @@ router.patch("/certificates/:id", requireRole("electrician"), async (c) => {
         return c.json({ error: equipError }, 400);
       }
     }
-    if (rest.testEquipmentId && rest.testEquipmentSerial === undefined && equip.serialNumber) {
+    if (
+      rest.testEquipmentId &&
+      rest.testEquipmentSerial === undefined &&
+      equip.serialNumber
+    ) {
       updateFields.testEquipmentSerial = equip.serialNumber;
     }
   }

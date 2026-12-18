@@ -234,7 +234,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       "href" in item &&
       typeof item.href === "string" &&
       (location === item.href ||
-        (item.href !== "/" && location.startsWith(item.href))),
+        (item.href !== "/" &&
+          item.href !== "/settings" &&
+          location.startsWith(item.href + "/"))),
   );
   const pageTitle =
     currentItem && "name" in currentItem ? currentItem.name : "Dashboard";
@@ -243,7 +245,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     ? (user.name?.[0] ?? user.email?.[0] ?? "E").toUpperCase()
     : "E";
 
-  const displayName = user ? (user.name || user.email || "User") : "Loading…";
+  const displayName = user ? user.name || user.email || "User" : "Loading…";
 
   const displayEmail = user?.email ?? "";
   const badge = ROLE_BADGE[role];
@@ -274,7 +276,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     (s) => s.cis_status === "unverified" || s.cis_status === "unmatched",
   ).length;
 
-  const NAV_BADGES: Record<string, { count: number; color: string } | undefined> = {
+  const NAV_BADGES: Record<
+    string,
+    { count: number; color: string } | undefined
+  > = {
     "/invoices": { count: invoicesOverdueCount, color: "#b91c1c" },
     "/certificates": { count: certificateAlertCount, color: "#b91c1c" },
     "/documents": { count: documentsAlertCount, color: "#b45309" },
@@ -318,7 +323,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           className="h-13 flex items-center justify-between px-4 py-3"
           style={{ borderBottom: "1px solid rgba(255,255,255,.14)" }}
         >
-          <Link href="/" className="flex items-center gap-2.5 no-underline min-w-0">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 no-underline min-w-0"
+          >
             {state.settings.companyLogo ? (
               <img
                 src={state.settings.companyLogo}
@@ -362,7 +370,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             )}
           </Link>
           <button
-            className="el-icon-btn lg:hidden" aria-label="Close menu"
+            className="el-icon-btn lg:hidden"
+            aria-label="Close menu"
             onClick={() => setSidebarOpen(false)}
             style={{ color: "rgba(233,237,241,.7)" }}
           >
@@ -387,7 +396,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             const Icon = item.icon;
             const isActive =
               location === item.href ||
-              (item.href !== "/" && location.startsWith(item.href));
+              (item.href !== "/" &&
+                item.href !== "/settings" &&
+                location.startsWith(item.href + "/"));
             const navBadge = NAV_BADGES[item.href];
             return (
               <Link
@@ -396,7 +407,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 onClick={() => setSidebarOpen(false)}
                 className="el-btn-sm relative flex items-center gap-2.5 px-3 py-2 text-xs font-medium transition-colors no-underline mb-0.5"
                 style={{
-                  backgroundColor: isActive ? "rgba(2,132,199,0.25)" : "transparent",
+                  backgroundColor: isActive
+                    ? "rgba(2,132,199,0.25)"
+                    : "transparent",
                   color: isActive ? "#ffffff" : "rgba(233,237,241,.75)",
                   fontFamily: "var(--font-heading)",
                 }}
@@ -443,7 +456,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="px-2 py-3" style={{ borderTop: "1px solid rgba(255,255,255,.14)" }}>
+        <div
+          className="px-2 py-3"
+          style={{ borderTop: "1px solid rgba(255,255,255,.14)" }}
+        >
           <div className="px-2 py-2">
             <div className="flex items-center gap-2.5">
               <div
@@ -531,7 +547,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         >
           <div className="flex items-center gap-3">
             <button
-              className="el-icon-btn lg:hidden" aria-label="Open menu"
+              className="el-icon-btn lg:hidden"
+              aria-label="Open menu"
               onClick={() => setSidebarOpen(true)}
               style={{ color: "var(--muted)" }}
             >
@@ -586,7 +603,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 onClick={() => setBellOpen((o) => !o)}
                 className="el-icon-btn relative transition-colors hover:bg-[var(--surface-2)]"
                 aria-label="Alerts"
-                style={{ color: bellCount > 0 ? "var(--danger)" : "var(--muted)" }}
+                style={{
+                  color: bellCount > 0 ? "var(--danger)" : "var(--muted)",
+                }}
                 title={
                   bellCount > 0
                     ? `${bellCount} alert${bellCount !== 1 ? "s" : ""}`
@@ -599,7 +618,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     className="absolute -top-0.5 -right-0.5 w-4 h-4 flex items-center justify-center text-[9px] font-bold"
                     style={{
                       backgroundColor:
-                        criticalCount > 0 ? "var(--danger)" : "var(--warning-ink)",
+                        criticalCount > 0
+                          ? "var(--danger)"
+                          : "var(--warning-ink)",
                       color: "#ffffff",
                       fontFamily: "var(--font-heading)",
                     }}
@@ -632,7 +653,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     >
                       Alerts{" "}
                       {bellCount > 0 && (
-                        <span style={{ color: "var(--danger)" }}>({bellCount})</span>
+                        <span style={{ color: "var(--danger)" }}>
+                          ({bellCount})
+                        </span>
                       )}
                     </span>
                     <button
@@ -647,7 +670,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
                   {alerts.length === 0 ? (
                     <div className="py-8 flex flex-col items-center gap-2">
-                      <Bell className="w-5 h-5" style={{ color: "var(--border)" }} />
+                      <Bell
+                        className="w-5 h-5"
+                        style={{ color: "var(--border)" }}
+                      />
                       <p className="text-sm" style={{ color: "var(--muted)" }}>
                         No alerts right now
                       </p>
@@ -678,7 +704,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                               <Icon
                                 className="w-3.5 h-3.5"
                                 style={{
-                                  color: isCritical ? "var(--danger)" : "var(--warning)",
+                                  color: isCritical
+                                    ? "var(--danger)"
+                                    : "var(--warning)",
                                 }}
                               />
                             </div>

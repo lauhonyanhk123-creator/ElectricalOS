@@ -141,9 +141,7 @@ export function EquipmentPage() {
     const warnings: string[] = [];
     const calDays = daysUntil(item.calibration_due);
     if (calDays !== null && calDays <= 21) {
-      warnings.push(
-        `UKAS Cal ${calDays <= 0 ? "EXPIRED" : `in ${calDays}d`}`,
-      );
+      warnings.push(`UKAS Cal ${calDays <= 0 ? "EXPIRED" : `in ${calDays}d`}`);
     }
     const patDays = daysUntil(item.pat_due);
     if (patDays !== null && patDays <= 21) {
@@ -375,7 +373,9 @@ export function EquipmentPage() {
                 style={{
                   fontFamily: "var(--font-heading)",
                   backgroundColor:
-                    statusFilter === opt.id ? "var(--accent-bg)" : "transparent",
+                    statusFilter === opt.id
+                      ? "var(--accent-bg)"
+                      : "transparent",
                   color:
                     statusFilter === opt.id ? "var(--accent)" : "var(--muted)",
                 }}
@@ -456,9 +456,7 @@ export function EquipmentPage() {
                       return (
                         <tr
                           key={item.id}
-                          onClick={() =>
-                            setSelected(isSel ? null : item.id)
-                          }
+                          onClick={() => setSelected(isSel ? null : item.id)}
                           className="cursor-pointer transition-colors hover:bg-[var(--surface-2)]"
                           style={{
                             borderBottom: "1px solid var(--border)",
@@ -643,7 +641,11 @@ export function EquipmentPage() {
                       Make / Model
                     </div>
                     <div>
-                      {[selectedItem.make, selectedItem.model, selectedItem.year]
+                      {[
+                        selectedItem.make,
+                        selectedItem.model,
+                        selectedItem.year,
+                      ]
                         .filter(Boolean)
                         .join(" · ") || "—"}
                     </div>
@@ -742,7 +744,9 @@ export function EquipmentPage() {
       <Modal
         open={showModal}
         onClose={() => setShowModal(false)}
-        title={editing ? "Edit Equipment / Test Gear" : "Add Equipment / Test Gear"}
+        title={
+          editing ? "Edit Equipment / Test Gear" : "Add Equipment / Test Gear"
+        }
         wide
       >
         <div className="space-y-4">
@@ -751,7 +755,9 @@ export function EquipmentPage() {
               <Input
                 value={form.name}
                 error={!!errors.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, name: e.target.value }))
+                }
                 placeholder="e.g. Megger MFT1741+ #01"
               />
             </Field>
@@ -775,14 +781,18 @@ export function EquipmentPage() {
             <Field label="Make">
               <Input
                 value={form.make}
-                onChange={(e) => setForm((f) => ({ ...f, make: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, make: e.target.value }))
+                }
                 placeholder="Megger / Fluke / Ford"
               />
             </Field>
             <Field label="Model">
               <Input
                 value={form.model}
-                onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, model: e.target.value }))
+                }
                 placeholder="MFT1741+"
               />
             </Field>
@@ -912,7 +922,9 @@ export function EquipmentPage() {
               <Input
                 type="number"
                 value={form.year}
-                onChange={(e) => setForm((f) => ({ ...f, year: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, year: e.target.value }))
+                }
                 placeholder="2024"
               />
             </Field>
@@ -932,7 +944,9 @@ export function EquipmentPage() {
           <Field label="Notes">
             <Textarea
               value={form.notes}
-              onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, notes: e.target.value }))
+              }
               placeholder="Calibration house details, racking notes, accessories..."
             />
           </Field>

@@ -40,7 +40,13 @@ const CLIENT_TYPES: { id: ClientType; label: string }[] = [
   { id: "main_contractor", label: "Main Contractor (CIS)" },
 ];
 
-const PAYMENT_TERMS_OPTIONS = ["Immediate", "7 days", "14 days", "30 days", "60 days"];
+const PAYMENT_TERMS_OPTIONS = [
+  "Immediate",
+  "7 days",
+  "14 days",
+  "30 days",
+  "60 days",
+];
 
 const emptyForm = {
   company_name: "",
@@ -166,9 +172,7 @@ export function ClientsPage() {
   }
 
   async function handleDelete(id: string, name: string) {
-    const ok = await confirm(
-      `Delete ${name}? This cannot be undone.`,
-    );
+    const ok = await confirm(`Delete ${name}? This cannot be undone.`);
     if (!ok) return;
     try {
       await deleteClient(id);
@@ -257,107 +261,113 @@ export function ClientsPage() {
               />
             </Panel>
           ) : (
-          <ListPanel
-            title="Client Directory"
-            items={filtered}
-            emptyMessage="No clients found"
-            renderRow={(client, i, total) => (
-              <div
-                key={client.id}
-                onClick={() =>
-                  setSelected(selected === client.id ? null : client.id)
-                }
-                className={cn(
-                  "flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 px-5 py-4 cursor-pointer transition-colors group",
-                  selected === client.id
-                    ? "bg-[var(--surface-2)]"
-                    : "hover:bg-[var(--surface-2)]",
-                )}
-                style={{
-                  borderBottom: i < total - 1 ? "1px solid var(--border)" : "none",
-                  borderLeft:
+            <ListPanel
+              title="Client Directory"
+              items={filtered}
+              emptyMessage="No clients found"
+              renderRow={(client, i, total) => (
+                <div
+                  key={client.id}
+                  onClick={() =>
+                    setSelected(selected === client.id ? null : client.id)
+                  }
+                  className={cn(
+                    "flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 px-5 py-4 cursor-pointer transition-colors group",
                     selected === client.id
-                      ? "3px solid var(--accent)"
-                      : "3px solid transparent",
-                }}
-              >
-                <div className="flex items-start gap-3 flex-1 min-w-0">
-                  <div
-                    className="w-10 h-10 flex items-center justify-center text-sm font-bold flex-shrink-0"
-                    style={{
-                      backgroundColor: "var(--surface-3)",
-                      color: "var(--ink-2)",
-                      border: "1px solid var(--border)",
-                    }}
-                  >
-                    {client.company_name[0]}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div
-                      className="text-sm font-semibold truncate"
-                      style={{ color: "var(--ink)" }}
-                    >
-                      {client.company_name}
-                    </div>
-                    <div
-                      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs mt-0.5"
-                      style={{ color: "var(--muted)" }}
-                    >
-                      <span className="truncate">
-                        {client.contact_name ?? "No contact"}
-                      </span>
-                      {client.email && (
-                        <span className="flex items-center gap-1.5 truncate">
-                          <Mail className="w-3 h-3 flex-shrink-0" strokeWidth={1.5} />
-                          <span className="truncate font-mono">{client.email}</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between sm:justify-end gap-6 pl-[52px] sm:pl-0 flex-shrink-0">
-                  <div className="text-right w-16 sm:w-28 flex-shrink-0">
-                    <div
-                      className="text-[10px] font-bold uppercase tracking-widest mb-1"
-                      style={{ color: "var(--muted)" }}
-                    >
-                      Jobs
-                    </div>
-                    <div
-                      className="text-sm font-medium tnum"
-                      style={{ color: "var(--ink)" }}
-                    >
-                      {client.total_jobs}
-                    </div>
-                  </div>
-                  <div className="text-right w-24 sm:w-28 flex-shrink-0">
-                    <div
-                      className="text-[10px] font-bold uppercase tracking-widest mb-1"
-                      style={{ color: "var(--muted)" }}
-                    >
-                      Value
-                    </div>
-                    <div
-                      className="text-sm font-medium tnum"
-                      style={{ color: "var(--ink)" }}
-                    >
-                      {formatCurrency(client.total_value)}
-                    </div>
-                  </div>
-                  <ChevronRight
-                    className={cn(
-                      "w-4 h-4 flex-shrink-0 transition-opacity hidden sm:block",
+                      ? "bg-[var(--surface-2)]"
+                      : "hover:bg-[var(--surface-2)]",
+                  )}
+                  style={{
+                    borderBottom:
+                      i < total - 1 ? "1px solid var(--border)" : "none",
+                    borderLeft:
                       selected === client.id
-                        ? "opacity-100"
-                        : "opacity-0 group-hover:opacity-100",
-                    )}
-                    style={{ color: "var(--muted)" }}
-                    strokeWidth={1.5}
-                  />
+                        ? "3px solid var(--accent)"
+                        : "3px solid transparent",
+                  }}
+                >
+                  <div className="flex items-start gap-3 flex-1 min-w-0">
+                    <div
+                      className="w-10 h-10 flex items-center justify-center text-sm font-bold flex-shrink-0"
+                      style={{
+                        backgroundColor: "var(--surface-3)",
+                        color: "var(--ink-2)",
+                        border: "1px solid var(--border)",
+                      }}
+                    >
+                      {client.company_name[0]}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div
+                        className="text-sm font-semibold truncate"
+                        style={{ color: "var(--ink)" }}
+                      >
+                        {client.company_name}
+                      </div>
+                      <div
+                        className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs mt-0.5"
+                        style={{ color: "var(--muted)" }}
+                      >
+                        <span className="truncate">
+                          {client.contact_name ?? "No contact"}
+                        </span>
+                        {client.email && (
+                          <span className="flex items-center gap-1.5 truncate">
+                            <Mail
+                              className="w-3 h-3 flex-shrink-0"
+                              strokeWidth={1.5}
+                            />
+                            <span className="truncate font-mono">
+                              {client.email}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between sm:justify-end gap-6 pl-[52px] sm:pl-0 flex-shrink-0">
+                    <div className="text-right w-16 sm:w-28 flex-shrink-0">
+                      <div
+                        className="text-[10px] font-bold uppercase tracking-widest mb-1"
+                        style={{ color: "var(--muted)" }}
+                      >
+                        Jobs
+                      </div>
+                      <div
+                        className="text-sm font-medium tnum"
+                        style={{ color: "var(--ink)" }}
+                      >
+                        {client.total_jobs}
+                      </div>
+                    </div>
+                    <div className="text-right w-24 sm:w-28 flex-shrink-0">
+                      <div
+                        className="text-[10px] font-bold uppercase tracking-widest mb-1"
+                        style={{ color: "var(--muted)" }}
+                      >
+                        Value
+                      </div>
+                      <div
+                        className="text-sm font-medium tnum"
+                        style={{ color: "var(--ink)" }}
+                      >
+                        {formatCurrency(client.total_value)}
+                      </div>
+                    </div>
+                    <ChevronRight
+                      className={cn(
+                        "w-4 h-4 flex-shrink-0 transition-opacity hidden sm:block",
+                        selected === client.id
+                          ? "opacity-100"
+                          : "opacity-0 group-hover:opacity-100",
+                      )}
+                      style={{ color: "var(--muted)" }}
+                      strokeWidth={1.5}
+                    />
+                  </div>
                 </div>
-              </div>
-            )}
-          />
+              )}
+            />
           )}
         </div>
 
@@ -435,7 +445,10 @@ export function ClientsPage() {
                           color: "var(--ink-2)",
                         }}
                       >
-                        {(selectedClient.client_type ?? "commercial").replace("_", " ")}
+                        {(selectedClient.client_type ?? "commercial").replace(
+                          "_",
+                          " ",
+                        )}
                       </span>
                       {selectedClient.payment_terms && (
                         <span className="text-xs font-mono">
@@ -510,22 +523,30 @@ export function ClientsPage() {
                       {
                         label: "Email",
                         value: selectedClient.email,
-                        icon: <Mail className="w-3.5 h-3.5" strokeWidth={1.5} />,
+                        icon: (
+                          <Mail className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        ),
                       },
                       {
                         label: "Phone",
                         value: selectedClient.phone,
-                        icon: <Phone className="w-3.5 h-3.5" strokeWidth={1.5} />,
+                        icon: (
+                          <Phone className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        ),
                       },
                       {
                         label: "Address",
                         value: selectedClient.address,
-                        icon: <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />,
+                        icon: (
+                          <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        ),
                       },
                       {
                         label: "Billing Address",
                         value: selectedClient.billing_address,
-                        icon: <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />,
+                        icon: (
+                          <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        ),
                       },
                       {
                         label: "VAT No",
@@ -534,7 +555,12 @@ export function ClientsPage() {
                           : selectedClient.cis_end_user
                             ? "CIS End User"
                             : null,
-                        icon: <Building2 className="w-3.5 h-3.5" strokeWidth={1.5} />,
+                        icon: (
+                          <Building2
+                            className="w-3.5 h-3.5"
+                            strokeWidth={1.5}
+                          />
+                        ),
                       },
                     ].map(({ label, value, icon }) => (
                       <div key={label} className="flex gap-3">
@@ -585,7 +611,8 @@ export function ClientsPage() {
                     (j) => j.client_id === selectedClient.id,
                   );
                   const clientInvoices = invoices.filter(
-                    (i) => i.client_id === selectedClient.id && !i.subcontractor_id,
+                    (i) =>
+                      i.client_id === selectedClient.id && !i.subcontractor_id,
                   );
                   if (clientJobs.length === 0 && clientInvoices.length === 0) {
                     return null;
@@ -613,7 +640,10 @@ export function ClientsPage() {
                             <span className="truncate font-medium">
                               {j.job_number} — {j.title}
                             </span>
-                            <span className="font-mono uppercase text-[10px]" style={{ color: "var(--muted)" }}>
+                            <span
+                              className="font-mono uppercase text-[10px]"
+                              style={{ color: "var(--muted)" }}
+                            >
                               {j.status}
                             </span>
                           </button>
@@ -626,9 +656,12 @@ export function ClientsPage() {
                             className="w-full p-2 text-left flex justify-between border hover:bg-[var(--surface-2)]"
                             style={{ borderColor: "var(--border)" }}
                           >
-                            <span className="font-mono">{inv.invoice_number}</span>
                             <span className="font-mono">
-                              {formatCurrency(inv.total_amount)} · {inv.status.toUpperCase()}
+                              {inv.invoice_number}
+                            </span>
+                            <span className="font-mono">
+                              {formatCurrency(inv.total_amount)} ·{" "}
+                              {inv.status.toUpperCase()}
                             </span>
                           </button>
                         ))}

@@ -35,7 +35,10 @@ async function getSettingPrefix(
   return fallback;
 }
 
-async function enrichQuote(db: Database, quote: typeof quotesTable.$inferSelect) {
+async function enrichQuote(
+  db: Database,
+  quote: typeof quotesTable.$inferSelect,
+) {
   const [lineItems, [client]] = await Promise.all([
     db
       .select()
@@ -81,7 +84,13 @@ function computeTotalsFromLineItems(
     ? 0
     : Math.round(subtotal * effectiveVatRate * 100) / 100;
   const totalAmount = Math.round((subtotal + vatAmount) * 100) / 100;
-  return { subtotal, vatRate: effectiveVatRate, reverseCharge, vatAmount, totalAmount };
+  return {
+    subtotal,
+    vatRate: effectiveVatRate,
+    reverseCharge,
+    vatAmount,
+    totalAmount,
+  };
 }
 
 router.get("/quotes", requireRole("manager"), async (c) => {
@@ -99,7 +108,10 @@ router.get("/quotes", requireRole("manager"), async (c) => {
       .from(clientsTable),
   ]);
 
-  const linesByQuote = new Map<string, (typeof lineItemsTable.$inferSelect)[]>();
+  const linesByQuote = new Map<
+    string,
+    (typeof lineItemsTable.$inferSelect)[]
+  >();
   for (const li of allLines) {
     const arr = linesByQuote.get(li.quoteId) ?? [];
     arr.push(li);
@@ -133,7 +145,11 @@ router.post("/quotes", requireRole("manager"), async (c) => {
   const effectiveReverseCharge = Boolean(reverseCharge);
   const effectiveVatRate = effectiveReverseCharge ? 0 : (vatRate ?? VAT_RATE);
   const totals = lineItems?.length
-    ? computeTotalsFromLineItems(lineItems, effectiveVatRate, effectiveReverseCharge)
+    ? computeTotalsFromLineItems(
+        lineItems,
+        effectiveVatRate,
+        effectiveReverseCharge,
+      )
     : {
         subtotal: 0,
         vatRate: effectiveVatRate,
@@ -164,7 +180,10 @@ router.post("/quotes", requireRole("manager"), async (c) => {
     .returning();
 
   const [[quote]] = lineItemRows.length
-    ? await db.batch([insertQuote, db.insert(lineItemsTable).values(lineItemRows)])
+    ? await db.batch([
+        insertQuote,
+        db.insert(lineItemsTable).values(lineItemRows),
+      ])
     : [await insertQuote];
 
   await logAudit(c, "quote", id, "create", {
@@ -177,7 +196,10 @@ router.post("/quotes", requireRole("manager"), async (c) => {
 router.get("/quotes/:id", requireRole("manager"), async (c) => {
   const db = c.get("db");
   const id = c.req.param("id");
-  const [quote] = await db.select().from(quotesTable).where(eq(quotesTable.id, id));
+  const [quote] = await db
+    .select()
+    .from(quotesTable)
+    .where(eq(quotesTable.id, id));
   if (!quote) return c.json({ error: "Not found" }, 404);
   return c.json(await enrichQuote(db, quote));
 });
@@ -206,7 +228,7 @@ router.patch("/quotes/:id", requireRole("manager"), async (c) => {
     ? 0
     : vatRate !== undefined
       ? vatRate
-      : existing.vatRate ?? VAT_RATE;
+      : (existing.vatRate ?? VAT_RATE);
 
   let totals: Record<string, unknown> = {};
   if (lineItems !== undefined) {
@@ -276,7 +298,10 @@ router.patch("/quotes/:id", requireRole("manager"), async (c) => {
 router.post("/quotes/:id/convert-to-job", requireRole("manager"), async (c) => {
   const db = c.get("db");
   const id = c.req.param("id");
-  const [quote] = await db.select().from(quotesTable).where(eq(quotesTable.id, id));
+  const [quote] = await db
+    .select()
+    .from(quotesTable)
+    .where(eq(quotesTable.id, id));
   if (!quote) return c.json({ error: "Not found" }, 404);
   if (quote.jobId) {
     const [existingJob] = await db
@@ -323,59 +348,68 @@ router.post("/quotes/:id/convert-to-job", requireRole("manager"), async (c) => {
   );
 });
 
-router.post("/quotes/:id/convert-to-invoice", requireRole("manager"), async (c) => {
-  const db = c.get("db");
-  const id = c.req.param("id");
-  const [quote] = await db.select().from(quotesTable).where(eq(quotesTable.id, id));
-  if (!quote) return c.json({ error: "Not found" }, 404);
+router.post(
+  "/quotes/:id/convert-to-invoice",
+  requireRole("manager"),
+  async (c) => {
+    const db = c.get("db");
+    const id = c.req.param("id");
+    const [quote] = await db
+      .select()
+      .from(quotesTable)
+      .where(eq(quotesTable.id, id));
+    if (!quote) return c.json({ error: "Not found" }, 404);
 
-  const lines = await db
-    .select()
-    .from(lineItemsTable)
-    .where(eq(lineItemsTable.quoteId, id));
+    const lines = await db
+      .select()
+      .from(lineItemsTable)
+      .where(eq(lineItemsTable.quoteId, id));
 
-  const invoiceId = generateId();
-  const prefix = await getSettingPrefix(db, "invoicePrefix", "INV");
-  const invoiceNumber = await nextSeqNumber(db, "invoices", prefix);
-  const today = new Date().toISOString().slice(0, 10);
-  const due = new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10);
+    const invoiceId = generateId();
+    const prefix = await getSettingPrefix(db, "invoicePrefix", "INV");
+    const invoiceNumber = await nextSeqNumber(db, "invoices", prefix);
+    const today = new Date().toISOString().slice(0, 10);
+    const due = new Date(Date.now() + 30 * 86400_000)
+      .toISOString()
+      .slice(0, 10);
 
-  const [created] = await db
-    .insert(invoicesTable)
-    .values({
-      id: invoiceId,
+    const [created] = await db
+      .insert(invoicesTable)
+      .values({
+        id: invoiceId,
+        invoiceNumber,
+        clientId: quote.clientId,
+        jobId: quote.jobId,
+        quoteId: quote.id,
+        subtotal: quote.subtotal,
+        vatRate: quote.vatRate ?? VAT_RATE,
+        reverseCharge: quote.reverseCharge ?? false,
+        vatAmount: quote.vatAmount,
+        totalAmount: quote.totalAmount,
+        lineItems: JSON.stringify(
+          lines.map((l) => ({
+            id: l.id,
+            description: l.description,
+            quantity: l.quantity,
+            unit: l.unit,
+            unitPrice: l.unitPrice,
+            total: l.total,
+          })),
+        ),
+        status: "draft",
+        issuedDate: today,
+        dueDate: due,
+        notes: quote.notes ?? `Raised from quote ${quote.quoteNumber}`,
+      })
+      .returning();
+
+    await logAudit(c, "quote", id, "convert_to_invoice", {
+      invoiceId,
       invoiceNumber,
-      clientId: quote.clientId,
-      jobId: quote.jobId,
-      quoteId: quote.id,
-      subtotal: quote.subtotal,
-      vatRate: quote.vatRate ?? VAT_RATE,
-      reverseCharge: quote.reverseCharge ?? false,
-      vatAmount: quote.vatAmount,
-      totalAmount: quote.totalAmount,
-      lineItems: JSON.stringify(
-        lines.map((l) => ({
-          id: l.id,
-          description: l.description,
-          quantity: l.quantity,
-          unit: l.unit,
-          unitPrice: l.unitPrice,
-          total: l.total,
-        })),
-      ),
-      status: "draft",
-      issuedDate: today,
-      dueDate: due,
-      notes: quote.notes ?? `Raised from quote ${quote.quoteNumber}`,
-    })
-    .returning();
-
-  await logAudit(c, "quote", id, "convert_to_invoice", {
-    invoiceId,
-    invoiceNumber,
-  });
-  return c.json({ ...created, lineItems: lines }, 201);
-});
+    });
+    return c.json({ ...created, lineItems: lines }, 201);
+  },
+);
 
 router.delete("/quotes/:id", requireRole("manager"), async (c) => {
   const db = c.get("db");

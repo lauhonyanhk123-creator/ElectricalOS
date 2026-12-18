@@ -44,7 +44,7 @@ const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const TYPE_COLORS: Record<string, string> = {
   site_work: "var(--accent)",
   testing_commissioning: "#15803d",
-  delivery: "var(--accent)",
+  delivery: "#7c3aed",
   inspection: "#eab308",
   meeting: "#7c3aed",
   other: "#71717a",
@@ -147,7 +147,8 @@ export function SchedulePage() {
             cal !== null &&
             cal <= 0 &&
             (eqText.includes(eq.name.toLowerCase()) ||
-              (eq.serial_number && eqText.includes(eq.serial_number.toLowerCase())))
+              (eq.serial_number &&
+                eqText.includes(eq.serial_number.toLowerCase())))
           );
         });
         if (expiredGear) {
@@ -232,7 +233,9 @@ export function SchedulePage() {
           jobId: form.job_id || undefined,
           title: form.title.trim(),
           startDatetime: new Date(`${form.date}T${form.time}:00`).toISOString(),
-          endDatetime: new Date(`${endDateVal}T${form.end_time}:00`).toISOString(),
+          endDatetime: new Date(
+            `${endDateVal}T${form.end_time}:00`,
+          ).toISOString(),
           engineerCount: parseInt(form.engineer_count) || 1,
           leadElectrician: form.lead_electrician || undefined,
           equipmentAssigned: form.equipment_assigned || undefined,
@@ -251,7 +254,9 @@ export function SchedulePage() {
           jobId: form.job_id || undefined,
           title: form.title.trim(),
           startDatetime: new Date(`${form.date}T${form.time}:00`).toISOString(),
-          endDatetime: new Date(`${endDateVal}T${form.end_time}:00`).toISOString(),
+          endDatetime: new Date(
+            `${endDateVal}T${form.end_time}:00`,
+          ).toISOString(),
           engineerCount: parseInt(form.engineer_count) || 1,
           leadElectrician: form.lead_electrician || undefined,
           equipmentAssigned: form.equipment_assigned || undefined,
@@ -272,9 +277,7 @@ export function SchedulePage() {
   }
 
   async function handleDelete(id: string, title: string) {
-    const ok = await confirm(
-      `Delete "${title}"?`,
-    );
+    const ok = await confirm(`Delete "${title}"?`);
     if (!ok) return;
     try {
       await deleteScheduleEntry(id);
@@ -439,7 +442,9 @@ export function SchedulePage() {
                     className="p-2 text-center"
                     style={{
                       borderLeft: "1px solid var(--border)",
-                      backgroundColor: isToday ? "var(--accent-bg)" : "transparent",
+                      backgroundColor: isToday
+                        ? "var(--accent-bg)"
+                        : "transparent",
                     }}
                   >
                     <div
@@ -453,7 +458,9 @@ export function SchedulePage() {
                     </div>
                     <div
                       className="text-lg font-bold font-mono tnum"
-                      style={{ color: isToday ? "var(--accent)" : "var(--ink)" }}
+                      style={{
+                        color: isToday ? "var(--accent)" : "var(--ink)",
+                      }}
                     >
                       {day.getDate()}
                     </div>
@@ -462,7 +469,9 @@ export function SchedulePage() {
                         <span
                           className="w-1.5 h-1.5 rounded-full"
                           style={{
-                            backgroundColor: isToday ? "var(--accent)" : "var(--muted)",
+                            backgroundColor: isToday
+                              ? "var(--accent)"
+                              : "var(--muted)",
                           }}
                         />
                       </div>
@@ -498,7 +507,8 @@ export function SchedulePage() {
                     <span
                       className="text-xs font-bold uppercase"
                       style={{
-                        color: dateStr === today ? "var(--accent)" : "var(--muted)",
+                        color:
+                          dateStr === today ? "var(--accent)" : "var(--muted)",
                         fontFamily: "var(--font-heading)",
                       }}
                     >
@@ -507,7 +517,8 @@ export function SchedulePage() {
                     <span
                       className="text-sm font-mono tnum mt-0.5"
                       style={{
-                        color: dateStr === today ? "var(--accent)" : "var(--ink)",
+                        color:
+                          dateStr === today ? "var(--accent)" : "var(--ink)",
                       }}
                     >
                       {day.getDate()}
@@ -668,7 +679,9 @@ export function SchedulePage() {
               className="w-2.5 h-2.5 rounded-sm"
               style={{ backgroundColor: color }}
             />
-            <span style={{ color: "var(--muted)" }}>{type.replace("_", " ")}</span>
+            <span style={{ color: "var(--muted)" }}>
+              {type.replace("_", " ")}
+            </span>
           </div>
         ))}
       </div>

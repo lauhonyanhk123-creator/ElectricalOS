@@ -92,7 +92,8 @@ export function ReportsPage() {
           hmrcReceiptRef: hmrcReceiptRef || undefined,
         }),
       });
-      const rows = await apiFetch<Record<string, unknown>[]>("/api/cis/returns");
+      const rows =
+        await apiFetch<Record<string, unknown>[]>("/api/cis/returns");
       dispatch({
         type: "INIT_CIS_RETURNS",
         cisReturns: rows.map(toCisReturn),

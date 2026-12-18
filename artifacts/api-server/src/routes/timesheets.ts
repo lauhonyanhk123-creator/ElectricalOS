@@ -22,7 +22,10 @@ function computeCost(
 ): number | null {
   if (dayRate == null) return null;
   const hourly = dayRate / 8;
-  return Math.round((hoursWorked * hourly + overtimeHours * hourly * 1.5) * 100) / 100;
+  return (
+    Math.round((hoursWorked * hourly + overtimeHours * hourly * 1.5) * 100) /
+    100
+  );
 }
 
 async function enrichTimesheet(
@@ -52,11 +55,17 @@ router.get("/timesheets", requireRole("electrician"), async (c) => {
           .select()
           .from(timesheetsTable)
           .where(eq(timesheetsTable.userId, callerId))
-          .orderBy(desc(timesheetsTable.workDate), desc(timesheetsTable.createdAt))
+          .orderBy(
+            desc(timesheetsTable.workDate),
+            desc(timesheetsTable.createdAt),
+          )
       : await db
           .select()
           .from(timesheetsTable)
-          .orderBy(desc(timesheetsTable.workDate), desc(timesheetsTable.createdAt));
+          .orderBy(
+            desc(timesheetsTable.workDate),
+            desc(timesheetsTable.createdAt),
+          );
 
   const jobIds = [
     ...new Set(rows.map((r) => r.jobId).filter(Boolean)),
@@ -98,7 +107,9 @@ router.post("/timesheets", requireRole("electrician"), async (c) => {
   const overtimeHours = Number(data.overtimeHours ?? 0);
   // Only managers/admins may specify/override dayRate directly
   const dayRate =
-    role !== "electrician" && data.dayRate != null ? Number(data.dayRate) : null;
+    role !== "electrician" && data.dayRate != null
+      ? Number(data.dayRate)
+      : null;
   const cost = computeCost(hoursWorked, overtimeHours, dayRate);
 
   const [row] = await db
@@ -170,7 +181,10 @@ router.patch("/timesheets/:id", requireRole("electrician"), async (c) => {
 
   if (role === "electrician") {
     if (existing.userId !== callerId) {
-      return c.json({ error: "Forbidden: can only edit your own timesheets" }, 403);
+      return c.json(
+        { error: "Forbidden: can only edit your own timesheets" },
+        403,
+      );
     }
     if (existing.status === "approved") {
       return c.json(
@@ -184,7 +198,10 @@ router.patch("/timesheets/:id", requireRole("electrician"), async (c) => {
       parsed.data.queryReason !== undefined
     ) {
       return c.json(
-        { error: "Forbidden: manager role required to approve or change day rates" },
+        {
+          error:
+            "Forbidden: manager role required to approve or change day rates",
+        },
         403,
       );
     }
@@ -215,10 +232,14 @@ router.patch("/timesheets/:id", requireRole("electrician"), async (c) => {
     updates.overtimeHours !== undefined ||
     updates.dayRate !== undefined
   ) {
-    const h = (updates.hoursWorked as number | undefined) ?? existing.hoursWorked;
+    const h =
+      (updates.hoursWorked as number | undefined) ?? existing.hoursWorked;
     const ot =
-      (updates.overtimeHours as number | undefined) ?? existing.overtimeHours ?? 0;
-    const d = (updates.dayRate as number | null | undefined) ?? existing.dayRate;
+      (updates.overtimeHours as number | undefined) ??
+      existing.overtimeHours ??
+      0;
+    const d =
+      (updates.dayRate as number | null | undefined) ?? existing.dayRate;
     updates.cost = computeCost(h, ot, d);
   }
   const [row] = await db

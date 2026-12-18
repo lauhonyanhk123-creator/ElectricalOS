@@ -46,7 +46,8 @@ describe("full write cycle for /rams/:id", () => {
         hazards: [
           {
             hazard: "Live conductors and arc flash",
-            controls: "GS38 prove-dead sequence, lock-off & VDE insulated tools",
+            controls:
+              "GS38 prove-dead sequence, lock-off & VDE insulated tools",
             riskBefore: "high",
             riskAfter: "low",
           },
@@ -78,7 +79,10 @@ describe("full write cycle for /rams/:id", () => {
     const ackRes = await app.request(`/rams/${created.id}/acknowledge`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Dave Smith", role: "Approved Electrician" }),
+      body: JSON.stringify({
+        name: "Dave Smith",
+        role: "Approved Electrician",
+      }),
     });
     expect(ackRes.status).toBe(200);
     const acked = (await ackRes.json()) as any;
@@ -127,7 +131,10 @@ describe("full write cycle for /rams/:id", () => {
     const createRes = await managerApp.request("/rams", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: "Electrician-gate test", activity: "Test" }),
+      body: JSON.stringify({
+        title: "Electrician-gate test",
+        activity: "Test",
+      }),
     });
     const created = (await createRes.json()) as any;
 
@@ -140,11 +147,14 @@ describe("full write cycle for /rams/:id", () => {
     });
     expect(patchRes.status).toBe(403);
 
-    const ackRes = await electricianApp.request(`/rams/${created.id}/acknowledge`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Lead Electrician" }),
-    });
+    const ackRes = await electricianApp.request(
+      `/rams/${created.id}/acknowledge`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "Lead Electrician" }),
+      },
+    );
     expect(ackRes.status).toBe(200);
 
     const deleteRes = await electricianApp.request(`/rams/${created.id}`, {

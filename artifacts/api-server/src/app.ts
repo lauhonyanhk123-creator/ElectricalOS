@@ -129,8 +129,10 @@ app.use(async (c, next) => {
   await next();
 });
 
-for (const path of HEALTH_CHECK_PATHS) app.use(path, createHealthCheckLimiter());
-for (const path of PUBLIC_ROUTE_PATHS) app.use(path, createPublicRouteLimiter());
+for (const path of HEALTH_CHECK_PATHS)
+  app.use(path, createHealthCheckLimiter());
+for (const path of PUBLIC_ROUTE_PATHS)
+  app.use(path, createPublicRouteLimiter());
 app.use(PORTAL_ROUTE_PATH, createPortalLimiter());
 app.use(AUTH_ROUTE_PATH, createAuthRouteLimiter());
 app.use(`${STORAGE_UPLOAD_RELAY_PATH}/*`, createStorageUploadLimiter());
@@ -193,8 +195,12 @@ app.notFound((c) =>
 app.onError((err, c) => {
   const status =
     typeof (err as unknown as { status?: unknown }).status === "number"
-      ? ((err as unknown as { status: number })
-          .status as 400 | 401 | 403 | 404 | 500)
+      ? ((err as unknown as { status: number }).status as
+          | 400
+          | 401
+          | 403
+          | 404
+          | 500)
       : 500;
 
   logger.error(

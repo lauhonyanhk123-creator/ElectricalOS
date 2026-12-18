@@ -19,7 +19,10 @@ export function CISTab({
 }: {
   data: ReportsCISData;
   onExportMonth: (month: string) => void;
-  onSubmitMonth?: (month: string, hmrcReceiptRef?: string) => Promise<void> | void;
+  onSubmitMonth?: (
+    month: string,
+    hmrcReceiptRef?: string,
+  ) => Promise<void> | void;
   submittingMonth?: string | null;
 }) {
   const { cisPending, cisTotalDeductions, cisPendingDeductions, monthGroups } =
@@ -31,10 +34,7 @@ export function CISTab({
 
   async function confirmSubmit() {
     if (!submitModalGroup || !onSubmitMonth) return;
-    await onSubmitMonth(
-      submitModalGroup.month,
-      receiptRef.trim() || undefined,
-    );
+    await onSubmitMonth(submitModalGroup.month, receiptRef.trim() || undefined);
     setReceiptRef("");
     setSubmitModalGroup(null);
   }
@@ -61,8 +61,8 @@ export function CISTab({
           >
             HMRC tax months run 6th to 5th (inclusive). Monthly CIS300 returns
             must be filed by the 19th of the following month. Deductions are
-            calculated on labour only (excluding VAT and materials) at 0%
-            gross, 20% verified net, or 30% unverified/unmatched.
+            calculated on labour only (excluding VAT and materials) at 0% gross,
+            20% verified net, or 30% unverified/unmatched.
           </p>
         </div>
       </div>
@@ -83,7 +83,10 @@ export function CISTab({
       <div className="space-y-6">
         {monthGroups.length === 0 && (
           <Panel title="CIS300 Returns">
-            <p className="text-sm py-6 text-center" style={{ color: "var(--muted)" }}>
+            <p
+              className="text-sm py-6 text-center"
+              style={{ color: "var(--muted)" }}
+            >
               No paid subcontractor CIS invoices recorded yet. Mark a
               subcontractor invoice as paid on the Invoices page to generate its
               6th–5th CIS300 return row.
@@ -132,7 +135,8 @@ export function CISTab({
                     }}
                     title="Download CIS300 CSV for HMRC submission"
                   >
-                    <FileDown strokeWidth={1.5} className="w-3.5 h-3.5" /> CIS300
+                    <FileDown strokeWidth={1.5} className="w-3.5 h-3.5" />{" "}
+                    CIS300
                   </button>
                   {submitted ? (
                     <span
@@ -159,7 +163,10 @@ export function CISTab({
                           color: "#ffffff",
                         }}
                       >
-                        <CheckCircle2 strokeWidth={1.5} className="w-3.5 h-3.5" />
+                        <CheckCircle2
+                          strokeWidth={1.5}
+                          className="w-3.5 h-3.5"
+                        />
                         Mark Submitted
                       </button>
                     )
@@ -309,7 +316,10 @@ export function CISTab({
                         style={{ color: "var(--muted)" }}
                       >
                         {formatCurrency(
-                          returns.reduce((s, r) => s + (r.materials_cost ?? 0), 0),
+                          returns.reduce(
+                            (s, r) => s + (r.materials_cost ?? 0),
+                            0,
+                          ),
                         )}
                       </td>
                       <td
@@ -346,8 +356,8 @@ export function CISTab({
         <div className="space-y-4">
           <p className="text-sm" style={{ color: "var(--ink-2)" }}>
             Record this tax month ({submitModalGroup?.month}) as submitted to
-            HMRC. All subcontractor deduction rows for this period will be marked
-            as filed.
+            HMRC. All subcontractor deduction rows for this period will be
+            marked as filed.
           </p>
           <Field
             label="HMRC Submission Receipt / Reference (optional)"
@@ -402,7 +412,10 @@ export function CISTab({
                     <span style={{ color: "var(--ink)" }}>
                       {r.subcontractor_name}
                     </span>
-                    <span className="font-mono text-xs" style={{ color: "var(--muted)" }}>
+                    <span
+                      className="font-mono text-xs"
+                      style={{ color: "var(--muted)" }}
+                    >
                       UTR: {r.utr || "Missing"}
                       {r.cis_verification_number
                         ? ` · Ver: ${r.cis_verification_number}`

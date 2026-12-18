@@ -9,7 +9,9 @@ import {
 } from "../lib/rateLimits";
 import type { AppEnv, Bindings } from "../types";
 
-vi.mock("../lib/logger", () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
+vi.mock("../lib/logger", () => ({
+  logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
+}));
 
 /** Minimal fake standing in for `c.get("db")` - just enough for readyz's
  * single `db.run(sql\`SELECT 1\`)` probe. */
@@ -117,7 +119,10 @@ describe("rate limiting on the health routes", () => {
   // The KV limiter's best-effort increment goes through
   // c.executionCtx.waitUntil, which only exists on a real Workers request -
   // app.request()'s optional 4th arg supplies a stand-in.
-  const executionCtx = { waitUntil: () => {}, passThroughOnException: () => {} };
+  const executionCtx = {
+    waitUntil: () => {},
+    passThroughOnException: () => {},
+  };
 
   beforeEach(() => {
     kv = makeKv();
@@ -130,7 +135,12 @@ describe("rate limiting on the health routes", () => {
 
     const statuses: number[] = [];
     for (let i = 0; i < 60; i += 1) {
-      const res = await app.request("/api/readyz", {}, env, executionCtx as never);
+      const res = await app.request(
+        "/api/readyz",
+        {},
+        env,
+        executionCtx as never,
+      );
       statuses.push(res.status);
     }
 
@@ -144,7 +154,12 @@ describe("rate limiting on the health routes", () => {
 
     const statuses: number[] = [];
     for (let i = 0; i < 60; i += 1) {
-      const res = await app.request("/api/healthz", {}, env, executionCtx as never);
+      const res = await app.request(
+        "/api/healthz",
+        {},
+        env,
+        executionCtx as never,
+      );
       statuses.push(res.status);
     }
 
@@ -157,7 +172,12 @@ describe("rate limiting on the health routes", () => {
     });
     const app = buildLimitedApp(db);
 
-    const res = await app.request("/api/readyz", {}, env, executionCtx as never);
+    const res = await app.request(
+      "/api/readyz",
+      {},
+      env,
+      executionCtx as never,
+    );
 
     expect(res.status).toBe(503);
   });

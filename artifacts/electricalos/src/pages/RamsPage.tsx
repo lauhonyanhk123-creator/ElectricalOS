@@ -33,7 +33,13 @@ import { useConfirm } from "../components/ui/ConfirmDialog";
 const RISK_LEVELS: RamsRiskLevel[] = ["low", "medium", "high"];
 const STATUSES: RamsStatus[] = ["draft", "active", "archived"];
 
-const emptyHazard = { hazard: "", whoAtRisk: "", controls: "", riskBefore: "", riskAfter: "" };
+const emptyHazard = {
+  hazard: "",
+  whoAtRisk: "",
+  controls: "",
+  riskBefore: "",
+  riskAfter: "",
+};
 
 const ELECTRICAL_PPE_PRESETS = [
   "1000V VDE Insulated Gloves",
@@ -108,7 +114,12 @@ const ELECTRICAL_RAMS_TEMPLATES: {
     title: "Commercial Tray, Trunking & High-Bay Cabling",
     activity: "High-level galvanised tray installation and SWA cabling",
     riskLevel: "medium",
-    ppe: ["Hard Hat", "Hi-Vis Vest", "Safety Glasses", "Dielectric Safety Boots"],
+    ppe: [
+      "Hard Hat",
+      "Hi-Vis Vest",
+      "Safety Glasses",
+      "Dielectric Safety Boots",
+    ],
     hazards: [
       {
         hazard: "Work at height from MEWP / podium tower & falling tools",
@@ -128,7 +139,8 @@ const ELECTRICAL_RAMS_TEMPLATES: {
     ppe: ["1000V VDE Insulated Gloves", "Arc-Rated Visor", "Safety Glasses"],
     hazards: [
       {
-        hazard: "Inadvertent contact with unshrouded live busbars during Ze/PFC",
+        hazard:
+          "Inadvertent contact with unshrouded live busbars during Ze/PFC",
         whoAtRisk: "Inspecting electrician",
         controls:
           "Use fused GS38 leads (500mA HRC), CAT IV MFT probes with minimal exposed tips (<=4mm), barrier screen where cover removed.",
@@ -225,7 +237,8 @@ export function RamsPage() {
   function reviewInfo(r: RamsRecord) {
     const days = daysUntil(r.review_date);
     if (days === null) return null;
-    if (days <= 0) return { label: `Review overdue by ${Math.abs(days)}d`, danger: true };
+    if (days <= 0)
+      return { label: `Review overdue by ${Math.abs(days)}d`, danger: true };
     if (days <= 14) return { label: `Review due in ${days}d`, danger: false };
     return null;
   }
@@ -272,10 +285,16 @@ export function RamsPage() {
     return e;
   }
 
-  function updateHazard(idx: number, field: keyof typeof emptyHazard, value: string) {
+  function updateHazard(
+    idx: number,
+    field: keyof typeof emptyHazard,
+    value: string,
+  ) {
     setForm((f) => ({
       ...f,
-      hazards: f.hazards.map((h, i) => (i === idx ? { ...h, [field]: value } : h)),
+      hazards: f.hazards.map((h, i) =>
+        i === idx ? { ...h, [field]: value } : h,
+      ),
     }));
   }
 
@@ -329,7 +348,9 @@ export function RamsPage() {
       }
     } catch {
       toast.error(
-        editingId ? "Failed to update RAMS record" : "Failed to create RAMS record",
+        editingId
+          ? "Failed to update RAMS record"
+          : "Failed to create RAMS record",
       );
     } finally {
       setSaving(false);
@@ -342,15 +363,14 @@ export function RamsPage() {
     try {
       await updateRamsRecord(id, { status });
     } catch {
-      if (prev) dispatch({ type: "UPDATE_RAMS", id, updates: { status: prev.status } });
+      if (prev)
+        dispatch({ type: "UPDATE_RAMS", id, updates: { status: prev.status } });
       toast.error("Failed to update status");
     }
   }
 
   async function handleDelete(id: string, title: string) {
-    const ok = await confirm(
-      `Delete "${title}"? This cannot be undone.`,
-    );
+    const ok = await confirm(`Delete "${title}"? This cannot be undone.`);
     if (!ok) return;
     try {
       await deleteRamsRecord(id);
@@ -370,7 +390,11 @@ export function RamsPage() {
         name: signName.trim(),
         role: signRole || undefined,
       });
-      dispatch({ type: "UPDATE_RAMS", id: ramsId, updates: toRamsRecord(result) });
+      dispatch({
+        type: "UPDATE_RAMS",
+        id: ramsId,
+        updates: toRamsRecord(result),
+      });
       setSignName("");
       setSignRole("");
       toast.success("Briefing acknowledged");
@@ -387,7 +411,9 @@ export function RamsPage() {
     const days = daysUntil(r.review_date);
     return days !== null && days <= 14;
   }).length;
-  const unbriefedCount = rams.filter((r) => r.status === "active" && !r.briefed_at).length;
+  const unbriefedCount = rams.filter(
+    (r) => r.status === "active" && !r.briefed_at,
+  ).length;
 
   return (
     <div className="space-y-5">
@@ -408,7 +434,12 @@ export function RamsPage() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard accent label="Active" value={activeCount.toString()} sub="Live on site" />
+        <StatCard
+          accent
+          label="Active"
+          value={activeCount.toString()}
+          sub="Live on site"
+        />
         <StatCard
           danger={needsReviewCount > 0}
           label="Needs Review"
@@ -436,7 +467,9 @@ export function RamsPage() {
       >
         {STATUS_OPTIONS.map((opt) => {
           const count =
-            opt.id === "all" ? rams.length : rams.filter((r) => r.status === opt.id).length;
+            opt.id === "all"
+              ? rams.length
+              : rams.filter((r) => r.status === opt.id).length;
           return (
             <button
               key={opt.id}
@@ -459,8 +492,13 @@ export function RamsPage() {
                 style={{
                   fontFamily: "var(--font-heading)",
                   backgroundColor:
-                    statusFilter === opt.id ? "var(--accent-bg)" : "var(--surface-3)",
-                  color: statusFilter === opt.id ? "var(--accent)" : "var(--muted-2)",
+                    statusFilter === opt.id
+                      ? "var(--accent-bg)"
+                      : "var(--surface-3)",
+                  color:
+                    statusFilter === opt.id
+                      ? "var(--accent)"
+                      : "var(--muted-2)",
                   minWidth: "18px",
                 }}
               >
@@ -477,35 +515,55 @@ export function RamsPage() {
             {filtered.length === 0 ? (
               <EmptyState
                 icon={ShieldAlert}
-                title={rams.length === 0 ? "No RAMS records yet" : "No records match this filter"}
+                title={
+                  rams.length === 0
+                    ? "No RAMS records yet"
+                    : "No records match this filter"
+                }
                 description={
                   rams.length === 0
                     ? "Build a risk assessment and method statement for each high-risk activity, then record who's been briefed on it."
                     : "Try a different status filter."
                 }
-                primaryLabel={rams.length === 0 && canManage ? "Create your first RAMS" : undefined}
+                primaryLabel={
+                  rams.length === 0 && canManage
+                    ? "Create your first RAMS"
+                    : undefined
+                }
                 onPrimary={rams.length === 0 && canManage ? openNew : undefined}
               />
             ) : (
               filtered.map((r, i) => {
                 const review = reviewInfo(r);
-                const needsAttention = r.status === "active" && (!!review || !r.briefed_at);
+                const needsAttention =
+                  r.status === "active" && (!!review || !r.briefed_at);
                 return (
                   <div
                     key={r.id}
                     onClick={() => setSelected(selected === r.id ? null : r.id)}
                     className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-5 py-4 cursor-pointer transition-colors hover:bg-[var(--surface-2)] group"
                     style={{
-                      borderBottom: i < filtered.length - 1 ? "1px solid var(--border)" : "none",
-                      backgroundColor: selected === r.id ? "var(--surface-2)" : undefined,
+                      borderBottom:
+                        i < filtered.length - 1
+                          ? "1px solid var(--border)"
+                          : "none",
+                      backgroundColor:
+                        selected === r.id ? "var(--surface-2)" : undefined,
                       borderLeft: `3px solid ${
-                        review?.danger ? "var(--danger)" : needsAttention ? "var(--warning)" : "transparent"
+                        review?.danger
+                          ? "var(--danger)"
+                          : needsAttention
+                            ? "var(--warning)"
+                            : "transparent"
                       }`,
                     }}
                   >
                     <div
                       className="w-8 h-8 flex items-center justify-center flex-shrink-0"
-                      style={{ backgroundColor: "var(--surface-3)", border: "1px solid var(--border)" }}
+                      style={{
+                        backgroundColor: "var(--surface-3)",
+                        border: "1px solid var(--border)",
+                      }}
                     >
                       <ShieldAlert
                         className="w-3.5 h-3.5"
@@ -515,12 +573,18 @@ export function RamsPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="text-sm font-semibold truncate" style={{ color: "var(--ink)" }}>
+                        <span
+                          className="text-sm font-semibold truncate"
+                          style={{ color: "var(--ink)" }}
+                        >
                           {r.title}
                         </span>
                         <Badge status={r.risk_level} />
                       </div>
-                      <div className="text-xs flex items-center gap-2 truncate" style={{ color: "var(--muted)" }}>
+                      <div
+                        className="text-xs flex items-center gap-2 truncate"
+                        style={{ color: "var(--muted)" }}
+                      >
                         <span>{r.activity}</span>
                         {r.job_title && (
                           <>
@@ -534,7 +598,11 @@ export function RamsPage() {
                       {review && (
                         <span
                           className="text-[11px] font-semibold"
-                          style={{ color: review.danger ? "var(--danger)" : "var(--warning)" }}
+                          style={{
+                            color: review.danger
+                              ? "var(--danger)"
+                              : "var(--warning)",
+                          }}
                         >
                           {review.label}
                         </span>
@@ -580,7 +648,9 @@ export function RamsPage() {
                   )}
                   {canManage && (
                     <button
-                      onClick={() => handleDelete(selectedRams.id, selectedRams.title)}
+                      onClick={() =>
+                        handleDelete(selectedRams.id, selectedRams.title)
+                      }
                       aria-label="Delete RAMS"
                       className="p-1 transition-colors hover:bg-red-50"
                       style={{ color: "var(--danger)" }}
@@ -607,13 +677,21 @@ export function RamsPage() {
                   </div>
                   <p
                     className="text-lg font-semibold"
-                    style={{ color: "var(--ink)", fontFamily: "var(--font-heading)" }}
+                    style={{
+                      color: "var(--ink)",
+                      fontFamily: "var(--font-heading)",
+                    }}
                   >
                     {selectedRams.title}
                   </p>
-                  <p className="text-sm mt-0.5" style={{ color: "var(--muted)" }}>
+                  <p
+                    className="text-sm mt-0.5"
+                    style={{ color: "var(--muted)" }}
+                  >
                     {selectedRams.activity}
-                    {selectedRams.job_title ? ` · ${selectedRams.job_title}` : ""}
+                    {selectedRams.job_title
+                      ? ` · ${selectedRams.job_title}`
+                      : ""}
                   </p>
                 </div>
 
@@ -633,7 +711,10 @@ export function RamsPage() {
                           className="px-2.5 py-1.5 text-xs font-medium transition-colors capitalize"
                           style={
                             selectedRams.status === s
-                              ? { backgroundColor: "var(--accent)", color: "#ffffff" }
+                              ? {
+                                  backgroundColor: "var(--accent)",
+                                  color: "#ffffff",
+                                }
                               : {
                                   backgroundColor: "transparent",
                                   color: "var(--ink-2)",
@@ -661,20 +742,31 @@ export function RamsPage() {
                         <div
                           key={i}
                           className="p-2.5 text-xs space-y-1"
-                          style={{ backgroundColor: "var(--surface-2)", border: "1px solid var(--border)" }}
+                          style={{
+                            backgroundColor: "var(--surface-2)",
+                            border: "1px solid var(--border)",
+                          }}
                         >
-                          <p className="font-semibold" style={{ color: "var(--ink)" }}>
+                          <p
+                            className="font-semibold"
+                            style={{ color: "var(--ink)" }}
+                          >
                             {h.hazard}
                           </p>
                           {h.who_at_risk && (
-                            <p style={{ color: "var(--muted)" }}>Who's at risk: {h.who_at_risk}</p>
+                            <p style={{ color: "var(--muted)" }}>
+                              Who's at risk: {h.who_at_risk}
+                            </p>
                           )}
                           {h.controls && (
-                            <p style={{ color: "var(--muted)" }}>Controls: {h.controls}</p>
+                            <p style={{ color: "var(--muted)" }}>
+                              Controls: {h.controls}
+                            </p>
                           )}
                           {(h.risk_before || h.risk_after) && (
                             <p style={{ color: "var(--muted)" }}>
-                              Risk: {h.risk_before ?? "—"} → {h.risk_after ?? "—"}
+                              Risk: {h.risk_before ?? "—"} →{" "}
+                              {h.risk_after ?? "—"}
                             </p>
                           )}
                         </div>
@@ -696,7 +788,10 @@ export function RamsPage() {
                         <span
                           key={p}
                           className="px-2 py-1 text-xs"
-                          style={{ backgroundColor: "var(--surface-3)", color: "var(--ink-2)" }}
+                          style={{
+                            backgroundColor: "var(--surface-3)",
+                            color: "var(--ink-2)",
+                          }}
                         >
                           {p}
                         </span>
@@ -705,17 +800,31 @@ export function RamsPage() {
                   </div>
                 )}
 
-                <div className="pt-2" style={{ borderTop: "1px solid var(--border)" }}>
+                <div
+                  className="pt-2"
+                  style={{ borderTop: "1px solid var(--border)" }}
+                >
                   <div className="flex justify-between items-center py-2">
-                    <span className="text-xs font-medium" style={{ color: "var(--muted)" }}>
+                    <span
+                      className="text-xs font-medium"
+                      style={{ color: "var(--muted)" }}
+                    >
                       Review Date
                     </span>
-                    <span className="text-sm font-mono tnum" style={{ color: "var(--ink)" }}>
-                      {selectedRams.review_date ? formatDate(selectedRams.review_date) : "—"}
+                    <span
+                      className="text-sm font-mono tnum"
+                      style={{ color: "var(--ink)" }}
+                    >
+                      {selectedRams.review_date
+                        ? formatDate(selectedRams.review_date)
+                        : "—"}
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2">
-                    <span className="text-xs font-medium" style={{ color: "var(--muted)" }}>
+                    <span
+                      className="text-xs font-medium"
+                      style={{ color: "var(--muted)" }}
+                    >
                       First Briefed
                     </span>
                     <span className="text-sm" style={{ color: "var(--ink)" }}>
@@ -735,7 +844,10 @@ export function RamsPage() {
                   </p>
                   <div className="space-y-1.5 mb-3">
                     {selectedRams.attendees.length === 0 ? (
-                      <p className="text-xs" style={{ color: "var(--muted-2)" }}>
+                      <p
+                        className="text-xs"
+                        style={{ color: "var(--muted-2)" }}
+                      >
                         No one has signed in to this briefing yet.
                       </p>
                     ) : (
@@ -755,10 +867,14 @@ export function RamsPage() {
                               style={{ color: "var(--success)" }}
                             >
                               <Check className="w-3 h-3" strokeWidth={2} />
-                              {a.acknowledged_at ? formatDate(a.acknowledged_at) : "Signed"}
+                              {a.acknowledged_at
+                                ? formatDate(a.acknowledged_at)
+                                : "Signed"}
                             </span>
                           ) : (
-                            <span style={{ color: "var(--muted-2)" }}>Not signed</span>
+                            <span style={{ color: "var(--muted-2)" }}>
+                              Not signed
+                            </span>
                           )}
                         </div>
                       ))
@@ -842,14 +958,20 @@ export function RamsPage() {
                 )}
 
                 {selectedRams.notes && (
-                  <div className="pt-2" style={{ borderTop: "1px solid var(--border)" }}>
+                  <div
+                    className="pt-2"
+                    style={{ borderTop: "1px solid var(--border)" }}
+                  >
                     <p
                       className="text-[10px] font-bold uppercase tracking-widest mb-2"
                       style={{ color: "var(--muted)" }}
                     >
                       Notes
                     </p>
-                    <p className="text-sm leading-relaxed" style={{ color: "var(--ink-2)" }}>
+                    <p
+                      className="text-sm leading-relaxed"
+                      style={{ color: "var(--ink-2)" }}
+                    >
                       {selectedRams.notes}
                     </p>
                   </div>
@@ -873,7 +995,10 @@ export function RamsPage() {
           <div>
             <div
               className="text-[11px] font-bold uppercase tracking-wider mb-1.5"
-              style={{ color: "var(--muted)", fontFamily: "var(--font-heading)" }}
+              style={{
+                color: "var(--muted)",
+                fontFamily: "var(--font-heading)",
+              }}
             >
               Electrical RAMS Templates (Optional Quick-Fill)
             </div>
@@ -907,7 +1032,9 @@ export function RamsPage() {
           <Field label="Title" required>
             <Input
               value={form.title}
-              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, title: e.target.value }))
+              }
               placeholder="e.g. GS38 Safe Isolation — Main Switchboard"
             />
             {errors.title && (
@@ -919,7 +1046,9 @@ export function RamsPage() {
           <Field label="Activity" required>
             <Input
               value={form.activity}
-              onChange={(e) => setForm((f) => ({ ...f, activity: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, activity: e.target.value }))
+              }
               placeholder="e.g. Lock-off, prove dead and 3-phase DB swap"
             />
             {errors.activity && (
@@ -933,7 +1062,10 @@ export function RamsPage() {
               <Select
                 value={form.riskLevel}
                 onChange={(e) =>
-                  setForm((f) => ({ ...f, riskLevel: e.target.value as RamsRiskLevel }))
+                  setForm((f) => ({
+                    ...f,
+                    riskLevel: e.target.value as RamsRiskLevel,
+                  }))
                 }
               >
                 {RISK_LEVELS.map((l) => (
@@ -946,7 +1078,9 @@ export function RamsPage() {
             <Field label="Related Job">
               <Select
                 value={form.jobId}
-                onChange={(e) => setForm((f) => ({ ...f, jobId: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, jobId: e.target.value }))
+                }
               >
                 <option value="">None</option>
                 {jobs
@@ -962,7 +1096,9 @@ export function RamsPage() {
               <Input
                 type="date"
                 value={form.reviewDate}
-                onChange={(e) => setForm((f) => ({ ...f, reviewDate: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, reviewDate: e.target.value }))
+                }
               />
             </Field>
           </div>
@@ -978,7 +1114,10 @@ export function RamsPage() {
               <button
                 type="button"
                 onClick={() =>
-                  setForm((f) => ({ ...f, hazards: [...f.hazards, { ...emptyHazard }] }))
+                  setForm((f) => ({
+                    ...f,
+                    hazards: [...f.hazards, { ...emptyHazard }],
+                  }))
                 }
                 className="text-xs font-semibold"
                 style={{ color: "var(--accent)" }}
@@ -991,12 +1130,17 @@ export function RamsPage() {
                 <div
                   key={idx}
                   className="p-3 space-y-2"
-                  style={{ backgroundColor: "var(--surface-2)", border: "1px solid var(--border)" }}
+                  style={{
+                    backgroundColor: "var(--surface-2)",
+                    border: "1px solid var(--border)",
+                  }}
                 >
                   <div className="flex items-center gap-2">
                     <Input
                       value={h.hazard}
-                      onChange={(e) => updateHazard(idx, "hazard", e.target.value)}
+                      onChange={(e) =>
+                        updateHazard(idx, "hazard", e.target.value)
+                      }
                       placeholder="Hazard (e.g. Electric shock / arc flash)"
                       className="flex-1"
                     />
@@ -1018,22 +1162,30 @@ export function RamsPage() {
                   <div className="grid grid-cols-2 gap-2">
                     <Input
                       value={h.whoAtRisk}
-                      onChange={(e) => updateHazard(idx, "whoAtRisk", e.target.value)}
+                      onChange={(e) =>
+                        updateHazard(idx, "whoAtRisk", e.target.value)
+                      }
                       placeholder="Who's at risk"
                     />
                     <Input
                       value={h.controls}
-                      onChange={(e) => updateHazard(idx, "controls", e.target.value)}
+                      onChange={(e) =>
+                        updateHazard(idx, "controls", e.target.value)
+                      }
                       placeholder="Control measures"
                     />
                     <Input
                       value={h.riskBefore}
-                      onChange={(e) => updateHazard(idx, "riskBefore", e.target.value)}
+                      onChange={(e) =>
+                        updateHazard(idx, "riskBefore", e.target.value)
+                      }
                       placeholder="Risk before (e.g. High)"
                     />
                     <Input
                       value={h.riskAfter}
-                      onChange={(e) => updateHazard(idx, "riskAfter", e.target.value)}
+                      onChange={(e) =>
+                        updateHazard(idx, "riskAfter", e.target.value)
+                      }
                       placeholder="Risk after (e.g. Low)"
                     />
                   </div>
@@ -1042,7 +1194,10 @@ export function RamsPage() {
             </div>
           </div>
 
-          <Field label="PPE Required" hint="Comma-separated or quick-select presets">
+          <Field
+            label="PPE Required"
+            hint="Comma-separated or quick-select presets"
+          >
             <div className="flex flex-wrap gap-1.5 mb-2">
               {ELECTRICAL_PPE_PRESETS.map((item) => {
                 const selected = form.ppe
@@ -1127,21 +1282,28 @@ export function RamsPage() {
               }
             />
             <span style={{ color: "var(--ink-2)" }}>
-              EAWR Reg 14 Live-Work Permit Required (live testing / fault finding only)
+              EAWR Reg 14 Live-Work Permit Required (live testing / fault
+              finding only)
             </span>
           </label>
 
           <Field label="Notes">
             <Textarea
               value={form.notes}
-              onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, notes: e.target.value }))
+              }
               placeholder="Any relevant notes..."
               rows={2}
             />
           </Field>
 
           <div className="flex gap-3 pt-2">
-            <Btn className="flex-1 justify-center" onClick={handleSubmit} disabled={saving}>
+            <Btn
+              className="flex-1 justify-center"
+              onClick={handleSubmit}
+              disabled={saving}
+            >
               {saving
                 ? editingId
                   ? "Saving…"

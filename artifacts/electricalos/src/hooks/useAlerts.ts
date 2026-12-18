@@ -135,7 +135,11 @@ export function useAlerts(): AppAlert[] {
           href: "/certificates",
         });
       }
-      if (cert.part_p_notifiable && !cert.part_p_notified && cert.status === "issued") {
+      if (
+        cert.part_p_notifiable &&
+        !cert.part_p_notified &&
+        cert.status === "issued"
+      ) {
         alerts.push({
           id: `cert-partp-${cert.id}`,
           severity: "warning",

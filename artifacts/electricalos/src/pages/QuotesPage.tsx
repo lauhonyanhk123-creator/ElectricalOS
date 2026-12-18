@@ -154,7 +154,11 @@ export function QuotesPage() {
       title: q.title ?? "",
       valid_until: q.valid_until ?? "",
       notes: q.notes ?? "",
-      vat_rate: q.vat_rate ?? (q.subtotal > 0 ? Math.round((q.vat_amount / q.subtotal) * 100) / 100 : 0.2),
+      vat_rate:
+        q.vat_rate ??
+        (q.subtotal > 0
+          ? Math.round((q.vat_amount / q.subtotal) * 100) / 100
+          : 0.2),
       reverse_charge: Boolean(q.reverse_charge),
       line_items:
         q.line_items.length > 0
@@ -348,7 +352,9 @@ export function QuotesPage() {
       });
       toast.success(`Converted to job ${res.job.jobNumber}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to convert quote");
+      toast.error(
+        err instanceof Error ? err.message : "Failed to convert quote",
+      );
     } finally {
       setConverting(null);
     }
@@ -364,8 +370,15 @@ export function QuotesPage() {
       const clientObj = clients.find((c) => c.id === q.client_id);
       const mapped = toInvoice({
         ...created,
-        clientName: created.clientName ?? q.client?.company_name ?? clientObj?.company_name,
-        clientAddress: created.clientAddress ?? q.client?.address ?? clientObj?.billing_address ?? clientObj?.address,
+        clientName:
+          created.clientName ??
+          q.client?.company_name ??
+          clientObj?.company_name,
+        clientAddress:
+          created.clientAddress ??
+          q.client?.address ??
+          clientObj?.billing_address ??
+          clientObj?.address,
       });
       dispatch({ type: "ADD_INVOICE", invoice: mapped });
       toast.success(`Draft invoice ${created.invoiceNumber} created`);
@@ -466,7 +479,9 @@ export function QuotesPage() {
                   className="inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-bold tnum"
                   style={{
                     fontFamily: "var(--font-heading)",
-                    backgroundColor: isActive ? "var(--accent-bg)" : "var(--surface-3)",
+                    backgroundColor: isActive
+                      ? "var(--accent-bg)"
+                      : "var(--surface-3)",
                     color: isActive ? "var(--accent)" : "var(--muted-2)",
                   }}
                 >
@@ -486,7 +501,8 @@ export function QuotesPage() {
           <Search
             className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
             style={{ color: "var(--muted-2)" }}
-          strokeWidth={1.5} />
+            strokeWidth={1.5}
+          />
           <input
             type="text"
             placeholder="Search quotes..."
@@ -541,7 +557,9 @@ export function QuotesPage() {
                     className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-5 py-4 cursor-pointer transition-colors hover:bg-[var(--surface-2)] group"
                     style={{
                       borderBottom:
-                        i < filtered.length - 1 ? "1px solid var(--border)" : "none",
+                        i < filtered.length - 1
+                          ? "1px solid var(--border)"
+                          : "none",
                       backgroundColor: isExpired
                         ? "var(--danger-bg)"
                         : selected === q.id
@@ -581,7 +599,9 @@ export function QuotesPage() {
                           className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"
                           style={{ color: "var(--muted)" }}
                         >
-                          <span className="font-mono tnum">{q.quote_number}</span>
+                          <span className="font-mono tnum">
+                            {q.quote_number}
+                          </span>
                           <span>{q.client?.company_name ?? "—"}</span>
                         </div>
                       </div>
@@ -601,7 +621,9 @@ export function QuotesPage() {
                           <div
                             className="text-[11px] tnum mt-0.5"
                             style={{
-                              color: isExpired ? "var(--danger-ink)" : "var(--muted)",
+                              color: isExpired
+                                ? "var(--danger-ink)"
+                                : "var(--muted)",
                             }}
                           >
                             Until {formatDate(q.valid_until)}
@@ -846,7 +868,8 @@ export function QuotesPage() {
                       className="w-full justify-center"
                       onClick={() => openEdit(selectedQuote)}
                     >
-                      <Pencil className="w-3.5 h-3.5" strokeWidth={1.5} /> Edit Quote
+                      <Pencil className="w-3.5 h-3.5" strokeWidth={1.5} /> Edit
+                      Quote
                     </Btn>
                   )}
                   <Btn
@@ -897,7 +920,10 @@ export function QuotesPage() {
                     onClick={() => shareQuote(selectedQuote.id)}
                   >
                     {sharing ? (
-                      <Share2 className="w-3.5 h-3.5 animate-pulse" strokeWidth={1.5} />
+                      <Share2
+                        className="w-3.5 h-3.5 animate-pulse"
+                        strokeWidth={1.5}
+                      />
                     ) : (
                       <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
                     )}
@@ -1120,7 +1146,9 @@ export function QuotesPage() {
                       "font-mono tnum",
                       label === "Total" && "font-bold text-base",
                     )}
-                    style={{ color: label === "Total" ? "var(--ink)" : "var(--ink-2)" }}
+                    style={{
+                      color: label === "Total" ? "var(--ink)" : "var(--ink-2)",
+                    }}
                   >
                     {value}
                   </span>
@@ -1139,7 +1167,9 @@ export function QuotesPage() {
               >
                 <option value="0.2">20% — Standard UK VAT</option>
                 <option value="0.05">5% — Reduced UK VAT</option>
-                <option value="0">0% — Zero-Rated (Domestic Solar / Battery) or Exempt</option>
+                <option value="0">
+                  0% — Zero-Rated (Domestic Solar / Battery) or Exempt
+                </option>
               </Select>
             </Field>
             <label className="flex items-center gap-2 text-xs pt-5 cursor-pointer select-none">

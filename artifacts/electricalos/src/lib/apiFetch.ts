@@ -13,7 +13,11 @@ export async function apiFetch<T = unknown>(
   init: RequestInit = {},
 ): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has("Content-Type") && !(init.body instanceof FormData)) {
+  if (
+    init.body &&
+    !headers.has("Content-Type") &&
+    !(init.body instanceof FormData)
+  ) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -29,7 +33,10 @@ export async function apiFetch<T = unknown>(
       const text = await res.text();
       if (text) {
         try {
-          const parsed = JSON.parse(text) as { error?: string; message?: string };
+          const parsed = JSON.parse(text) as {
+            error?: string;
+            message?: string;
+          };
           message = parsed.error || parsed.message || text;
         } catch {
           message = text;

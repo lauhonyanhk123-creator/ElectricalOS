@@ -10,7 +10,12 @@ const CACHE_VERSION = "elos-shell-v2";
 const OFFLINE_URL = "/offline.html";
 const SHELL_URL = "/index.html";
 
-const PRECACHE_URLS = [SHELL_URL, OFFLINE_URL, "/manifest.webmanifest", "/icon-192.png"];
+const PRECACHE_URLS = [
+  SHELL_URL,
+  OFFLINE_URL,
+  "/manifest.webmanifest",
+  "/icon-192.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -79,7 +84,9 @@ self.addEventListener("fetch", (event) => {
         fetch(request).then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+            caches
+              .open(CACHE_VERSION)
+              .then((cache) => cache.put(request, copy));
           }
           return response;
         }),

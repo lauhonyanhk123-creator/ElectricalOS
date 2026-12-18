@@ -14,15 +14,15 @@
     "directory": "dist/public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
   },
   "services": [
     {
       "binding": "API",
       // Must match the service's own `name` in
       // artifacts/api-server/wrangler.jsonc.
-      "service": "electricalos-api"
-    }
+      "service": "electricalos-api",
+    },
   ],
 
   // ── Multi-client deployment ────────────────────────────────────────────
@@ -36,9 +36,9 @@
       "services": [
         {
           "binding": "API",
-          "service": "electricalos-api-production"
-        }
-      ]
-    }
-  }
+          "service": "electricalos-api-production",
+        },
+      ],
+    },
+  },
 }

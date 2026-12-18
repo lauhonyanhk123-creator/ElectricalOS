@@ -220,9 +220,7 @@
       "indexes": {
         "jobs_job_number_unique": {
           "name": "jobs_job_number_unique",
-          "columns": [
-            "job_number"
-          ],
+          "columns": ["job_number"],
           "isUnique": true
         }
       },
@@ -457,9 +455,7 @@
       "indexes": {
         "certificates_cert_number_unique": {
           "name": "certificates_cert_number_unique",
-          "columns": [
-            "cert_number"
-          ],
+          "columns": ["cert_number"],
           "isUnique": true
         }
       },
@@ -654,16 +650,12 @@
       "indexes": {
         "quotes_quote_number_unique": {
           "name": "quotes_quote_number_unique",
-          "columns": [
-            "quote_number"
-          ],
+          "columns": ["quote_number"],
           "isUnique": true
         },
         "quotes_share_token_unique": {
           "name": "quotes_share_token_unique",
-          "columns": [
-            "share_token"
-          ],
+          "columns": ["share_token"],
           "isUnique": true
         }
       },
@@ -795,9 +787,7 @@
       "indexes": {
         "invoices_invoice_number_unique": {
           "name": "invoices_invoice_number_unique",
-          "columns": [
-            "invoice_number"
-          ],
+          "columns": ["invoice_number"],
           "isUnique": true
         }
       },
@@ -2519,9 +2509,7 @@
       "indexes": {
         "purchase_orders_po_number_unique": {
           "name": "purchase_orders_po_number_unique",
-          "columns": [
-            "po_number"
-          ],
+          "columns": ["po_number"],
           "isUnique": true
         }
       },
@@ -2734,10 +2722,7 @@
       "indexes": {
         "account_issuer_account_id_unique": {
           "name": "account_issuer_account_id_unique",
-          "columns": [
-            "issuer",
-            "account_id"
-          ],
+          "columns": ["issuer", "account_id"],
           "isUnique": true
         }
       },
@@ -2746,12 +2731,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2823,9 +2804,7 @@
       "indexes": {
         "invitations_token_unique": {
           "name": "invitations_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -2834,12 +2813,8 @@
           "name": "invitations_invited_by_user_id_fk",
           "tableFrom": "invitations",
           "tableTo": "user",
-          "columnsFrom": [
-            "invited_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invited_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2911,9 +2886,7 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -2922,12 +2895,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3009,9 +2978,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },

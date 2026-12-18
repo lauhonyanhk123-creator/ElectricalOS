@@ -27,7 +27,11 @@ describe("useRateBookData", () => {
     ];
     const { result } = renderHook(() => useRateBookData(rateBook, "all"));
 
-    expect(result.current.categories).toEqual(["all", "Containment", "Switchgear"]);
+    expect(result.current.categories).toEqual([
+      "all",
+      "Containment",
+      "Switchgear",
+    ]);
   });
 
   it("filters rates to the selected category", () => {
@@ -35,7 +39,9 @@ describe("useRateBookData", () => {
       makeRate({ id: "1", category: "Containment" }),
       makeRate({ id: "2", category: "Switchgear" }),
     ];
-    const { result } = renderHook(() => useRateBookData(rateBook, "Switchgear"));
+    const { result } = renderHook(() =>
+      useRateBookData(rateBook, "Switchgear"),
+    );
 
     expect(result.current.filteredRates).toHaveLength(1);
     expect(result.current.filteredRates[0].id).toBe("2");

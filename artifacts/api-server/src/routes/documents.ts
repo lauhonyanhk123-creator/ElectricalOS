@@ -95,7 +95,10 @@ router.delete("/documents/:id", requireRole("manager"), async (c) => {
         existing.filePath,
       );
     } catch (err) {
-      c.get("logger").warn({ err, id }, "Failed to delete document object from R2");
+      c.get("logger").warn(
+        { err, id },
+        "Failed to delete document object from R2",
+      );
     }
   }
   await db.delete(documentsTable).where(eq(documentsTable.id, id));

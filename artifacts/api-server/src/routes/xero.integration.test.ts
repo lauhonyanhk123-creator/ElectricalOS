@@ -56,7 +56,9 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
-async function seedConnection(overrides: Partial<typeof xeroConnectionTable.$inferInsert> = {}) {
+async function seedConnection(
+  overrides: Partial<typeof xeroConnectionTable.$inferInsert> = {},
+) {
   const now = new Date();
   await db.delete(xeroConnectionTable);
   await db.insert(xeroConnectionTable).values({
@@ -94,26 +96,59 @@ afterEach(() => {
 
 describe("Xero integration routes", () => {
   it("fetches active chart of accounts and persists default account code settings", async () => {
-    await seedConnection({ salesAccountCode: null, purchasesAccountCode: null });
+    await seedConnection({
+      salesAccountCode: null,
+      purchasesAccountCode: null,
+    });
 
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       jsonResponse({
         Accounts: [
-          { AccountID: "a1", Code: "200", Name: "Sales", Type: "REVENUE", Class: "REVENUE", Status: "ACTIVE" },
-          { AccountID: "a2", Code: "310", Name: "Cost of Goods Sold", Type: "DIRECTCOSTS", Class: "EXPENSE", Status: "ACTIVE" },
-          { AccountID: "a3", Code: "999", Name: "Archived", Type: "EXPENSE", Class: "EXPENSE", Status: "ARCHIVED" },
+          {
+            AccountID: "a1",
+            Code: "200",
+            Name: "Sales",
+            Type: "REVENUE",
+            Class: "REVENUE",
+            Status: "ACTIVE",
+          },
+          {
+            AccountID: "a2",
+            Code: "310",
+            Name: "Cost of Goods Sold",
+            Type: "DIRECTCOSTS",
+            Class: "EXPENSE",
+            Status: "ACTIVE",
+          },
+          {
+            AccountID: "a3",
+            Code: "999",
+            Name: "Archived",
+            Type: "EXPENSE",
+            Class: "EXPENSE",
+            Status: "ARCHIVED",
+          },
         ],
       }),
     );
 
     const app = buildApp();
-    const accountsRes = await app.request("/xero/accounts", undefined, testBindings());
+    const accountsRes = await app.request(
+      "/xero/accounts",
+      undefined,
+      testBindings(),
+    );
     expect(accountsRes.status).toBe(200);
     const accountsBody = (await accountsRes.json()) as any;
     expect(accountsBody.connected).toBe(true);
     expect(accountsBody.accounts).toEqual([
       { code: "200", name: "Sales", type: "REVENUE", class: "REVENUE" },
-      { code: "310", name: "Cost of Goods Sold", type: "DIRECTCOSTS", class: "EXPENSE" },
+      {
+        code: "310",
+        name: "Cost of Goods Sold",
+        type: "DIRECTCOSTS",
+        class: "EXPENSE",
+      },
     ]);
 
     const putRes = await app.request(
@@ -121,7 +156,10 @@ describe("Xero integration routes", () => {
       {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ salesAccountCode: "200", purchasesAccountCode: "310" }),
+        body: JSON.stringify({
+          salesAccountCode: "200",
+          purchasesAccountCode: "310",
+        }),
       },
       testBindings(),
     );
@@ -131,7 +169,11 @@ describe("Xero integration routes", () => {
       purchasesAccountCode: "310",
     });
 
-    const statusRes = await app.request("/xero/status", undefined, testBindings());
+    const statusRes = await app.request(
+      "/xero/status",
+      undefined,
+      testBindings(),
+    );
     expect(statusRes.status).toBe(200);
     const statusBody = (await statusRes.json()) as any;
     expect(statusBody.connected).toBe(true);
@@ -188,12 +230,18 @@ describe("Xero integration routes", () => {
     });
 
     const app = buildApp();
-    const res = await app.request("/xero/sync/invoices", { method: "POST" }, testBindings());
+    const res = await app.request(
+      "/xero/sync/invoices",
+      { method: "POST" },
+      testBindings(),
+    );
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ synced: 1, failed: 0, errors: [] });
 
     // Only the sent invoice should have been posted (never a brand-new VOIDED invoice)
-    const invoicePosts = postedBodies.filter((p) => p.url.endsWith("/Invoices"));
+    const invoicePosts = postedBodies.filter((p) =>
+      p.url.endsWith("/Invoices"),
+    );
     expect(invoicePosts).toHaveLength(1);
     const xeroInv = invoicePosts[0].body.Invoices[0];
     expect(xeroInv.Type).toBe("ACCREC");
@@ -208,12 +256,17 @@ describe("Xero integration routes", () => {
 
     const maps = await db.select().from(xeroInvoiceMapTable);
     expect(maps).toHaveLength(1);
-    expect(maps[0]).toMatchObject({ invoiceId: "inv-sent", xeroInvoiceId: "xero-inv-1" });
+    expect(maps[0]).toMatchObject({
+      invoiceId: "inv-sent",
+      xeroInvoiceId: "xero-inv-1",
+    });
   });
 
   it("syncs credited invoices as ACCRECCREDIT notes", async () => {
     await seedConnection();
-    await db.insert(clientsTable).values({ id: "c-1", companyName: "Midlands Commercial Ltd" });
+    await db
+      .insert(clientsTable)
+      .values({ id: "c-1", companyName: "Midlands Commercial Ltd" });
     await db.insert(xeroClientMapTable).values({
       clientId: "c-1",
       xeroContactId: "xero-contact-1",
@@ -241,7 +294,11 @@ describe("Xero integration routes", () => {
     });
 
     const app = buildApp();
-    const res = await app.request("/xero/sync/credit-notes", { method: "POST" }, testBindings());
+    const res = await app.request(
+      "/xero/sync/credit-notes",
+      { method: "POST" },
+      testBindings(),
+    );
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ synced: 1, failed: 0, errors: [] });
     expect(postedCreditNote).toMatchObject({
@@ -252,7 +309,10 @@ describe("Xero integration routes", () => {
 
     const cnMaps = await db.select().from(xeroCreditNoteMapTable);
     expect(cnMaps).toHaveLength(1);
-    expect(cnMaps[0]).toMatchObject({ invoiceId: "inv-credited", xeroCreditNoteId: "xero-cn-1" });
+    expect(cnMaps[0]).toMatchObject({
+      invoiceId: "inv-credited",
+      xeroCreditNoteId: "xero-cn-1",
+    });
   });
 
   it("syncs purchase orders as ACCPAY bills with CIS deduction for net subcontractors", async () => {
@@ -289,7 +349,11 @@ describe("Xero integration routes", () => {
     });
 
     const app = buildApp();
-    const res = await app.request("/xero/sync/bills", { method: "POST" }, testBindings());
+    const res = await app.request(
+      "/xero/sync/bills",
+      { method: "POST" },
+      testBindings(),
+    );
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ synced: 1, failed: 0, errors: [] });
 
@@ -328,7 +392,11 @@ describe("Xero integration routes", () => {
     );
 
     const app = buildApp();
-    const res = await app.request("/xero/pull/payments", { method: "POST" }, testBindings());
+    const res = await app.request(
+      "/xero/pull/payments",
+      { method: "POST" },
+      testBindings(),
+    );
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ checked: 1, updated: 1 });
 

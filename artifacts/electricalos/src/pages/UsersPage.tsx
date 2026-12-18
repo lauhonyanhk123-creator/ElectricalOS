@@ -26,8 +26,16 @@ interface Invitation {
 const ROLE_COLORS: Record<Role, { bg: string; text: string; border: string }> =
   {
     admin: { bg: "#fef3c7", text: "#92400e", border: "rgba(146,64,14,0.2)" },
-    manager: { bg: "var(--accent-bg)", text: "var(--accent)", border: "rgba(2,132,199,0.2)" },
-    electrician: { bg: "#f3f4f6", text: "var(--ink-2)", border: "rgba(74,69,64,0.2)" },
+    manager: {
+      bg: "var(--accent-bg)",
+      text: "var(--accent)",
+      border: "rgba(2,132,199,0.2)",
+    },
+    electrician: {
+      bg: "#f3f4f6",
+      text: "var(--ink-2)",
+      border: "rgba(74,69,64,0.2)",
+    },
   };
 
 export function UsersPage() {
@@ -238,7 +246,9 @@ export function UsersPage() {
       );
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || "Failed to reset password");
-      toast.success(`Password reset for ${resetTarget.email ?? resetTarget.name}`);
+      toast.success(
+        `Password reset for ${resetTarget.email ?? resetTarget.name}`,
+      );
       setResetTarget(null);
       setResetPassword("");
     } catch (err: any) {
@@ -484,7 +494,9 @@ export function UsersPage() {
                 alignItems: "center",
                 gap: 12,
                 borderBottom:
-                  idx < invitations.length - 1 ? "1px solid var(--surface-3)" : "none",
+                  idx < invitations.length - 1
+                    ? "1px solid var(--surface-3)"
+                    : "none",
               }}
             >
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -614,7 +626,9 @@ export function UsersPage() {
                   alignItems: "center",
                   gap: 12,
                   borderBottom:
-                    idx < users.length - 1 ? "1px solid var(--surface-3)" : "none",
+                    idx < users.length - 1
+                      ? "1px solid var(--surface-3)"
+                      : "none",
                   opacity: u.active ? 1 : 0.55,
                 }}
               >
@@ -767,8 +781,7 @@ export function UsersPage() {
                             ? "rgba(178,58,38,0.3)"
                             : "rgba(27,94,120,0.3)"
                         }`,
-                        cursor:
-                          togglingActive === u.id ? "default" : "pointer",
+                        cursor: togglingActive === u.id ? "default" : "pointer",
                         opacity: togglingActive === u.id ? 0.5 : 1,
                         whiteSpace: "nowrap",
                       }}
@@ -920,7 +933,9 @@ export function UsersPage() {
                 marginBottom: 14,
               }}
             />
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+            <div
+              style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}
+            >
               <button
                 type="button"
                 onClick={() => {

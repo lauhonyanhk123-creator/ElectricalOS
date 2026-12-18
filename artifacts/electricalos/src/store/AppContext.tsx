@@ -299,7 +299,9 @@ function reducer(state: AppState, action: AppAction): AppState {
     case "REMOVE_CERTIFICATE":
       return {
         ...state,
-        certificates: state.certificates.filter((cert) => cert.id !== action.id),
+        certificates: state.certificates.filter(
+          (cert) => cert.id !== action.id,
+        ),
       };
     case "ADD_QUOTE":
       return { ...state, quotes: [action.quote, ...state.quotes] };
@@ -311,7 +313,10 @@ function reducer(state: AppState, action: AppAction): AppState {
         ),
       };
     case "REMOVE_QUOTE":
-      return { ...state, quotes: state.quotes.filter((q) => q.id !== action.id) };
+      return {
+        ...state,
+        quotes: state.quotes.filter((q) => q.id !== action.id),
+      };
     case "ADD_INVOICE":
       return { ...state, invoices: [action.invoice, ...state.invoices] };
     case "UPDATE_INVOICE":

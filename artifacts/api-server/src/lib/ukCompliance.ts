@@ -141,8 +141,13 @@ export function computeCisDeductionAmount(opts: {
   cisStatus: string;
   cisDeductionRate: number;
 }): number {
-  const { subtotal, labourAmount, materialsAmount, cisStatus, cisDeductionRate } =
-    opts;
+  const {
+    subtotal,
+    labourAmount,
+    materialsAmount,
+    cisStatus,
+    cisDeductionRate,
+  } = opts;
   const deductibleBase =
     labourAmount != null
       ? Math.max(0, labourAmount)

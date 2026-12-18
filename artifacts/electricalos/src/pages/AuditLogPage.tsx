@@ -21,7 +21,11 @@ interface AuditLog {
 const ACTION_CONFIG = {
   create: { label: "Created", color: "#2a6e45", bg: "rgba(42,110,69,0.1)" },
   update: { label: "Updated", color: "var(--accent)", bg: "var(--accent-bg)" },
-  delete: { label: "Deleted", color: "var(--danger)", bg: "rgba(178,58,38,0.1)" },
+  delete: {
+    label: "Deleted",
+    color: "var(--danger)",
+    bg: "rgba(178,58,38,0.1)",
+  },
 };
 
 const ENTITY_LABELS: Record<string, string> = {
@@ -37,6 +41,8 @@ const ENTITY_LABELS: Record<string, string> = {
   rams: "RAMS",
   timesheet: "Timesheet",
   purchase_order: "Purchase Order",
+  invitation: "Invitation",
+  settings: "Settings",
 };
 
 function initials(name: string | null, email: string | null): string {
@@ -73,8 +79,7 @@ function dayLabel(dateStr: string): string {
     weekday: "long",
     day: "numeric",
     month: "short",
-    year:
-      d.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
+    year: d.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
   });
 }
 
@@ -199,9 +204,13 @@ export function AuditLogPage() {
       <div className="flex flex-wrap gap-3">
         <div
           className="flex items-center gap-2 flex-1 min-w-[200px] max-w-sm px-3 py-2 "
-          style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+          style={{
+            backgroundColor: "var(--surface)",
+            border: "1px solid var(--border)",
+          }}
         >
-          <Search strokeWidth={1.5}
+          <Search
+            strokeWidth={1.5}
             className="w-3.5 h-3.5 flex-shrink-0"
             style={{ color: "var(--muted-2)" }}
           />
@@ -266,7 +275,8 @@ export function AuditLogPage() {
         <Panel noPad className="flex-1 min-w-0">
           {loading ? (
             <div className="py-16 flex flex-col items-center gap-3">
-              <Clock strokeWidth={1.5}
+              <Clock
+                strokeWidth={1.5}
                 className="w-6 h-6 animate-pulse"
                 style={{ color: "var(--border)" }}
               />
@@ -276,8 +286,15 @@ export function AuditLogPage() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="py-16 flex flex-col items-center gap-3">
-              <Filter strokeWidth={1.5} className="w-6 h-6" style={{ color: "var(--border)" }} />
-              <p className="text-sm font-medium" style={{ color: "var(--muted)" }}>
+              <Filter
+                strokeWidth={1.5}
+                className="w-6 h-6"
+                style={{ color: "var(--border)" }}
+              />
+              <p
+                className="text-sm font-medium"
+                style={{ color: "var(--muted)" }}
+              >
                 No entries found
               </p>
               <p className="text-xs" style={{ color: "var(--muted-2)" }}>
@@ -344,10 +361,10 @@ export function AuditLogPage() {
                             color: "var(--muted)",
                           }}
                         >
-                          {new Date(log.createdAt).toLocaleTimeString(
-                            "en-GB",
-                            { hour: "2-digit", minute: "2-digit" },
-                          )}
+                          {new Date(log.createdAt).toLocaleTimeString("en-GB", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0 w-44 min-w-0">
                           <div
@@ -377,7 +394,9 @@ export function AuditLogPage() {
                         <div className="flex-shrink-0">
                           <Badge
                             status={log.entityType}
-                            label={ENTITY_LABELS[log.entityType] ?? log.entityType}
+                            label={
+                              ENTITY_LABELS[log.entityType] ?? log.entityType
+                            }
                           />
                         </div>
                         <div
@@ -442,11 +461,25 @@ export function AuditLogPage() {
                   <span
                     className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 "
                     style={{
-                      backgroundColor: ACTION_CONFIG[selected.action].bg,
-                      color: ACTION_CONFIG[selected.action].color,
+                      backgroundColor: (
+                        ACTION_CONFIG[selected.action] ?? {
+                          bg: "rgba(128,128,128,0.1)",
+                        }
+                      ).bg,
+                      color: (
+                        ACTION_CONFIG[selected.action] ?? {
+                          color: "var(--muted)",
+                        }
+                      ).color,
                     }}
                   >
-                    {ACTION_CONFIG[selected.action].label}
+                    {
+                      (
+                        ACTION_CONFIG[selected.action] ?? {
+                          label: selected.action,
+                        }
+                      ).label
+                    }
                   </span>
                 </div>
                 <div>

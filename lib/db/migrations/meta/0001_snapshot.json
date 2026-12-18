@@ -250,23 +250,17 @@
       "indexes": {
         "jobs_job_number_unique": {
           "name": "jobs_job_number_unique",
-          "columns": [
-            "job_number"
-          ],
+          "columns": ["job_number"],
           "isUnique": true
         },
         "jobs_client_id_idx": {
           "name": "jobs_client_id_idx",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": false
         },
         "jobs_status_idx": {
           "name": "jobs_status_idx",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": false
         }
       },
@@ -546,37 +540,27 @@
       "indexes": {
         "certificates_cert_number_unique": {
           "name": "certificates_cert_number_unique",
-          "columns": [
-            "cert_number"
-          ],
+          "columns": ["cert_number"],
           "isUnique": true
         },
         "certificates_job_id_idx": {
           "name": "certificates_job_id_idx",
-          "columns": [
-            "job_id"
-          ],
+          "columns": ["job_id"],
           "isUnique": false
         },
         "certificates_client_id_idx": {
           "name": "certificates_client_id_idx",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": false
         },
         "certificates_test_equipment_id_idx": {
           "name": "certificates_test_equipment_id_idx",
-          "columns": [
-            "test_equipment_id"
-          ],
+          "columns": ["test_equipment_id"],
           "isUnique": false
         },
         "certificates_status_idx": {
           "name": "certificates_status_idx",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": false
         }
       },
@@ -645,9 +629,7 @@
       "indexes": {
         "line_items_quote_id_idx": {
           "name": "line_items_quote_id_idx",
-          "columns": [
-            "quote_id"
-          ],
+          "columns": ["quote_id"],
           "isUnique": false
         }
       },
@@ -802,37 +784,27 @@
       "indexes": {
         "quotes_quote_number_unique": {
           "name": "quotes_quote_number_unique",
-          "columns": [
-            "quote_number"
-          ],
+          "columns": ["quote_number"],
           "isUnique": true
         },
         "quotes_share_token_unique": {
           "name": "quotes_share_token_unique",
-          "columns": [
-            "share_token"
-          ],
+          "columns": ["share_token"],
           "isUnique": true
         },
         "quotes_client_id_idx": {
           "name": "quotes_client_id_idx",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": false
         },
         "quotes_job_id_idx": {
           "name": "quotes_job_id_idx",
-          "columns": [
-            "job_id"
-          ],
+          "columns": ["job_id"],
           "isUnique": false
         },
         "quotes_status_idx": {
           "name": "quotes_status_idx",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": false
         }
       },
@@ -1002,37 +974,27 @@
       "indexes": {
         "invoices_invoice_number_unique": {
           "name": "invoices_invoice_number_unique",
-          "columns": [
-            "invoice_number"
-          ],
+          "columns": ["invoice_number"],
           "isUnique": true
         },
         "invoices_client_id_idx": {
           "name": "invoices_client_id_idx",
-          "columns": [
-            "client_id"
-          ],
+          "columns": ["client_id"],
           "isUnique": false
         },
         "invoices_job_id_idx": {
           "name": "invoices_job_id_idx",
-          "columns": [
-            "job_id"
-          ],
+          "columns": ["job_id"],
           "isUnique": false
         },
         "invoices_subcontractor_id_idx": {
           "name": "invoices_subcontractor_id_idx",
-          "columns": [
-            "subcontractor_id"
-          ],
+          "columns": ["subcontractor_id"],
           "isUnique": false
         },
         "invoices_status_idx": {
           "name": "invoices_status_idx",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": false
         }
       },
@@ -1288,9 +1250,7 @@
       "indexes": {
         "cis_submissions_tax_month_unique": {
           "name": "cis_submissions_tax_month_unique",
-          "columns": [
-            "tax_month"
-          ],
+          "columns": ["tax_month"],
           "isUnique": true
         }
       },
@@ -1392,17 +1352,12 @@
       "indexes": {
         "documents_related_idx": {
           "name": "documents_related_idx",
-          "columns": [
-            "related_to",
-            "related_id"
-          ],
+          "columns": ["related_to", "related_id"],
           "isUnique": false
         },
         "documents_expiry_idx": {
           "name": "documents_expiry_idx",
-          "columns": [
-            "expiry_date"
-          ],
+          "columns": ["expiry_date"],
           "isUnique": false
         }
       },
@@ -1791,9 +1746,7 @@
       "indexes": {
         "rams_job_id_idx": {
           "name": "rams_job_id_idx",
-          "columns": [
-            "job_id"
-          ],
+          "columns": ["job_id"],
           "isUnique": false
         }
       },
@@ -2836,23 +2789,17 @@
       "indexes": {
         "timesheets_job_id_idx": {
           "name": "timesheets_job_id_idx",
-          "columns": [
-            "job_id"
-          ],
+          "columns": ["job_id"],
           "isUnique": false
         },
         "timesheets_work_date_idx": {
           "name": "timesheets_work_date_idx",
-          "columns": [
-            "work_date"
-          ],
+          "columns": ["work_date"],
           "isUnique": false
         },
         "timesheets_status_idx": {
           "name": "timesheets_status_idx",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": false
         }
       },
@@ -3001,23 +2948,17 @@
       "indexes": {
         "purchase_orders_po_number_unique": {
           "name": "purchase_orders_po_number_unique",
-          "columns": [
-            "po_number"
-          ],
+          "columns": ["po_number"],
           "isUnique": true
         },
         "purchase_orders_job_id_idx": {
           "name": "purchase_orders_job_id_idx",
-          "columns": [
-            "job_id"
-          ],
+          "columns": ["job_id"],
           "isUnique": false
         },
         "purchase_orders_status_idx": {
           "name": "purchase_orders_status_idx",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": false
         }
       },
@@ -3096,17 +3037,12 @@
       "indexes": {
         "audit_logs_created_at_idx": {
           "name": "audit_logs_created_at_idx",
-          "columns": [
-            "created_at"
-          ],
+          "columns": ["created_at"],
           "isUnique": false
         },
         "audit_logs_entity_idx": {
           "name": "audit_logs_entity_idx",
-          "columns": [
-            "entity_type",
-            "entity_id"
-          ],
+          "columns": ["entity_type", "entity_id"],
           "isUnique": false
         }
       },
@@ -3246,10 +3182,7 @@
       "indexes": {
         "account_issuer_account_id_unique": {
           "name": "account_issuer_account_id_unique",
-          "columns": [
-            "issuer",
-            "account_id"
-          ],
+          "columns": ["issuer", "account_id"],
           "isUnique": true
         }
       },
@@ -3258,12 +3191,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3335,9 +3264,7 @@
       "indexes": {
         "invitations_token_unique": {
           "name": "invitations_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -3346,12 +3273,8 @@
           "name": "invitations_invited_by_user_id_fk",
           "tableFrom": "invitations",
           "tableTo": "user",
-          "columnsFrom": [
-            "invited_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invited_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3423,9 +3346,7 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -3434,12 +3355,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3521,9 +3438,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },

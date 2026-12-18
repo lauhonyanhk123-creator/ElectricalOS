@@ -339,7 +339,8 @@ export function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                   }}
                   className="w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors mx-1 rounded-none"
                   style={{
-                    backgroundColor: i === selected ? "var(--accent-bg)" : "transparent",
+                    backgroundColor:
+                      i === selected ? "var(--accent-bg)" : "transparent",
                     width: "calc(100% - 8px)",
                   }}
                   onMouseEnter={() => setSelected(i)}
@@ -347,12 +348,18 @@ export function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                   <div
                     className="w-8 h-8 rounded-none flex items-center justify-center flex-shrink-0"
                     style={{
-                      backgroundColor: i === selected ? "var(--accent-bg)" : "var(--surface-2)",
+                      backgroundColor:
+                        i === selected
+                          ? "var(--accent-bg)"
+                          : "var(--surface-2)",
                     }}
                   >
                     <Icon
                       className="w-4 h-4"
-                      style={{ color: i === selected ? "var(--accent)" : "var(--muted)" }}
+                      style={{
+                        color:
+                          i === selected ? "var(--accent)" : "var(--muted)",
+                      }}
                     />
                   </div>
                   <div className="flex-1 min-w-0">

@@ -123,7 +123,9 @@ router.post("/portal/:token/approve", async (c) => {
       approvedByName: parsed.data.name,
       approvedAt: new Date(),
     })
-    .where(and(eq(quotesTable.shareToken, token), eq(quotesTable.status, "sent")))
+    .where(
+      and(eq(quotesTable.shareToken, token), eq(quotesTable.status, "sent")),
+    )
     .returning({ id: quotesTable.id });
   if (updated.length === 0) {
     return c.json({ error: "Quote is no longer open for approval" }, 409);
@@ -169,7 +171,9 @@ router.post("/portal/:token/decline", async (c) => {
   const updated = await db
     .update(quotesTable)
     .set({ status: "declined", declineReason: reason ?? null })
-    .where(and(eq(quotesTable.shareToken, token), eq(quotesTable.status, "sent")))
+    .where(
+      and(eq(quotesTable.shareToken, token), eq(quotesTable.status, "sent")),
+    )
     .returning({ id: quotesTable.id });
   if (updated.length === 0) {
     return c.json({ error: "Quote is no longer open" }, 409);
@@ -187,7 +191,10 @@ router.post("/portal/:token/decline", async (c) => {
 router.post("/quotes/:id/share", requireRole("manager"), async (c) => {
   const db = c.get("db");
   const id = c.req.param("id");
-  const [quote] = await db.select().from(quotesTable).where(eq(quotesTable.id, id));
+  const [quote] = await db
+    .select()
+    .from(quotesTable)
+    .where(eq(quotesTable.id, id));
   if (!quote) return c.json({ error: "Not found" }, 404);
   let token = quote.shareToken;
   if (!token) {
