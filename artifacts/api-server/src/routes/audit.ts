@@ -4,6 +4,7 @@ import { auditLogsTable, userTable } from "@workspace/db";
 import { desc, eq, and, gte } from "drizzle-orm";
 import { generateId } from "../lib/generateId.js";
 import { requireRole } from "../lib/auth.js";
+import { redactSensitive } from "../lib/logger.js";
 import type { AppEnv } from "../types";
 
 const router = new Hono<AppEnv>();
@@ -37,12 +38,15 @@ export async function logAudit(
       userName = user?.name ?? null;
       userEmail = user?.email ?? null;
     }
+    const safeChanges = changes
+      ? (redactSensitive(changes) as Record<string, unknown>)
+      : null;
     await c.get("db").insert(auditLogsTable).values({
       id: generateId(),
       entityType,
       entityId,
       action,
-      changes,
+      changes: safeChanges,
       userId,
       userName,
       userEmail,

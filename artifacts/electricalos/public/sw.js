@@ -6,9 +6,12 @@
 // data must always come from the network when it's reachable; serving stale site
 // data to an electrician is worse than a slow spinner. Bump CACHE_VERSION
 // whenever the caching strategy below changes so old clients drop their cache cleanly.
-const CACHE_VERSION = "elos-shell-v2";
+const CACHE_VERSION = "elos-shell-v3";
 const OFFLINE_URL = "/offline.html";
-const SHELL_URL = "/index.html";
+// Use "/" rather than "/index.html" — Cloudflare Workers static assets
+// 30x-redirect "/index.html" to "/", and browsers reject redirected cached
+// responses for offline navigations.
+const SHELL_URL = "/";
 
 const PRECACHE_URLS = [
   SHELL_URL,
@@ -21,7 +24,18 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_VERSION)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) =>
+        Promise.all(
+          PRECACHE_URLS.map((url) =>
+            fetch(url, { redirect: "follow" }).then((res) => {
+              if (res.ok && !res.redirected) {
+                return cache.put(url, res);
+              }
+              return undefined;
+            }),
+          ),
+        ),
+      )
       .then(() => self.skipWaiting()),
   );
 });
@@ -51,17 +65,25 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname === "/api" || url.pathname.startsWith("/api/")) return;
 
   // Page navigations: try the network first (so users always get the latest
   // build and data-bearing routes), fall back to a cached copy of the same
-  // page, then to the offline placeholder if nothing is cached yet.
+  // page, then to the shell or offline placeholder if offline.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+          if (
+            response.ok &&
+            !response.redirected &&
+            response.type === "basic"
+          ) {
+            const copy = response.clone();
+            caches
+              .open(CACHE_VERSION)
+              .then((cache) => cache.put(request, copy));
+          }
           return response;
         })
         .catch(
@@ -74,22 +96,37 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Hashed build assets (JS/CSS/fonts/images under Vite's output) are safe
-  // to cache aggressively: cache-first, falling back to network and storing
-  // whatever comes back for next time.
+  // Hashed Vite assets under /assets/ are immutable and safe to serve
+  // cache-first. Unhashed files (manifest, offline.html, icons) use
+  // network-first so updates land immediately.
+  if (url.pathname.startsWith("/assets/")) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            if (response.ok && !response.redirected) {
+              const copy = response.clone();
+              caches
+                .open(CACHE_VERSION)
+                .then((cache) => cache.put(request, copy));
+            }
+            return response;
+          }),
+      ),
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches
-              .open(CACHE_VERSION)
-              .then((cache) => cache.put(request, copy));
-          }
-          return response;
-        }),
-    ),
+    fetch(request)
+      .then((response) => {
+        if (response.ok && !response.redirected && response.type === "basic") {
+          const copy = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(async () => (await caches.match(request)) || Response.error()),
   );
 });

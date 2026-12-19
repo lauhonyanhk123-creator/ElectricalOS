@@ -38,6 +38,7 @@ export const PUBLIC_ROUTE_PATHS = [
   // point, so it gets the same tight budget as the OAuth callbacks above
   // rather than the more generous general anon limit.
   "/api/setup/*",
+  "/api/invitations/accept",
 ] as const;
 
 /**
@@ -128,14 +129,19 @@ function kvFixedWindowLimiter(opts: {
     if (raw === null || pendingNow >= writeEveryN) {
       const nextTotal =
         (Number.isFinite(persistedCount) ? persistedCount : 0) + pendingNow;
-      isolatePending.delete(key);
-      // Best-effort increment: swallow KV write errors (e.g. free-tier daily
-      // quota exhaustion) so rate-limit bookkeeping never takes down live traffic.
-      c.executionCtx.waitUntil(
-        c.env.KV.put(key, String(nextTotal), {
-          expirationTtl: opts.windowSec + 60,
-        }).catch(() => {}),
-      );
+      const putPromise = c.env.KV.put(key, String(nextTotal), {
+        expirationTtl: opts.windowSec + 60,
+      })
+        .catch(() => {})
+        .finally(() => {
+          // Only drop pending increments once the write finishes instead of
+          // clearing them synchronously before KV even sees the write.
+          const cur = isolatePending.get(key) ?? 0;
+          const remaining = cur - pendingNow;
+          if (remaining > 0) isolatePending.set(key, remaining);
+          else isolatePending.delete(key);
+        });
+      c.executionCtx.waitUntil(putPromise);
     }
     return next();
   };
@@ -147,6 +153,7 @@ function isSpecializedRoute(path: string): boolean {
     path.startsWith("/api/auth/") ||
     path.startsWith(`${STORAGE_UPLOAD_RELAY_PATH}/`) ||
     path.startsWith("/api/setup/") ||
+    path === "/api/invitations/accept" ||
     path === "/api/portal" ||
     path.startsWith("/api/portal/") ||
     (PUBLIC_ROUTE_PATHS as readonly string[]).includes(path)

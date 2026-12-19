@@ -18,7 +18,7 @@ Manage jobs, BS 7671 & life-safety certification, CIS compliance, quotes, invoic
 | Auth           | Better Auth (email + password, invite-only)             |
 | Monorepo       | pnpm workspaces                                         |
 
-The frontend deploys to Cloudflare Pages and the backend deploys as a separate Cloudflare Worker — there is no single combined process serving both, unlike the project's earlier Express architecture.
+The frontend deploys as **Cloudflare Workers static assets** (`artifacts/electricalos/worker/index.js` forwarding `/api` and `/api/*` via a service binding `env.API`) and the backend deploys as a separate Cloudflare Worker (`electricalos-api`) — there is no single combined process serving both, unlike the project's earlier Express architecture.
 
 ---
 
@@ -82,14 +82,21 @@ Everything else is optional:
 
 ```env
 # ElectricalOS is invite-only end to end — there is no public sign-up
-# endpoint. This restricts which email domains an admin is allowed to
-# invite (checked in POST /admin/invitations).
-SIGNUP_ALLOWED_EMAIL_DOMAINS=yourcompany.co.uk
+# endpoint. Leave unset to allow inviting any email domain, or set a
+# comma-separated list to restrict domains checked in POST /admin/invitations.
+SIGNUP_ALLOWED_EMAIL_DOMAINS=
 
-# Required to use the admin-reclaim bootstrap fallback at all (see the
-# "Bootstrap fallback" note under User Roles below) - the normal /setup
-# first-run flow doesn't need this.
-BOOTSTRAP_ADMIN_EMAIL=owner@yourcompany.co.uk
+# Required to use the admin-reclaim bootstrap fallback (GET /api/admin/bootstrap-status
+# and POST /api/admin/bootstrap) when non-admin users exist but zero active admins
+# remain — both routes return 403 while this is unset. The initial /setup first-admin
+# flow on an empty database does not require this.
+BOOTSTRAP_ADMIN_EMAIL=
+
+# Transactional email (Resend) — optional. Without RESEND_API_KEY, invite links
+# are still created and returned for manual sharing. Replace EMAIL_FROM with a
+# verified sender on your own domain for production delivery.
+RESEND_API_KEY=...
+EMAIL_FROM="ElectricalOS <noreply@yourcompany.co.uk>"
 
 # Xero
 XERO_CLIENT_ID=...
@@ -129,7 +136,7 @@ cd ../..
 pnpm -r --parallel run dev
 ```
 
-This starts two independent dev servers: `wrangler dev` for the API (`artifacts/api-server`, defaults to `http://localhost:8787`) and Vite for the frontend (`artifacts/electricalos`, requires a `PORT` env var — e.g. `PORT=5173`). The frontend's API calls are relative paths (`/api/...`), so the two aren't wired together out of the box the way a single combined process would be — either add a Vite dev proxy forwarding `/api` to the wrangler dev server, or exercise the two independently (e.g. hit the API directly with `curl`/an HTTP client while iterating on it).
+This starts two independent dev servers: `wrangler dev` for the API (`artifacts/api-server`, defaults to `http://localhost:8787`) and Vite for the frontend (`artifacts/electricalos`, defaults to port `5173`, overridable via `PORT`). Vite proxies `/api` to `API_PROXY_TARGET` (default `http://127.0.0.1:8787`).
 
 Local dev also needs `artifacts/api-server/.dev.vars` set with at least `APP_URL` and `BETTER_AUTH_SECRET` (see Environment Variables above) — `wrangler dev` reads that file automatically and it's already gitignored.
 
@@ -172,13 +179,13 @@ Sign-in is email + password only (Better Auth) — no Google or other social/OAu
 
 Roles are stored in the `role` column of D1's `user` table (Better Auth's user schema, extended with this project's own field — see `lib/db/src/schema/auth.ts`). Set via the **Settings → Users** page (admin only), or directly with a D1 query if you're locked out.
 
-| Role          | Access                                                                            |
-| ------------- | --------------------------------------------------------------------------------- |
-| `admin`       | Full access including Users, Audit Log                                            |
-| `manager`     | All operational features: jobs, certificates, quotes, invoices, reports, settings |
-| `electrician` | Dashboard, jobs, certificates, schedule, timesheets                               |
+| Role          | Access                                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| `admin`       | Full access including Users, Audit Log, Accounting Integrations, bank/VAT/UTR/CIS settings                      |
+| `manager`     | Operational features: jobs, certificates (including issuing), quotes, invoices, reports, non-sensitive settings |
+| `electrician` | Assigned jobs only (plus linked draft certs, RAMS, schedule, `assigned_job`/`company` docs, own timesheets)     |
 
-**First-time setup (bootstrap):** A user with no role set defaults to `electrician`. Because sign-up is invite-only, a brand-new deployment has zero users at all — and creating an invitation itself requires an admin — so the very first account has to be seeded directly in D1; see **[DEPLOYMENT.md](./DEPLOYMENT.md)**'s "First login and admin user" step for the exact command. Once that first person can sign in, the automatic bootstrap flow takes over: while the workspace has zero admins, the first non-admin who opens **Settings → Users** is promoted to `admin` the moment that page checks `GET /api/admin/bootstrap-status` — no button click required, the page just reloads itself once the promotion lands. `POST /api/admin/bootstrap` still exists and does the same promotion on demand, so a manual "Make me admin" button remains as a fallback for the rare case the automatic path doesn't apply to you (e.g. `BOOTSTRAP_ADMIN_EMAIL` is set to someone else). Either path only succeeds while no admin exists yet; once any account has `role: "admin"`, bootstrap permanently stops working and all further role changes must go through that admin's **Settings → Users** page. If you're locked out entirely (e.g. restoring from a backup with no admins left), you can also set a user's `role` column to `admin` directly with a D1 query.
+**First-time setup (bootstrap):** A user with no role set defaults to `electrician`. On a brand-new empty deployment (zero users), visit `/setup` to create the first `admin` account with whichever email you choose (`POST /api/setup/first-admin`). Once any user exists, `/setup` locks permanently and further accounts are invite-only via **Settings → Users**. If non-admin users exist but zero active admins remain, `GET /api/admin/bootstrap-status` and `POST /api/admin/bootstrap` only succeed when `BOOTSTRAP_ADMIN_EMAIL` is explicitly set to the reclaiming user's email (otherwise both return `403`). As a last-resort recovery, you can also set `role = 'admin'` directly with a D1 query.
 
 ---
 
@@ -195,7 +202,7 @@ Roles are stored in the `role` column of D1's `user` table (Better Auth's user s
 
 ## Deployment
 
-ElectricalOS deploys as two separate Cloudflare projects: the frontend as a **Cloudflare Pages** static site, and the API as a **Cloudflare Worker** (Hono) backed by **D1** (database), **R2** (file storage) and **KV** (rate limiting / OAuth state) bindings. The two are wired together in production by binding a Worker Route for `/api/*` on the same domain the Pages project serves — the frontend calls relative `/api/...` paths, so this keeps everything same-origin.
+ElectricalOS deploys as two separate Cloudflare Workers: the frontend as **Cloudflare Workers static assets** (`artifacts/electricalos/worker/index.js` with an `env.API` service binding), and the API as a **Cloudflare Worker** (Hono) backed by **D1** (database), **R2** (file storage) and **KV** (rate limiting / OAuth state) bindings. The frontend calls relative `/api/...` paths, keeping everything same-origin.
 
 See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for the full step-by-step guide: provisioning D1/R2/KV, applying migrations, setting `wrangler.jsonc` vars vs. `wrangler secret put` secrets vs. Pages build variables, deploying both projects, binding the `/api/*` route, first login and the admin bootstrap flow, and troubleshooting.
 

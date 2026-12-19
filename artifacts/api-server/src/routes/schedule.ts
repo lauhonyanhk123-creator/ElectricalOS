@@ -1,8 +1,9 @@
 import { Hono } from "hono";
 import type { Database } from "@workspace/db";
 import { scheduleEntriesTable, jobsTable, clientsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
-import { requireRole } from "../lib/auth.js";
+import { eq, inArray } from "drizzle-orm";
+import { getUserRole, requireRole } from "../lib/auth.js";
+import { getAssignedJobIds } from "../lib/jobAccess.js";
 import { CreateScheduleInput, UpdateScheduleInput } from "@workspace/api-zod";
 import { logAudit } from "./audit.js";
 import { generateId } from "../lib/generateId.js";
@@ -48,11 +49,23 @@ async function enrichEntry(
 
 router.get("/schedule", requireRole("electrician"), async (c) => {
   const db = c.get("db");
-  const [entries, jobs, clients] = await Promise.all([
-    db
+  const isFieldOnly = getUserRole(c) === "electrician";
+  let entries: (typeof scheduleEntriesTable.$inferSelect)[];
+  if (isFieldOnly) {
+    const assigned = await getAssignedJobIds(db, c.get("userId"));
+    if (assigned.size === 0) return c.json([]);
+    entries = await db
       .select()
       .from(scheduleEntriesTable)
-      .orderBy(scheduleEntriesTable.startDatetime),
+      .where(inArray(scheduleEntriesTable.jobId, [...assigned]))
+      .orderBy(scheduleEntriesTable.startDatetime);
+  } else {
+    entries = await db
+      .select()
+      .from(scheduleEntriesTable)
+      .orderBy(scheduleEntriesTable.startDatetime);
+  }
+  const [jobs, clients] = await Promise.all([
     db
       .select({
         id: jobsTable.id,
@@ -101,14 +114,22 @@ router.post("/schedule", requireRole("manager"), async (c) => {
   }
   const db = c.get("db");
   const data = parsed.data;
+  const startDt = new Date(data.startDatetime);
+  const endDt = new Date(data.endDatetime);
+  if (Number.isNaN(startDt.getTime()) || Number.isNaN(endDt.getTime())) {
+    return c.json({ error: "Invalid schedule start/end datetime" }, 400);
+  }
+  if (endDt < startDt) {
+    return c.json({ error: "End datetime must be after start datetime" }, 400);
+  }
   const id = generateId();
   const [entry] = await db
     .insert(scheduleEntriesTable)
     .values({
       id,
       ...data,
-      startDatetime: new Date(data.startDatetime),
-      endDatetime: new Date(data.endDatetime),
+      startDatetime: startDt,
+      endDatetime: endDt,
     })
     .returning();
   await logAudit(c, "schedule_entry", id, "create", {
@@ -129,14 +150,29 @@ router.patch("/schedule/:id", requireRole("manager"), async (c) => {
   const db = c.get("db");
   const id = c.req.param("id");
   const { startDatetime, endDatetime, ...data } = parsed.data;
+  const [existing] = await db
+    .select()
+    .from(scheduleEntriesTable)
+    .where(eq(scheduleEntriesTable.id, id));
+  if (!existing) return c.json({ error: "Not found" }, 404);
+  const nextStart =
+    startDatetime !== undefined
+      ? new Date(startDatetime)
+      : existing.startDatetime;
+  const nextEnd =
+    endDatetime !== undefined ? new Date(endDatetime) : existing.endDatetime;
+  if (Number.isNaN(nextStart.getTime()) || Number.isNaN(nextEnd.getTime())) {
+    return c.json({ error: "Invalid schedule start/end datetime" }, 400);
+  }
+  if (nextEnd < nextStart) {
+    return c.json({ error: "End datetime must be after start datetime" }, 400);
+  }
   const [entry] = await db
     .update(scheduleEntriesTable)
     .set({
       ...data,
-      ...(startDatetime !== undefined && {
-        startDatetime: new Date(startDatetime),
-      }),
-      ...(endDatetime !== undefined && { endDatetime: new Date(endDatetime) }),
+      ...(startDatetime !== undefined && { startDatetime: nextStart }),
+      ...(endDatetime !== undefined && { endDatetime: nextEnd }),
     })
     .where(eq(scheduleEntriesTable.id, id))
     .returning();
@@ -148,8 +184,13 @@ router.patch("/schedule/:id", requireRole("manager"), async (c) => {
 router.delete("/schedule/:id", requireRole("manager"), async (c) => {
   const db = c.get("db");
   const id = c.req.param("id");
-  await logAudit(c, "schedule_entry", id, "delete", null);
+  const [existing] = await db
+    .select({ id: scheduleEntriesTable.id })
+    .from(scheduleEntriesTable)
+    .where(eq(scheduleEntriesTable.id, id));
+  if (!existing) return c.json({ error: "Not found" }, 404);
   await db.delete(scheduleEntriesTable).where(eq(scheduleEntriesTable.id, id));
+  await logAudit(c, "schedule_entry", id, "delete", null);
   return c.body(null, 204);
 });
 

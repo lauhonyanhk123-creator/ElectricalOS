@@ -21,7 +21,7 @@ const QB_API_BASE = "https://quickbooks.api.intuit.com/v3/company";
 async function runBatched<T, R>(
   items: T[],
   fn: (item: T) => Promise<R>,
-  concurrency = 3,
+  concurrency = 1,
 ): Promise<R[]> {
   const results: R[] = new Array(items.length);
   let nextIdx = 0;
@@ -93,21 +93,32 @@ async function doRefresh(
       refresh_token: plainRefresh,
     }),
   });
-  if (!r.ok)
+  if (!r.ok) {
+    const latest = await getConnection(db);
+    if (
+      latest &&
+      latest.refreshToken !== conn.refreshToken &&
+      Date.now() < new Date(latest.expiresAt).getTime() - 60_000
+    ) {
+      return latest;
+    }
     throw new Error(
-      `QuickBooks token refresh failed: ${r.status} ${await r.text()}`,
+      `QuickBooks token refresh failed: ${r.status} ${(await r.text().catch(() => "")).slice(0, 500)}`,
     );
+  }
 
   const t = (await r.json()) as {
     access_token: string;
-    refresh_token: string;
+    refresh_token?: string;
     expires_in: number;
   };
   const expiresAt = new Date(Date.now() + t.expires_in * 1000);
   const updatedAt = new Date();
   const [encAccess, encRefresh] = await Promise.all([
     encryptToken(t.access_token, env.BETTER_AUTH_SECRET),
-    encryptToken(t.refresh_token, env.BETTER_AUTH_SECRET),
+    t.refresh_token
+      ? encryptToken(t.refresh_token, env.BETTER_AUTH_SECRET)
+      : Promise.resolve(conn.refreshToken),
   ]);
 
   const [updated] = await db
@@ -504,19 +515,31 @@ export async function pullPayments(db: Database, env: Bindings) {
 
   for (const { invoiceId, quickbooksInvoiceId } of maps) {
     const r = (await qbFetch(db, env, `/invoice/${quickbooksInvoiceId}`)) as {
-      Invoice?: { Balance?: number; TotalAmt?: number };
+      Invoice?: {
+        Balance?: number;
+        TotalAmt?: number;
+        MetaData?: { LastUpdatedTime?: string };
+      };
     };
-    const balance = r.Invoice?.Balance ?? r.Invoice?.TotalAmt ?? 1;
-    if (balance > 0) continue;
+    const totalAmt = r.Invoice?.TotalAmt ?? 0;
+    const balance = r.Invoice?.Balance ?? totalAmt;
+    // Skip voided / zero-value invoices (QuickBooks sets both TotalAmt and Balance to 0)
+    if (totalAmt <= 0 || balance > 0) continue;
 
     const [inv] = await db
       .select()
       .from(invoicesTable)
       .where(eq(invoicesTable.id, invoiceId));
-    if (!inv || inv.status === "paid") continue;
+    if (!inv || (inv.status !== "sent" && inv.status !== "overdue")) continue;
+    const rawDate = r.Invoice?.MetaData?.LastUpdatedTime;
+    const parsedDate = rawDate ? new Date(rawDate) : null;
+    const paidAt =
+      parsedDate && !Number.isNaN(parsedDate.getTime())
+        ? parsedDate
+        : new Date();
     await db
       .update(invoicesTable)
-      .set({ status: "paid", paidAt: new Date() })
+      .set({ status: "paid", paidAt })
       .where(eq(invoicesTable.id, invoiceId));
     updated++;
   }

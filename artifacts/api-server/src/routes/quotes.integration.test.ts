@@ -262,7 +262,21 @@ describe("PATCH vatRate & convert endpoints on /quotes", () => {
     expect(jobRes2.status).toBe(200);
     expect(((await jobRes2.json()) as any).alreadyLinked).toBe(true);
 
-    // Convert to draft invoice
+    // Draft quotes cannot be converted directly; mark accepted/sent first.
+    const draftInvRes = await app.request(
+      `/quotes/${quote.id}/convert-to-invoice`,
+      { method: "POST" },
+    );
+    expect(draftInvRes.status).toBe(409);
+
+    const acceptRes = await app.request(`/quotes/${quote.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "accepted" }),
+    });
+    expect(acceptRes.status).toBe(200);
+
+    // Convert to draft invoice (idempotent on repeat calls)
     const invRes = await app.request(`/quotes/${quote.id}/convert-to-invoice`, {
       method: "POST",
     });
@@ -272,5 +286,12 @@ describe("PATCH vatRate & convert endpoints on /quotes", () => {
     expect(inv.vatRate).toBe(0.05);
     expect(inv.vatAmount).toBe(50);
     expect(inv.totalAmount).toBe(1050);
+
+    const invRes2 = await app.request(
+      `/quotes/${quote.id}/convert-to-invoice`,
+      { method: "POST" },
+    );
+    expect(invRes2.status).toBe(200);
+    expect(((await invRes2.json()) as any).alreadyLinked).toBe(true);
   });
 });

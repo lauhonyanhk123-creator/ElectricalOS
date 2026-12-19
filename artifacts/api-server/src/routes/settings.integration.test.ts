@@ -114,7 +114,7 @@ describe("PUT /settings/company RBAC and sensitive-field redaction", () => {
 });
 
 describe("full write cycle for PUT /settings/company", () => {
-  it("persists company settings and reflects them on GET, replacing rather than merging on a second PUT", async () => {
+  it("persists company settings and merges partial PUT updates without wiping omitted fields", async () => {
     const app = buildApp("admin");
 
     const firstPut = await app.request("/settings/company", {
@@ -133,10 +133,8 @@ describe("full write cycle for PUT /settings/company", () => {
     expect(afterFirst.companyName).toBe("ElectricalOS Ltd");
     expect(afterFirst.vatNumber).toBe("GB 123 4567 89");
 
-    // The route stores the parsed body verbatim as the new `data` value
-    // (INSERT ... ON CONFLICT DO UPDATE SET data = <new body>) - it does not
-    // merge with the previous value. A second PUT that omits vatNumber must
-    // therefore drop it, not silently preserve the old value.
+    // Partial PUT merges onto existing settings so omitted bank/tax fields
+    // are never wiped accidentally (e.g. by OnboardingWizard or manager edits).
     const secondPut = await app.request("/settings/company", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -147,7 +145,7 @@ describe("full write cycle for PUT /settings/company", () => {
     const getAfterSecond = await app.request("/settings/company");
     const afterSecond = (await getAfterSecond.json()) as any;
     expect(afterSecond.companyName).toBe("ElectricalOS Holdings Ltd");
-    expect(afterSecond.vatNumber).toBeUndefined();
+    expect(afterSecond.vatNumber).toBe("GB 123 4567 89");
 
     const [persisted] = await db
       .select()
@@ -156,6 +154,15 @@ describe("full write cycle for PUT /settings/company", () => {
     expect((persisted?.data as any)?.companyName).toBe(
       "ElectricalOS Holdings Ltd",
     );
-    expect((persisted?.data as any)?.vatNumber).toBeUndefined();
+    expect((persisted?.data as any)?.vatNumber).toBe("GB 123 4567 89");
+
+    // Managers cannot alter admin-only bank/tax/VAT settings.
+    const mgrApp = buildApp("manager");
+    const mgrDenied = await mgrApp.request("/settings/company", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sortCode: "99-99-99" }),
+    });
+    expect(mgrDenied.status).toBe(403);
   });
 });

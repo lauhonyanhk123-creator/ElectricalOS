@@ -77,6 +77,7 @@ const emptyForm = {
   start_date: "",
   end_date: "",
   lead_electrician: "",
+  assigned_user_ids: [] as string[],
   engineer_count: "",
   part_p_notifiable: false,
   dno_notification_ref: "",
@@ -114,9 +115,27 @@ export function JobsPage() {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [assignableUsers, setAssignableUsers] = useState<
+    Array<{ id: string; name: string; role: string }>
+  >([]);
   const progressTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(
     new Map(),
   );
+
+  useEffect(() => {
+    if (!canManage) return;
+    let active = true;
+    const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+    fetch(`${base}/api/jobs/assignable-users`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => {
+        if (active && Array.isArray(rows)) setAssignableUsers(rows);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [canManage]);
 
   useEffect(() => {
     if (params.id) setSelected(params.id);
@@ -155,6 +174,7 @@ export function JobsPage() {
       start_date: job.start_date ?? "",
       end_date: job.end_date ?? "",
       lead_electrician: job.lead_electrician ?? "",
+      assigned_user_ids: job.assigned_user_ids ?? [],
       engineer_count: job.engineer_count ? String(job.engineer_count) : "",
       part_p_notifiable: job.part_p_notifiable ?? false,
       dno_notification_ref: job.dno_notification_ref ?? "",
@@ -193,6 +213,7 @@ export function JobsPage() {
           status: form.status,
           description: form.description || undefined,
           leadElectrician: form.lead_electrician || undefined,
+          assignedUserIds: form.assigned_user_ids,
           engineerCount: form.engineer_count
             ? parseInt(form.engineer_count)
             : undefined,
@@ -217,6 +238,7 @@ export function JobsPage() {
           progressPercent: 0,
           description: form.description || undefined,
           leadElectrician: form.lead_electrician || undefined,
+          assignedUserIds: form.assigned_user_ids,
           engineerCount: form.engineer_count
             ? parseInt(form.engineer_count)
             : undefined,
@@ -773,6 +795,7 @@ export function JobsPage() {
                   )}
                   <button
                     onClick={() => setSelected(null)}
+                    aria-label="Close job details"
                     className="el-icon-btn hover:bg-[var(--surface-3)] transition-colors"
                     style={{ color: "var(--muted)" }}
                   >
@@ -803,33 +826,35 @@ export function JobsPage() {
                   </h3>
                 </div>
 
-                <div>
-                  <Eyebrow className="mb-2.5">Status Workflow</Eyebrow>
-                  <div className="flex flex-wrap gap-1.5">
-                    {JOB_STATUSES.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => updateStatus(selectedJob.id, s)}
-                        className="px-3 py-1.5 text-xs transition-colors capitalize font-medium"
-                        style={
-                          selectedJob.status === s
-                            ? {
-                                backgroundColor: "var(--accent)",
-                                color: "#ffffff",
-                                border: "1px solid var(--accent)",
-                              }
-                            : {
-                                backgroundColor: "var(--surface)",
-                                color: "var(--muted)",
-                                border: "1px solid var(--border)",
-                              }
-                        }
-                      >
-                        {s.replace("_", " ")}
-                      </button>
-                    ))}
+                {canManage && (
+                  <div>
+                    <Eyebrow className="mb-2.5">Status Workflow</Eyebrow>
+                    <div className="flex flex-wrap gap-1.5">
+                      {JOB_STATUSES.map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => updateStatus(selectedJob.id, s)}
+                          className="px-3 py-1.5 text-xs transition-colors capitalize font-medium"
+                          style={
+                            selectedJob.status === s
+                              ? {
+                                  backgroundColor: "var(--accent)",
+                                  color: "#ffffff",
+                                  border: "1px solid var(--accent)",
+                                }
+                              : {
+                                  backgroundColor: "var(--surface)",
+                                  color: "var(--muted)",
+                                  border: "1px solid var(--border)",
+                                }
+                          }
+                        >
+                          {s.replace("_", " ")}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {selectedJob.status === "active" && (
                   <div
@@ -1291,6 +1316,52 @@ export function JobsPage() {
               />
             </Field>
           </div>
+          {canManage && assignableUsers.length > 0 && (
+            <Field
+              label="Assigned Team"
+              hint="Field electricians can only view and update jobs assigned here"
+            >
+              <div
+                className="max-h-36 overflow-y-auto p-2.5 space-y-1.5"
+                style={{
+                  border: "1px solid var(--border)",
+                  backgroundColor: "var(--surface)",
+                }}
+              >
+                {assignableUsers.map((u) => {
+                  const checked = form.assigned_user_ids.includes(u.id);
+                  return (
+                    <label
+                      key={u.id}
+                      className="flex items-center gap-2 text-xs cursor-pointer"
+                      style={{ color: "var(--ink)" }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) =>
+                          setForm((f) => ({
+                            ...f,
+                            assigned_user_ids: e.target.checked
+                              ? [...f.assigned_user_ids, u.id]
+                              : f.assigned_user_ids.filter((id) => id !== u.id),
+                          }))
+                        }
+                        className="w-4 h-4 accent-neutral-600"
+                      />
+                      <span className="font-medium">{u.name}</span>
+                      <span
+                        className="uppercase text-[10px] tracking-wider"
+                        style={{ color: "var(--muted)" }}
+                      >
+                        {u.role}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </Field>
+          )}
           <div className="flex items-center gap-3">
             <label className="flex items-center gap-2.5 cursor-pointer">
               <input

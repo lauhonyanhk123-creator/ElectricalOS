@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   getGetClientsQueryKey,
   getGetInvoicesQueryKey,
@@ -95,10 +95,10 @@ export function DataLoader() {
   const { data: subcontractors } = useGetSubcontractors({
     query: { queryKey: getGetSubcontractorsQueryKey(), enabled: canManage },
   });
-  const { data: documents } = useGetDocuments();
-  const { data: schedule } = useGetSchedule();
-  const { data: equipment } = useGetEquipment();
-  const { data: rams } = useGetRams();
+  const { data: documents, isError: docsError } = useGetDocuments();
+  const { data: schedule, isError: schedError } = useGetSchedule();
+  const { data: equipment, isError: equipError } = useGetEquipment();
+  const { data: rams, isError: ramsError } = useGetRams();
   const { data: rateBook } = useGetRateBook({
     query: { queryKey: getGetRateBookQueryKey(), enabled: canManage },
   });
@@ -189,63 +189,87 @@ export function DataLoader() {
     dispatch,
   ]);
 
+  const [secondaryError, setSecondaryError] = useState<string | null>(null);
+
   useEffect(() => {
     const hasCoreError =
       jobsError ||
       certsError ||
+      docsError ||
+      schedError ||
+      equipError ||
+      ramsError ||
       (canManage && (clientsError || quotesError || invoicesError));
+    const message = hasCoreError
+      ? "Some workspace records could not be loaded. Check your connection and refresh."
+      : secondaryError;
     dispatch({
       type: "SET_LOAD_ERROR",
-      error: hasCoreError
-        ? "Some workspace records could not be loaded. Check your connection and refresh."
-        : null,
+      error: message,
     });
   }, [
     canManage,
     jobsError,
     certsError,
+    docsError,
+    schedError,
+    equipError,
+    ramsError,
     clientsError,
     quotesError,
     invoicesError,
+    secondaryError,
     dispatch,
   ]);
 
   useEffect(() => {
     if (!canManage) return;
-    loadRows("/api/purchase-orders", "purchase orders", (msg) =>
-      dispatch({ type: "SET_LOAD_ERROR", error: msg }),
-    ).then((rows) => {
-      if (rows)
+    let active = true;
+    loadRows("/api/purchase-orders", "purchase orders", (msg) => {
+      if (active) setSecondaryError(msg);
+    }).then((rows) => {
+      if (active && rows)
         dispatch({
           type: "INIT_PURCHASE_ORDERS",
           purchaseOrders: rows.map(toPurchaseOrder),
         });
     });
+    return () => {
+      active = false;
+    };
   }, [canManage, dispatch]);
 
   useEffect(() => {
-    loadRows("/api/timesheets", "timesheets", (msg) =>
-      dispatch({ type: "SET_LOAD_ERROR", error: msg }),
-    ).then((rows) => {
-      if (rows)
+    let active = true;
+    loadRows("/api/timesheets", "timesheets", (msg) => {
+      if (active) setSecondaryError(msg);
+    }).then((rows) => {
+      if (active && rows)
         dispatch({
           type: "INIT_TIMESHEETS",
           timesheets: rows.map(toTimesheet),
         });
     });
+    return () => {
+      active = false;
+    };
   }, [dispatch]);
 
   useEffect(() => {
     if (!canManage) return;
-    loadRows("/api/cis/returns", "CIS returns", (msg) =>
-      dispatch({ type: "SET_LOAD_ERROR", error: msg }),
-    ).then((rows) => {
-      if (rows)
+    let active = true;
+    loadRows("/api/cis/returns", "CIS returns", (msg) => {
+      if (active) setSecondaryError(msg);
+    }).then((rows) => {
+      if (active && rows)
         dispatch({
           type: "INIT_CIS_RETURNS",
           cisReturns: rows.map(toCisReturn),
         });
     });
+    return () => {
+      active = false;
+    };
   }, [canManage, dispatch]);
 
   useEffect(() => {

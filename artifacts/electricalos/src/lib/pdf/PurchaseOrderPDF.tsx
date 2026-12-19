@@ -157,7 +157,9 @@ function fmt(n: number) {
 function fmtDate(s: string | null | undefined) {
   if (!s) return "—";
   try {
-    return new Date(s).toLocaleDateString("en-GB", {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) return s;
+    return d.toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -173,15 +175,25 @@ interface Props {
 }
 
 export function PurchaseOrderPDF({ po, company }: Props) {
-  const companyName = company?.companyName ?? "ElectricalOS Ltd";
-  const companyLogo = company?.companyLogo ?? "";
-  const companyAddress = company?.address ?? "";
-  const companyNumber = company?.companyNumber ?? "";
-  const companyVat = company?.vatNumber ?? "";
-  const companyPhone = company?.phone ?? "";
-  const companyEmail = company?.email ?? "";
-  const schemeBody = company?.schemeBody ?? "";
-  const schemeRegNumber = company?.schemeRegNumber ?? "";
+  const companyName = company?.companyName || "ElectricalOS Ltd";
+  const companyLogo = company?.companyLogo || "";
+  const companyAddress = company?.address || "";
+  const companyNumber = company?.companyNumber || "";
+  const companyVat = company?.vatNumber || "";
+  const companyPhone = company?.phone || "";
+  const companyEmail = company?.email || "";
+  const schemeBody = company?.schemeBody || "";
+  const schemeRegNumber = company?.schemeRegNumber || "";
+  const safeLogo =
+    companyLogo && !companyLogo.startsWith("data:image/svg") ? companyLogo : "";
+  const lineItems = Array.isArray(po.line_items) ? po.line_items : [];
+  const effectiveVatRate = po.reverse_charge
+    ? 0
+    : po.vat_rate != null
+      ? po.vat_rate
+      : po.amount > 0
+        ? Math.round((po.vat_amount / po.amount) * 100) / 100
+        : 0.2;
 
   return (
     <Document title={`Purchase Order ${po.po_number}`} author={companyName}>
@@ -189,12 +201,11 @@ export function PurchaseOrderPDF({ po, company }: Props) {
         {/* Header */}
         <View style={S.header}>
           <View>
-            {companyLogo ? (
-              <Image style={S.logoImage} src={companyLogo} />
+            {safeLogo ? (
+              <Image style={S.logoImage} src={safeLogo} />
             ) : (
               <Text style={S.logo}>{companyName.toUpperCase()}</Text>
             )}
-            <Text style={S.logoSub}>PURCHASE ORDER</Text>
             {companyAddress ? (
               <Text style={{ ...S.logoSub, marginTop: 8, maxWidth: 200 }}>
                 {companyAddress}
@@ -272,24 +283,72 @@ export function PurchaseOrderPDF({ po, company }: Props) {
         {/* Items Table */}
         <View style={S.tableHeader}>
           <Text style={[S.tableHeaderText, { flex: 1 }]}>Description</Text>
-          <Text style={[S.tableHeaderText, { width: 100, textAlign: "right" }]}>
+          {lineItems.length > 0 && (
+            <>
+              <Text
+                style={[S.tableHeaderText, { width: 55, textAlign: "right" }]}
+              >
+                Qty
+              </Text>
+              <Text
+                style={[S.tableHeaderText, { width: 75, textAlign: "right" }]}
+              >
+                Unit Price
+              </Text>
+            </>
+          )}
+          <Text style={[S.tableHeaderText, { width: 90, textAlign: "right" }]}>
             Amount (excl. VAT)
           </Text>
         </View>
 
-        <View style={S.tableRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={S.tableCell}>{po.description}</Text>
+        {lineItems.length > 0 ? (
+          lineItems.map((li, idx) => (
+            <View key={li.id ?? idx} style={S.tableRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={S.tableCell}>{li.description}</Text>
+              </View>
+              <Text
+                style={[
+                  S.tableCell,
+                  { width: 55, textAlign: "right", fontFamily: "Courier" },
+                ]}
+              >
+                {li.quantity}
+              </Text>
+              <Text
+                style={[
+                  S.tableCell,
+                  { width: 75, textAlign: "right", fontFamily: "Courier" },
+                ]}
+              >
+                {fmt(li.unit_price)}
+              </Text>
+              <Text
+                style={[
+                  S.tableCell,
+                  { width: 90, textAlign: "right", fontFamily: "Courier" },
+                ]}
+              >
+                {fmt(li.total)}
+              </Text>
+            </View>
+          ))
+        ) : (
+          <View style={S.tableRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={S.tableCell}>{po.description}</Text>
+            </View>
+            <Text
+              style={[
+                S.tableCell,
+                { width: 90, textAlign: "right", fontFamily: "Courier" },
+              ]}
+            >
+              {fmt(po.amount)}
+            </Text>
           </View>
-          <Text
-            style={[
-              S.tableCell,
-              { width: 100, textAlign: "right", fontFamily: "Courier" },
-            ]}
-          >
-            {fmt(po.amount)}
-          </Text>
-        </View>
+        )}
 
         {/* Totals */}
         <View style={S.totalsSection}>
@@ -299,11 +358,13 @@ export function PurchaseOrderPDF({ po, company }: Props) {
           </View>
           <View style={S.totalRow}>
             <Text style={S.totalLabel}>
-              {po.amount > 0
-                ? `VAT @ ${Math.round((po.vat_amount / po.amount) * 100)}%`
-                : "VAT"}
+              {po.reverse_charge
+                ? "VAT (Domestic Reverse Charge)"
+                : `VAT @ ${Math.round(effectiveVatRate * 100)}%`}
             </Text>
-            <Text style={S.totalValue}>{fmt(po.vat_amount)}</Text>
+            <Text style={S.totalValue}>
+              {fmt(po.reverse_charge ? 0 : po.vat_amount)}
+            </Text>
           </View>
           <View style={S.grandTotalRow}>
             <Text style={S.grandTotalLabel}>Total</Text>

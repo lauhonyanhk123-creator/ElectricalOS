@@ -203,8 +203,11 @@ function LogoUpload({
 
   function handleFile(file: File | undefined) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image file");
+    const allowed = ["image/png", "image/jpeg", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      toast.error(
+        "Please choose a PNG, JPEG, or WebP image (SVG is not supported in PDFs)",
+      );
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
@@ -533,9 +536,15 @@ function AccountingProviderPanel({
     if (!ok) return;
     setDisconnecting(true);
     try {
-      await fetch(`${BASE}/api/${provider.key}/disconnect`, {
+      const r = await fetch(`${BASE}/api/${provider.key}/disconnect`, {
         method: "DELETE",
       });
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({}));
+        throw new Error(
+          body.error || `Failed to disconnect (HTTP ${r.status})`,
+        );
+      }
       setSyncResults({});
       setBanner({
         type: "success",
@@ -1011,12 +1020,29 @@ export function SettingsPage() {
   const prevSettings = useRef(s);
   useEffect(() => {
     if (prevSettings.current === s) return;
+    const prev = prevSettings.current;
     prevSettings.current = s;
-    setCompany(companyFromSettings(s));
-    setInvoiceSettings(invoiceFromSettings(s));
-    setScheme(schemeFromSettings(s));
-    setBankDetails(bankFromSettings(s));
-    setCisSettings(cisFromSettings(s));
+    if (JSON.stringify(company) === JSON.stringify(companyFromSettings(prev))) {
+      setCompany(companyFromSettings(s));
+    }
+    if (
+      JSON.stringify(invoiceSettings) ===
+      JSON.stringify(invoiceFromSettings(prev))
+    ) {
+      setInvoiceSettings(invoiceFromSettings(s));
+    }
+    if (JSON.stringify(scheme) === JSON.stringify(schemeFromSettings(prev))) {
+      setScheme(schemeFromSettings(s));
+    }
+    if (
+      JSON.stringify(bankDetails) === JSON.stringify(bankFromSettings(prev))
+    ) {
+      setBankDetails(bankFromSettings(s));
+    }
+    if (JSON.stringify(cisSettings) === JSON.stringify(cisFromSettings(prev))) {
+      setCisSettings(cisFromSettings(s));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s]);
 
   const companyDirty =
@@ -1033,13 +1059,18 @@ export function SettingsPage() {
   async function save(section: string, patch: Partial<CompanySettings>) {
     setSavingSection(section);
     try {
-      const merged = { ...s, ...patch };
-      await saveSettings(merged as unknown as Record<string, unknown>);
+      // Server merges partial updates onto existing settings so managers
+      // never transmit or overwrite admin-only bank/tax fields.
+      await saveSettings(patch as unknown as Record<string, unknown>);
       dispatch({ type: "INIT_SETTINGS", settings: patch });
       setLastSaved((prev) => ({ ...prev, [section]: new Date() }));
       toast.success("Settings saved");
-    } catch {
-      toast.error("Failed to save settings");
+    } catch (err) {
+      toast.error(
+        err instanceof Error && err.message
+          ? err.message
+          : "Failed to save settings",
+      );
     } finally {
       setSavingSection(null);
     }
@@ -1074,7 +1105,7 @@ export function SettingsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-2">
           <SettingsRow
             label="Company Logo"
-            description="Shown in the sidebar and on quotes, invoices, and purchase orders. PNG or SVG, up to 1MB."
+            description="Shown in the sidebar and on quotes, invoices, and purchase orders. PNG, JPEG, or WebP, up to 1MB."
           >
             <LogoUpload
               value={company.companyLogo}
@@ -1301,51 +1332,53 @@ export function SettingsPage() {
         />
       </Panel>
 
-      <Panel title={<CardTitle icon={Landmark} label="Bank details" />} noPad>
-        <div
-          className="px-5 py-3"
-          style={{
-            backgroundColor: "var(--accent-bg)",
-            borderBottom: "1px solid var(--border)",
-          }}
-        >
-          <p className="text-xs" style={{ color: "var(--accent)" }}>
-            Bank details are printed on PDF invoices. Keep these accurate.
-          </p>
-        </div>
-        <SettingsRow label="Bank Name">
-          <Inp
-            value={bankDetails.bankName}
-            onChange={(v) => setBankDetails((b) => ({ ...b, bankName: v }))}
-            placeholder="e.g. Lloyds Bank"
+      {role === "admin" && (
+        <Panel title={<CardTitle icon={Landmark} label="Bank details" />} noPad>
+          <div
+            className="px-5 py-3"
+            style={{
+              backgroundColor: "var(--accent-bg)",
+              borderBottom: "1px solid var(--border)",
+            }}
+          >
+            <p className="text-xs" style={{ color: "var(--accent)" }}>
+              Bank details are printed on PDF invoices. Keep these accurate.
+            </p>
+          </div>
+          <SettingsRow label="Bank Name">
+            <Inp
+              value={bankDetails.bankName}
+              onChange={(v) => setBankDetails((b) => ({ ...b, bankName: v }))}
+              placeholder="e.g. Lloyds Bank"
+            />
+          </SettingsRow>
+          <SettingsRow label="Sort Code">
+            <Inp
+              value={bankDetails.sortCode}
+              onChange={(v) => setBankDetails((b) => ({ ...b, sortCode: v }))}
+              placeholder="00-00-00"
+              isMono
+            />
+          </SettingsRow>
+          <SettingsRow label="Account Number" isLast>
+            <Inp
+              value={bankDetails.accountNumber}
+              onChange={(v) =>
+                setBankDetails((b) => ({ ...b, accountNumber: v }))
+              }
+              placeholder="12345678"
+              isMono
+            />
+          </SettingsRow>
+          <SaveBar
+            onSave={() => save("bankDetails", bankDetails)}
+            onDiscard={() => setBankDetails(bankFromSettings(s))}
+            saving={savingSection === "bankDetails"}
+            dirty={bankDirty}
+            lastSavedAt={lastSaved.bankDetails}
           />
-        </SettingsRow>
-        <SettingsRow label="Sort Code">
-          <Inp
-            value={bankDetails.sortCode}
-            onChange={(v) => setBankDetails((b) => ({ ...b, sortCode: v }))}
-            placeholder="00-00-00"
-            isMono
-          />
-        </SettingsRow>
-        <SettingsRow label="Account Number" isLast>
-          <Inp
-            value={bankDetails.accountNumber}
-            onChange={(v) =>
-              setBankDetails((b) => ({ ...b, accountNumber: v }))
-            }
-            placeholder="12345678"
-            isMono
-          />
-        </SettingsRow>
-        <SaveBar
-          onSave={() => save("bankDetails", bankDetails)}
-          onDiscard={() => setBankDetails(bankFromSettings(s))}
-          saving={savingSection === "bankDetails"}
-          dirty={bankDirty}
-          lastSavedAt={lastSaved.bankDetails}
-        />
-      </Panel>
+        </Panel>
+      )}
 
       <Panel title="CIS Settings" noPad>
         <div

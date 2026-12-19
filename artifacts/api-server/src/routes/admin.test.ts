@@ -11,7 +11,30 @@ import type { AppEnv, Bindings } from "../types";
  * binding. Deliberately minimal - it only supports the exact query shapes
  * admin.ts actually issues against the `user` table.
  */
-type FakeUser = { id: string; role: string; email: string; updatedAt: Date };
+type FakeUser = {
+  id: string;
+  role: string;
+  email: string;
+  active?: boolean;
+  updatedAt: Date;
+};
+
+type FakeCond =
+  | { kind: "role" | "id" | "active"; value: unknown }
+  | { kind: "and"; conds: FakeCond[] };
+
+function matchesCond(user: FakeUser, cond: FakeCond): boolean {
+  if (cond.kind === "and") return cond.conds.every((c) => matchesCond(user, c));
+  if (cond.kind === "role") return user.role === cond.value;
+  if (cond.kind === "active") return (user.active ?? true) === cond.value;
+  return user.id === cond.value;
+}
+
+function isRoleScan(cond: FakeCond): boolean {
+  if (cond.kind === "role") return true;
+  if (cond.kind === "and") return cond.conds.some(isRoleScan);
+  return false;
+}
 
 /**
  * `staleFirstRoleScan`: simulates a concurrent racer whose write has
@@ -32,16 +55,16 @@ function makeFakeDb(
       return {
         from() {
           return {
-            where(cond: { kind: "role" | "id"; value: string }) {
+            where(cond: FakeCond) {
               let rows: FakeUser[];
-              if (cond.kind === "role") {
+              if (isRoleScan(cond)) {
                 roleScanCount += 1;
                 rows =
                   opts.staleFirstRoleScan && roleScanCount === 1
                     ? []
-                    : users.filter((u) => u.role === cond.value);
+                    : users.filter((u) => matchesCond(u, cond));
               } else {
-                rows = users.filter((u) => u.id === cond.value);
+                rows = users.filter((u) => matchesCond(u, cond));
               }
               return {
                 limit: (_n: number) => Promise.resolve(rows.slice(0, _n)),
@@ -53,12 +76,19 @@ function makeFakeDb(
         },
       };
     },
+    insert() {
+      return {
+        values() {
+          return Promise.resolve();
+        },
+      };
+    },
     update() {
       return {
         set(patch: Partial<FakeUser>) {
           return {
-            where(cond: { kind: "id"; value: string }) {
-              const user = users.find((u) => u.id === cond.value);
+            where(cond: FakeCond) {
+              const user = users.find((u) => matchesCond(u, cond));
               if (user) Object.assign(user, patch);
               return Promise.resolve();
             },
@@ -70,16 +100,21 @@ function makeFakeDb(
   return db as unknown as ReturnType<typeof import("@workspace/db").createDb>;
 }
 
-// admin.ts uses drizzle-orm's `eq(userTable.role, "admin")` /
-// `eq(userTable.id, id)` builders as the `where` argument. Stub `eq` so our
-// fake db above can pattern-match on which column it targets without
-// needing a real Drizzle table/column object.
+// admin.ts uses drizzle-orm's `and`/`eq` builders as the `where` argument.
+// Stub them so our fake db above can evaluate predicates cleanly without a
+// real Drizzle table/column object.
 vi.mock("drizzle-orm", async (importOriginal) => {
   const actual = await importOriginal<typeof import("drizzle-orm")>();
   return {
     ...actual,
-    eq: (column: { name?: string }, value: string) => ({
-      kind: column?.name === "role" ? "role" : "id",
+    and: (...conds: FakeCond[]) => ({ kind: "and", conds }),
+    eq: (column: { name?: string }, value: unknown) => ({
+      kind:
+        column?.name === "role"
+          ? "role"
+          : column?.name === "active"
+            ? "active"
+            : "id",
       value,
     }),
   };

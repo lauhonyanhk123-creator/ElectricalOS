@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
+import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { requireRole } from "../lib/auth.js";
 import type { AppEnv } from "../types";
 
@@ -90,23 +91,28 @@ export function createAccountingOAuthRouter<TConn extends ConnectionBase>(
 
   // ─── OAuth ───────────────────────────────────────────────────────────────
 
+  const stateCookieName = `el_oauth_state_${provider}`;
+
   router.get(`/${provider}/auth`, requireRole("admin"), async (c) => {
     try {
+      const userId = c.get("userId") ?? "";
       const state = randomStateToken();
-      // Fire-and-forget: don't let a KV write failure (e.g. the account's
-      // daily write quota being exhausted - see rateLimits.ts's comment on
-      // the same underlying limit) block the redirect to the provider's own
-      // login page. Worst case if this write is lost, the callback below
-      // fails its state check and the user has to click "Connect" again -
-      // far better than never leaving this app's own error page.
-      await c.env.KV.put(stateKey(state), "1", { expirationTtl: 600 }).catch(
-        () => {},
-      );
+      await c.env.KV.put(stateKey(state), JSON.stringify({ userId }), {
+        expirationTtl: 600,
+      });
+      const isHttps = c.req.url.startsWith("https://");
+      setCookie(c, stateCookieName, state, {
+        httpOnly: true,
+        sameSite: "Lax",
+        secure: isHttps,
+        path: `/api/${provider}/callback`,
+        maxAge: 600,
+      });
       return c.redirect(buildAuthUrl(c, state));
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Configuration error";
+      c.get("logger")?.error({ err, provider }, "OAuth connect init failed");
       return c.text(
-        `${displayName} not configured: ${msg}. Please set ${envVars.clientId}, ${envVars.clientSecret}, and ${envVars.redirectUri}.`,
+        `${displayName} could not start OAuth connection. Check ${envVars.clientId}, ${envVars.clientSecret}, and ${envVars.redirectUri}.`,
         500,
       );
     }
@@ -114,25 +120,43 @@ export function createAccountingOAuthRouter<TConn extends ConnectionBase>(
 
   router.get(`/${provider}/callback`, async (c) => {
     const { code, state, error } = c.req.query();
+    const cookieState = getCookie(c, stateCookieName);
+    deleteCookie(c, stateCookieName, { path: `/api/${provider}/callback` });
 
     if (error) {
-      return c.redirect(
-        `/settings?${provider}=error&msg=${encodeURIComponent(error)}`,
+      c.get("logger")?.warn(
+        { provider, error },
+        "OAuth provider returned error",
       );
+      return c.redirect(`/settings?${provider}=error&msg=provider_error`);
     }
-    if (!state || !(await c.env.KV.get(stateKey(state)))) {
+    if (!code || !code.trim()) {
+      return c.redirect(`/settings?${provider}=error&msg=missing_code`);
+    }
+    const storedRaw = state ? await c.env.KV.get(stateKey(state)) : null;
+    if (!state || !storedRaw || cookieState !== state) {
+      return c.text("Invalid OAuth state — please try connecting again.", 400);
+    }
+    try {
+      const parsed = JSON.parse(storedRaw) as { userId?: string };
+      const callerId = c.get("userId");
+      if (parsed.userId && callerId && parsed.userId !== callerId) {
+        return c.text("Invalid OAuth state — user mismatch.", 403);
+      }
+    } catch {
       return c.text("Invalid OAuth state — please try connecting again.", 400);
     }
     await c.env.KV.delete(stateKey(state));
 
     try {
-      await completeConnection(c, code, c.req.query());
+      await completeConnection(c, code.trim(), c.req.query());
       return c.redirect(`/settings?${provider}=connected`);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return c.redirect(
-        `/settings?${provider}=error&msg=${encodeURIComponent(msg)}`,
+      c.get("logger")?.error(
+        { err, provider },
+        "OAuth callback exchange failed",
       );
+      return c.redirect(`/settings?${provider}=error&msg=connection_failed`);
     }
   });
 
@@ -143,7 +167,8 @@ export function createAccountingOAuthRouter<TConn extends ConnectionBase>(
       await disconnect(c);
       return c.json({ disconnected: true });
     } catch (err) {
-      return c.json({ error: String(err) }, 500);
+      c.get("logger")?.error({ err, provider }, "OAuth disconnect failed");
+      return c.json({ error: `Failed to disconnect ${displayName}` }, 500);
     }
   });
 

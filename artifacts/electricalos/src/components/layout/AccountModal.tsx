@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "../../lib/authClient";
 
@@ -24,6 +24,25 @@ export function AccountModal({
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const handleClose = () => {
+    setCurrentPassword("");
+    setNewPassword("");
+    onClose();
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setCurrentPassword("");
+        setNewPassword("");
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -55,9 +74,12 @@ export function AccountModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center px-4"
       style={{ backgroundColor: "var(--overlay)" }}
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="account-modal-title"
         onClick={(e) => e.stopPropagation()}
         style={{
           width: 380,
@@ -69,6 +91,7 @@ export function AccountModal({
         }}
       >
         <h2
+          id="account-modal-title"
           style={{
             fontFamily: "var(--font-heading)",
             fontWeight: 700,
@@ -81,7 +104,7 @@ export function AccountModal({
         </h2>
         <p
           style={{
-            fontFamily: "'JetBrains Mono', monospace",
+            fontFamily: "monospace",
             fontSize: 12,
             color: "var(--muted)",
             marginBottom: 20,
@@ -93,6 +116,7 @@ export function AccountModal({
         <form onSubmit={handleSubmit} style={{ display: "grid", gap: 12 }}>
           <div style={{ display: "grid", gap: 4 }}>
             <label
+              htmlFor="account-current-password"
               style={{
                 fontFamily: "var(--font-heading)",
                 fontWeight: 600,
@@ -105,6 +129,7 @@ export function AccountModal({
               Current password
             </label>
             <input
+              id="account-current-password"
               type="password"
               required
               autoComplete="current-password"
@@ -123,6 +148,7 @@ export function AccountModal({
           </div>
           <div style={{ display: "grid", gap: 4 }}>
             <label
+              htmlFor="account-new-password"
               style={{
                 fontFamily: "var(--font-heading)",
                 fontWeight: 600,
@@ -135,6 +161,7 @@ export function AccountModal({
               New password
             </label>
             <input
+              id="account-new-password"
               type="password"
               required
               minLength={8}
@@ -155,7 +182,7 @@ export function AccountModal({
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               style={{
                 flex: 1,
                 padding: "9px 0",

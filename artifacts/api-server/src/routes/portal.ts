@@ -52,12 +52,28 @@ async function getQuoteByToken(db: Database, token: string) {
   return { quote, lineItems, client, settings };
 }
 
+const SHARE_TOKEN_TTL_MS = 30 * 86400_000;
+
+function isShareTokenExpired(quote: typeof quotesTable.$inferSelect): boolean {
+  if (!quote.shareTokenExpiresAt) return false;
+  const expiresAt =
+    quote.shareTokenExpiresAt instanceof Date
+      ? quote.shareTokenExpiresAt.getTime()
+      : Number(quote.shareTokenExpiresAt);
+  return Number.isFinite(expiresAt) && expiresAt < Date.now();
+}
+
 router.get("/portal/:token", async (c) => {
   const data = await getQuoteByToken(c.get("db"), c.req.param("token"));
-  if (!data || data.quote.status === "draft") {
+  if (
+    !data ||
+    data.quote.status === "draft" ||
+    isShareTokenExpired(data.quote)
+  ) {
     return c.json({ error: "Quote not found or link expired" }, 404);
   }
   const { quote, lineItems, client, settings } = data;
+  const isClosed = quote.status === "declined" || quote.status === "expired";
   return c.json({
     id: quote.id,
     quoteNumber: quote.quoteNumber,
@@ -74,7 +90,10 @@ router.get("/portal/:token", async (c) => {
     approvedByName: quote.approvedByName,
     approvedAt: quote.approvedAt,
     lineItems,
-    client,
+    client:
+      client && isClosed
+        ? { companyName: client.companyName, email: null, address: null }
+        : client,
     company: {
       name: settings.companyName ?? "ElectricalOS",
       companyNumber: settings.companyNumber ?? "",
@@ -100,7 +119,11 @@ router.post("/portal/:token/approve", async (c) => {
   const db = c.get("db");
   const token = c.req.param("token");
   const data = await getQuoteByToken(db, token);
-  if (!data || data.quote.status === "draft") {
+  if (
+    !data ||
+    data.quote.status === "draft" ||
+    isShareTokenExpired(data.quote)
+  ) {
     return c.json({ error: "Quote not found or link expired" }, 404);
   }
   if (data.quote.status === "accepted") {
@@ -142,7 +165,10 @@ router.post("/portal/:token/decline", async (c) => {
     const text = await c.req.text();
     if (text) {
       const parsed = PortalDeclineBody.safeParse(JSON.parse(text));
-      if (parsed.success && parsed.data?.reason) {
+      if (!parsed.success) {
+        return c.json({ error: "Invalid decline reason" }, 400);
+      }
+      if (parsed.data?.reason) {
         reason = parsed.data.reason;
       }
     }
@@ -152,7 +178,11 @@ router.post("/portal/:token/decline", async (c) => {
   const db = c.get("db");
   const token = c.req.param("token");
   const data = await getQuoteByToken(db, token);
-  if (!data || data.quote.status === "draft") {
+  if (
+    !data ||
+    data.quote.status === "draft" ||
+    isShareTokenExpired(data.quote)
+  ) {
     return c.json({ error: "Quote not found or link expired" }, 404);
   }
   if (data.quote.status === "accepted") {
@@ -196,22 +226,36 @@ router.post("/quotes/:id/share", requireRole("manager"), async (c) => {
     .from(quotesTable)
     .where(eq(quotesTable.id, id));
   if (!quote) return c.json({ error: "Not found" }, 404);
+  if (quote.status === "draft") {
+    return c.json(
+      {
+        error: "Mark the quote as sent before generating a client portal link.",
+      },
+      409,
+    );
+  }
   let token = quote.shareToken;
-  if (!token) {
+  let expiresAt = quote.shareTokenExpiresAt;
+  if (!token || isShareTokenExpired(quote)) {
     token = crypto.randomUUID();
+    expiresAt = new Date(Date.now() + SHARE_TOKEN_TTL_MS);
     await db
       .update(quotesTable)
-      .set({ shareToken: token })
+      .set({ shareToken: token, shareTokenExpiresAt: expiresAt })
       .where(eq(quotesTable.id, id));
   }
-  const baseUrl = (
-    c.env.APP_URL ||
-    c.req.header("origin") ||
-    "https://example.com"
-  ).replace(/\/+$/, "");
+  const configuredBase = c.env.APP_URL?.trim();
+  if (!configuredBase) {
+    return c.json({ error: "APP_URL is not configured" }, 500);
+  }
+  const baseUrl = configuredBase.replace(/\/+$/, "");
   const url = `${baseUrl}/portal/${token}`;
   await logAudit(c, "quote", id, "portal_share", null);
-  return c.json({ token, url });
+  return c.json({
+    token,
+    url,
+    expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+  });
 });
 
 export default router;

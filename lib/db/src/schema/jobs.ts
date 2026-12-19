@@ -4,9 +4,11 @@ import {
   integer,
   real,
   index,
+  primaryKey,
 } from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+import { userTable } from "./auth";
 
 export const jobsTable = sqliteTable(
   "jobs",
@@ -46,3 +48,23 @@ export const insertJobSchema = createInsertSchema(jobsTable).omit({
 });
 export type InsertJob = z.infer<typeof insertJobSchema>;
 export type Job = typeof jobsTable.$inferSelect;
+
+export const jobAssignmentsTable = sqliteTable(
+  "job_assignments",
+  {
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobsTable.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
+    assignedAt: integer("assigned_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    primaryKey({ columns: [table.jobId, table.userId] }),
+    index("job_assignments_user_id_idx").on(table.userId),
+  ],
+);
+export type JobAssignment = typeof jobAssignmentsTable.$inferSelect;

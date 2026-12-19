@@ -339,7 +339,47 @@ export function CertificatesPage() {
   }
 
   async function handleSave() {
+    if (form.status === "issued" && !canManage) {
+      toast.error(
+        "Only a manager or Qualifying Supervisor can formally issue a certificate. Save as draft instead.",
+      );
+      return;
+    }
+
+    const cleanObs = form.observations
+      .filter((o) => o.item.trim())
+      .map((o) => ({
+        code: o.code,
+        item: o.item.trim(),
+        location: o.location?.trim() || undefined,
+        regulation: o.regulation?.trim() || undefined,
+        recommendation: o.recommendation?.trim() || undefined,
+      }));
+    const hasUnsatisfactoryObs = cleanObs.some(
+      (o) => o.code === "C1" || o.code === "C2" || o.code === "FI",
+    );
+    if (hasUnsatisfactoryObs && form.outcome === "satisfactory") {
+      toast.error(
+        "BS 7671 requires an Unsatisfactory outcome whenever C1, C2, or FI observations are recorded.",
+      );
+      return;
+    }
+
     if (form.status === "issued") {
+      if (!form.site_address.trim()) {
+        toast.error("Site address is required before issuing a certificate");
+        return;
+      }
+      if (!form.inspector_name.trim()) {
+        toast.error("Inspector name is required before issuing a certificate");
+        return;
+      }
+      if (!chosenModalInstrument) {
+        toast.error(
+          "Select a calibrated test instrument before issuing a certificate",
+        );
+        return;
+      }
       if (
         chosenModalInstrument &&
         chosenCalDays !== null &&
@@ -363,15 +403,6 @@ export function CertificatesPage() {
       }
     }
 
-    const cleanObs = form.observations
-      .filter((o) => o.item.trim())
-      .map((o) => ({
-        code: o.code,
-        item: o.item.trim(),
-        location: o.location?.trim() || undefined,
-        regulation: o.regulation?.trim() || undefined,
-        recommendation: o.recommendation?.trim() || undefined,
-      }));
     const cleanBoards = form.distribution_boards
       .filter((b) => b.name.trim())
       .map((b) => ({
@@ -427,6 +458,18 @@ export function CertificatesPage() {
         status: s.status,
         notes: s.notes?.trim() || undefined,
       }));
+
+    const droppedRows =
+      form.observations.length -
+      cleanObs.length +
+      (form.distribution_boards.length - cleanBoards.length) +
+      (form.circuits.length - cleanCircuits.length) +
+      (form.schedules.length - cleanSchedules.length);
+    if (droppedRows > 0) {
+      toast.warning(
+        `${droppedRows} incomplete row(s) missing required fields were omitted`,
+      );
+    }
 
     setSaving(true);
     try {
@@ -1044,7 +1087,7 @@ export function CertificatesPage() {
                         </span>
                       )}
                     </div>
-                    {!selectedCert.part_p_notified && (
+                    {!selectedCert.part_p_notified && canManage && (
                       <Btn
                         size="sm"
                         variant="outline"

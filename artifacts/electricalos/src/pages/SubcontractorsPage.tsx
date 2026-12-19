@@ -15,6 +15,7 @@ import { StatCard } from "../components/ui/StatCard";
 import { Modal, Field, Input, Select, Textarea } from "../components/ui/Modal";
 import { cn, formatDate, daysUntil } from "../lib/utils";
 import { useApp } from "../store/AppContext";
+import { useRole } from "../hooks/useRole";
 import {
   createSubcontractor,
   updateSubcontractor,
@@ -63,6 +64,8 @@ const emptyForm = {
 
 export function SubcontractorsPage() {
   const confirm = useConfirm();
+  const role = useRole();
+  const isAdmin = role === "admin";
   const { state, dispatch } = useApp();
   const { subcontractors } = state;
 
@@ -176,13 +179,20 @@ export function SubcontractorsPage() {
         trade: form.trade || undefined,
         email: form.email || undefined,
         phone: form.phone || undefined,
-        utrNumber: form.utr_number
-          ? form.utr_number.replace(/\s+/g, "")
-          : undefined,
-        cisStatus: form.cis_status,
-        cisDeductionRate: deductionRate,
-        cisVerificationNumber: form.cis_verification_number.trim() || undefined,
-        cisVerifiedAt: form.cis_verified_at || undefined,
+        // Backend restricts CIS/UTR fields to admin only; omitting them lets
+        // managers create and edit subcontractor operational records without 403.
+        ...(isAdmin
+          ? {
+              utrNumber: form.utr_number
+                ? form.utr_number.replace(/\s+/g, "")
+                : undefined,
+              cisStatus: form.cis_status,
+              cisDeductionRate: deductionRate,
+              cisVerificationNumber:
+                form.cis_verification_number.trim() || undefined,
+              cisVerifiedAt: form.cis_verified_at || undefined,
+            }
+          : {}),
         ecsCardNumber: form.ecs_card_number || undefined,
         ecsCardExpiry: form.ecs_card_expiry || undefined,
         eighteenthEdition: form.eighteenth_edition,

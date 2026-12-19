@@ -31,7 +31,7 @@ function xeroSalesTaxType(
   reverseCharge: boolean,
 ): string {
   if (reverseCharge) return "REVERSECHARGES";
-  if (vatAmount <= 0 || vatRate <= 0) return "NONE";
+  if (vatAmount <= 0 || vatRate <= 0) return "ZERORATEDOUTPUT";
   if (Math.abs(vatRate - 0.05) < 0.005) return "RROUTPUT";
   return "OUTPUT2";
 }
@@ -42,7 +42,7 @@ function xeroPurchaseTaxType(
   reverseCharge: boolean,
 ): string {
   if (reverseCharge) return "REVERSECHARGES";
-  if (vatAmount <= 0 || vatRate <= 0) return "NONE";
+  if (vatAmount <= 0 || vatRate <= 0) return "ZERORATEDINPUT";
   if (Math.abs(vatRate - 0.05) < 0.005) return "RRINPUT";
   return "INPUT2";
 }
@@ -97,6 +97,7 @@ async function doRefresh(
   );
   const r = await fetch(XERO_TOKEN_URL, {
     method: "POST",
+    signal: AbortSignal.timeout(15_000),
     headers: {
       Authorization: basicAuth(env),
       "Content-Type": "application/x-www-form-urlencoded",
@@ -106,19 +107,32 @@ async function doRefresh(
       refresh_token: plainRefresh,
     }),
   });
-  if (!r.ok)
-    throw new Error(`Xero token refresh failed: ${r.status} ${await r.text()}`);
+  if (!r.ok) {
+    // Re-read in case a concurrent request already rotated the token cleanly.
+    const latest = await getConnection(db);
+    if (
+      latest &&
+      latest.refreshToken !== conn.refreshToken &&
+      Date.now() < new Date(latest.expiresAt).getTime() - 60_000
+    ) {
+      return latest;
+    }
+    const errBody = (await r.text().catch(() => "")).slice(0, 500);
+    throw new Error(`Xero token refresh failed: ${r.status} ${errBody}`);
+  }
 
   const t = (await r.json()) as {
     access_token: string;
-    refresh_token: string;
+    refresh_token?: string;
     expires_in: number;
   };
   const expiresAt = new Date(Date.now() + t.expires_in * 1000);
   const updatedAt = new Date();
   const [encAccess, encRefresh] = await Promise.all([
     encryptToken(t.access_token, env.BETTER_AUTH_SECRET),
-    encryptToken(t.refresh_token, env.BETTER_AUTH_SECRET),
+    t.refresh_token
+      ? encryptToken(t.refresh_token, env.BETTER_AUTH_SECRET)
+      : Promise.resolve(conn.refreshToken),
   ]);
 
   const [updated] = await db
@@ -369,7 +383,7 @@ export async function syncContact(
 async function runBatched<T, R>(
   items: T[],
   fn: (item: T) => Promise<R>,
-  concurrency = 3,
+  concurrency = 1,
 ): Promise<R[]> {
   const results: R[] = new Array(items.length);
   let nextIdx = 0;
@@ -647,23 +661,33 @@ export async function pullPayments(db: Database, env: Bindings) {
     env,
     "/Invoices?Statuses=PAID&Type=ACCREC",
   )) as {
-    Invoices?: Array<{ InvoiceID: string }>;
+    Invoices?: Array<{ InvoiceID: string; FullyPaidOnDate?: string }>;
   };
-  const paidXeroIds = new Set((r.Invoices ?? []).map((i) => i.InvoiceID));
+  const paidById = new Map<string, string | undefined>();
+  for (const i of r.Invoices ?? []) {
+    paidById.set(i.InvoiceID, i.FullyPaidOnDate);
+  }
 
   const maps = await db.select().from(xeroInvoiceMapTable);
   let updated = 0;
 
   for (const { invoiceId, xeroInvoiceId } of maps) {
-    if (!paidXeroIds.has(xeroInvoiceId)) continue;
+    if (!paidById.has(xeroInvoiceId)) continue;
     const [inv] = await db
       .select()
       .from(invoicesTable)
       .where(eq(invoicesTable.id, invoiceId));
-    if (!inv || inv.status === "paid") continue;
+    // Never overwrite credited or already-paid invoices
+    if (!inv || (inv.status !== "sent" && inv.status !== "overdue")) continue;
+    const rawPaidDate = paidById.get(xeroInvoiceId);
+    const parsedPaidDate = rawPaidDate ? new Date(rawPaidDate) : null;
+    const paidAt =
+      parsedPaidDate && !Number.isNaN(parsedPaidDate.getTime())
+        ? parsedPaidDate
+        : new Date();
     await db
       .update(invoicesTable)
-      .set({ status: "paid", paidAt: new Date() })
+      .set({ status: "paid", paidAt })
       .where(eq(invoicesTable.id, invoiceId));
     updated++;
   }
@@ -754,8 +778,20 @@ async function ensureSupplierContact(
   db: Database,
   env: Bindings,
   supplierName: string,
+  subcontractorId?: string | null,
 ) {
-  const sub = await matchSupplierSubcontractor(db, supplierName);
+  let sub: typeof subcontractorsTable.$inferSelect | null = null;
+  if (subcontractorId) {
+    const [byId] = await db
+      .select()
+      .from(subcontractorsTable)
+      .where(eq(subcontractorsTable.id, subcontractorId))
+      .limit(1);
+    sub = byId ?? null;
+  }
+  if (!sub) {
+    sub = await matchSupplierSubcontractor(db, supplierName);
+  }
   if (!sub) return { xeroContactId: undefined, subcontractor: null };
 
   const [map] = await db
@@ -793,6 +829,7 @@ export async function syncBill(
     db,
     env,
     po.supplier,
+    po.subcontractorId,
   );
   const conn = await getConnection(db);
 
@@ -924,7 +961,7 @@ export async function syncCreditNote(
           invoice.vatAmount,
           Boolean(invoice.reverseCharge),
         ),
-        TaxAmount: invoice.vatAmount,
+        TaxAmount: invoice.reverseCharge ? 0 : invoice.vatAmount,
         LineAmount: invoice.subtotal,
         ...(conn?.salesAccountCode
           ? { AccountCode: conn.salesAccountCode }

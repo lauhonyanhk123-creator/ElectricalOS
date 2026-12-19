@@ -228,7 +228,22 @@ router.patch("/quotes/:id", requireRole("manager"), async (c) => {
     ? 0
     : vatRate !== undefined
       ? vatRate
-      : (existing.vatRate ?? VAT_RATE);
+      : existing.reverseCharge && !nextReverseCharge
+        ? VAT_RATE
+        : (existing.vatRate ?? VAT_RATE);
+
+  const touchesQuotePricing =
+    lineItems !== undefined ||
+    vatRate !== undefined ||
+    reverseCharge !== undefined;
+  if (existing.status === "accepted" && touchesQuotePricing) {
+    return c.json(
+      {
+        error: "Cannot alter pricing, VAT, or line items on an accepted quote.",
+      },
+      409,
+    );
+  }
 
   let totals: Record<string, unknown> = {};
   if (lineItems !== undefined) {
@@ -359,6 +374,35 @@ router.post(
       .from(quotesTable)
       .where(eq(quotesTable.id, id));
     if (!quote) return c.json({ error: "Not found" }, 404);
+    if (
+      quote.status === "draft" ||
+      quote.status === "declined" ||
+      quote.status === "expired"
+    ) {
+      return c.json(
+        { error: `Cannot convert a ${quote.status} quote to an invoice.` },
+        409,
+      );
+    }
+    const [existingInv] = await db
+      .select()
+      .from(invoicesTable)
+      .where(eq(invoicesTable.quoteId, quote.id))
+      .limit(1);
+    if (existingInv) {
+      let parsedLines: unknown[] = [];
+      try {
+        const raw = JSON.parse(existingInv.lineItems || "[]");
+        if (Array.isArray(raw)) parsedLines = raw;
+      } catch {
+        parsedLines = [];
+      }
+      return c.json({
+        ...existingInv,
+        lineItems: parsedLines,
+        alreadyLinked: true,
+      });
+    }
 
     const lines = await db
       .select()

@@ -157,7 +157,9 @@ function fmt(n: number) {
 function fmtDate(s: string | null | undefined) {
   if (!s) return "—";
   try {
-    return new Date(s).toLocaleDateString("en-GB", {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) return s;
+    return d.toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -173,19 +175,20 @@ interface Props {
 }
 
 export function InvoicePDF({ invoice, company }: Props) {
-  const companyName = company?.companyName ?? "ElectricalOS Ltd";
-  const companyLogo = company?.companyLogo ?? "";
-  const companyAddress = company?.address ?? "";
-  const companyNumber = company?.companyNumber ?? "";
-  const vatNumber = company?.vatNumber ?? "";
-  const cisRef = company?.cisReference ?? "";
-  const schemeBody = company?.schemeBody ?? "";
-  const schemeRegNumber = company?.schemeRegNumber ?? "";
-  const paymentTerms = company?.paymentTerms ?? "30 days";
-  const invoiceTerms = company?.invoiceTerms ?? "";
-  const bankName = company?.bankName ?? "";
-  const sortCode = company?.sortCode ?? "";
-  const accountNumber = company?.accountNumber ?? "";
+  const companyName = company?.companyName || "ElectricalOS Ltd";
+  const rawLogo = company?.companyLogo || "";
+  const companyLogo = rawLogo.startsWith("data:image/svg") ? "" : rawLogo;
+  const companyAddress = company?.address || "";
+  const companyNumber = company?.companyNumber || "";
+  const vatNumber = company?.vatNumber || "";
+  const cisRef = company?.cisReference || "";
+  const schemeBody = company?.schemeBody || "";
+  const schemeRegNumber = company?.schemeRegNumber || "";
+  const paymentTerms = company?.paymentTerms || "30 days";
+  const invoiceTerms = company?.invoiceTerms || "";
+  const bankName = company?.bankName || "";
+  const sortCode = company?.sortCode || "";
+  const accountNumber = company?.accountNumber || "";
 
   const isSubcontractor = Boolean(invoice.subcontractor_id);
   const hasCisDeduction = Boolean(
@@ -391,7 +394,7 @@ export function InvoicePDF({ invoice, company }: Props) {
           </View>
         )}
 
-        {cisRef ? (
+        {cisRef && isSubcontractor ? (
           <View style={S.cisBox}>
             <Text style={S.cisText}>
               CIS Ref: {cisRef} — The contractor is a registered CIS contractor.
@@ -448,7 +451,7 @@ export function InvoicePDF({ invoice, company }: Props) {
           </View>
         )}
 
-        <View style={S.footer}>
+        <View style={S.footer} fixed>
           <Text style={S.footerText}>
             {companyName}
             {schemeBody ? ` · ${schemeBody}` : ""}
@@ -457,7 +460,12 @@ export function InvoicePDF({ invoice, company }: Props) {
           <Text style={S.footerText}>
             {invoice.invoice_number} · Due {fmtDate(invoice.due_date)}
           </Text>
-          <Text style={S.footerText}>Page 1</Text>
+          <Text
+            style={S.footerText}
+            render={({ pageNumber, totalPages }) =>
+              `Page ${pageNumber} of ${totalPages}`
+            }
+          />
         </View>
       </Page>
     </Document>

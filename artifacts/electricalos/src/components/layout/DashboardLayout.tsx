@@ -496,6 +496,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               <button
                 onClick={() => setAccountModalOpen(true)}
                 title="Account / change password"
+                aria-label="Account / change password"
                 className="el-icon-btn flex-shrink-0 transition-colors hover:bg-[rgba(255,255,255,.1)]"
                 style={{ color: "rgba(233,237,241,.55)" }}
               >
@@ -505,11 +506,19 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 onClick={() =>
                   authClient.signOut({
                     fetchOptions: {
-                      onSuccess: () => window.location.reload(),
+                      onSuccess: () => {
+                        try {
+                          localStorage.removeItem("el_onboarding_done");
+                        } catch {
+                          // ignore storage errors
+                        }
+                        window.location.reload();
+                      },
                     },
                   })
                 }
                 title="Sign out"
+                aria-label="Sign out"
                 className="el-icon-btn flex-shrink-0 transition-colors hover:bg-[rgba(255,255,255,.1)]"
                 style={{ color: "rgba(233,237,241,.55)" }}
               >
@@ -750,15 +759,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               role="alert"
               className="mb-4 px-4 py-3 text-xs flex items-center justify-between gap-3"
               style={{
-                backgroundColor: "var(--danger-soft)",
+                backgroundColor: "var(--danger-bg)",
                 border: "1px solid var(--danger)",
                 color: "var(--danger)",
               }}
             >
-              <span>
-                Unable to load workspace data ({state.loadError}). Check your
-                connection and retry.
-              </span>
+              <span>{state.loadError}</span>
               <button
                 type="button"
                 onClick={() => window.location.reload()}

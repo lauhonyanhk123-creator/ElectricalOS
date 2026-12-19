@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { ramsTable, jobsTable } from "@workspace/db";
-import { eq, desc } from "drizzle-orm";
-import { requireRole } from "../lib/auth.js";
+import { eq, desc, inArray } from "drizzle-orm";
+import { getUserRole, requireRole } from "../lib/auth.js";
+import { getAssignedJobIds, isAssignedToJob } from "../lib/jobAccess.js";
 import {
   CreateRamsRecordInput,
   UpdateRamsRecordInput,
@@ -15,20 +16,23 @@ const router = new Hono<AppEnv>();
 
 type Attendee = {
   name: string;
+  userId?: string;
   role?: string;
   subcontractorId?: string;
   acknowledged: boolean;
   acknowledgedAt?: string;
 };
 
-/**
- * `hazards`, `ppe` and `attendees` are stored as JSON text (see
- * lib/db/src/schema/rams.ts - D1/SQLite has no array/JSON column type).
- * This turns a raw row from the DB into the shape the API actually
- * returns/accepts: parsed arrays, with a computed jobTitle join for display
- * since the frontend list view needs it and a client-side join per row
- * would mean fetching every job just to label a RAMS record.
- */
+function safeParseArray<T>(raw: string | null | undefined): T[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 function serializeRams(
   row: typeof ramsTable.$inferSelect,
   jobTitle?: string | null,
@@ -36,19 +40,32 @@ function serializeRams(
   return {
     ...row,
     jobTitle: jobTitle ?? null,
-    hazards: JSON.parse(row.hazards || "[]"),
-    ppe: JSON.parse(row.ppe || "[]"),
-    attendees: JSON.parse(row.attendees || "[]") as Attendee[],
+    hazards: safeParseArray(row.hazards),
+    ppe: safeParseArray<string>(row.ppe),
+    attendees: safeParseArray<Attendee>(row.attendees),
   };
 }
 
 router.get("/rams", requireRole("electrician"), async (c) => {
   const db = c.get("db");
-  const rows = await db
-    .select({ rams: ramsTable, jobTitle: jobsTable.title })
-    .from(ramsTable)
-    .leftJoin(jobsTable, eq(ramsTable.jobId, jobsTable.id))
-    .orderBy(desc(ramsTable.createdAt));
+  const isFieldOnly = getUserRole(c) === "electrician";
+  let rows: { rams: typeof ramsTable.$inferSelect; jobTitle: string | null }[];
+  if (isFieldOnly) {
+    const assigned = await getAssignedJobIds(db, c.get("userId"));
+    if (assigned.size === 0) return c.json([]);
+    rows = await db
+      .select({ rams: ramsTable, jobTitle: jobsTable.title })
+      .from(ramsTable)
+      .leftJoin(jobsTable, eq(ramsTable.jobId, jobsTable.id))
+      .where(inArray(ramsTable.jobId, [...assigned]))
+      .orderBy(desc(ramsTable.createdAt));
+  } else {
+    rows = await db
+      .select({ rams: ramsTable, jobTitle: jobsTable.title })
+      .from(ramsTable)
+      .leftJoin(jobsTable, eq(ramsTable.jobId, jobsTable.id))
+      .orderBy(desc(ramsTable.createdAt));
+  }
   return c.json(
     rows.map(({ rams, jobTitle }) => serializeRams(rams, jobTitle)),
   );
@@ -63,6 +80,12 @@ router.get("/rams/:id", requireRole("electrician"), async (c) => {
     .leftJoin(jobsTable, eq(ramsTable.jobId, jobsTable.id))
     .where(eq(ramsTable.id, id));
   if (!row) return c.json({ error: "Not found" }, 404);
+  if (
+    getUserRole(c) === "electrician" &&
+    !(await isAssignedToJob(db, c.get("userId"), row.rams.jobId))
+  ) {
+    return c.json({ error: "Forbidden: not assigned to this job" }, 403);
+  }
   return c.json(serializeRams(row.rams, row.jobTitle));
 });
 
@@ -115,9 +138,7 @@ router.patch("/rams/:id", requireRole("manager"), async (c) => {
       .select({ attendees: ramsTable.attendees })
       .from(ramsTable)
       .where(eq(ramsTable.id, id));
-    const prior = existing
-      ? (JSON.parse(existing.attendees || "[]") as Attendee[])
-      : [];
+    const prior = existing ? safeParseArray<Attendee>(existing.attendees) : [];
     const priorByName = new Map(prior.map((a) => [a.name, a]));
     updates.attendees = JSON.stringify(
       attendees.map((a) => {
@@ -161,20 +182,34 @@ router.post("/rams/:id/acknowledge", requireRole("electrician"), async (c) => {
     .from(ramsTable)
     .where(eq(ramsTable.id, id));
   if (!existing) return c.json({ error: "Not found" }, 404);
+  const callerId = c.get("userId");
+  if (
+    getUserRole(c) === "electrician" &&
+    !(await isAssignedToJob(db, callerId, existing.jobId))
+  ) {
+    return c.json({ error: "Forbidden: not assigned to this job" }, 403);
+  }
 
-  const attendees = JSON.parse(existing.attendees || "[]") as Attendee[];
+  const attendees = safeParseArray<Attendee>(existing.attendees);
   const now = new Date().toISOString();
   const { name, role, subcontractorId } = parsed.data;
-  const idx = attendees.findIndex((a) => a.name === name);
+  const normalizedName = name.trim().toLowerCase();
+  const idx = attendees.findIndex((a) =>
+    subcontractorId
+      ? a.subcontractorId === subcontractorId
+      : a.name.trim().toLowerCase() === normalizedName,
+  );
   if (idx >= 0) {
     attendees[idx] = {
       ...attendees[idx],
+      userId: callerId,
       acknowledged: true,
       acknowledgedAt: now,
     };
   } else {
     attendees.push({
-      name,
+      name: name.trim(),
+      userId: callerId,
       role,
       subcontractorId,
       acknowledged: true,

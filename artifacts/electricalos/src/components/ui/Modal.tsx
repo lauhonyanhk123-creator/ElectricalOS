@@ -1,4 +1,10 @@
-import { useEffect, useId, type ReactNode } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  type ReactNode,
+} from "react";
 import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { CornerMarks } from "./Blueprint";
@@ -94,9 +100,18 @@ interface FieldProps {
 }
 
 export function Field({ label, required, children, hint, error }: FieldProps) {
+  const autoId = useId();
+  const childId = isValidElement<{ id?: string }>(children)
+    ? (children.props.id ?? autoId)
+    : undefined;
+  const labeledChild =
+    isValidElement<{ id?: string }>(children) && !children.props.id
+      ? cloneElement(children, { id: autoId })
+      : children;
   return (
     <div>
       <label
+        htmlFor={childId}
         className="block text-xs font-bold uppercase mb-1.5"
         style={{
           color: "var(--muted)",
@@ -107,7 +122,7 @@ export function Field({ label, required, children, hint, error }: FieldProps) {
         {label}
         {required && <span style={{ color: "var(--danger)" }}> *</span>}
       </label>
-      {children}
+      {labeledChild}
       {error && (
         <p className="mt-1 text-xs" style={{ color: "var(--danger-ink)" }}>
           {error}

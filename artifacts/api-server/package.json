@@ -15,9 +15,9 @@
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
     "@workspace/shared-role": "workspace:*",
-    "better-auth": "^1.7.2",
+    "better-auth": "^1.7.31",
     "drizzle-orm": "catalog:",
-    "hono": "^4.9.9",
+    "hono": "^4.13.27",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -27,7 +27,7 @@
     "@types/node": "catalog:",
     "better-sqlite3": "^12.4.1",
     "tsx": "catalog:",
-    "vitest": "^4.1.10",
+    "vitest": "^4.1.12",
     "wrangler": "^4.42.0"
   }
 }

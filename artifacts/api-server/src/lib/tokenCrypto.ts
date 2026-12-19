@@ -40,7 +40,11 @@ export async function encryptToken(
   plaintext: string,
   secret: string | undefined,
 ): Promise<string> {
-  if (!secret) return plaintext;
+  if (!secret) {
+    throw new Error(
+      "BETTER_AUTH_SECRET missing; refusing to store OAuth token unencrypted",
+    );
+  }
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveAesKey(secret);
   const encoded = new TextEncoder().encode(plaintext);

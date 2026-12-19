@@ -8,6 +8,7 @@ import {
   verificationTable,
 } from "@workspace/db";
 import { sendPasswordResetEmail } from "./email";
+import { logger } from "./logger";
 import type { Bindings } from "../types";
 
 /**
@@ -103,8 +104,18 @@ export function createAuth(env: Bindings) {
     emailAndPassword: {
       enabled: true,
       disableSignUp: false,
+      revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        await sendPasswordResetEmail(env, { to: user.email, resetUrl: url });
+        const result = await sendPasswordResetEmail(env, {
+          to: user.email,
+          resetUrl: url,
+        });
+        if (!result.sent) {
+          logger.warn(
+            { reason: result.reason },
+            "Password reset email delivery failed",
+          );
+        }
       },
     },
     user: {

@@ -6,12 +6,13 @@ import {
   equipmentTable,
   jobsTable,
 } from "@workspace/db";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import {
   CreateCertificateInput,
   UpdateCertificateInput,
 } from "@workspace/api-zod";
 import { getUserRole, requireRole } from "../lib/auth.js";
+import { getAssignedJobIds, isAssignedToJob } from "../lib/jobAccess.js";
 import { generateId, nextSeqNumber } from "../lib/generateId.js";
 import { validateCertificateInstrument } from "../lib/ukCompliance.js";
 import { logAudit } from "./audit.js";
@@ -104,10 +105,22 @@ async function enrichCertificate(
 
 router.get("/certificates", requireRole("electrician"), async (c) => {
   const db = c.get("db");
-  const rows = await db
-    .select()
-    .from(certificatesTable)
-    .orderBy(desc(certificatesTable.createdAt));
+  const isFieldOnly = getUserRole(c) === "electrician";
+  let rows: (typeof certificatesTable.$inferSelect)[];
+  if (isFieldOnly) {
+    const assigned = await getAssignedJobIds(db, c.get("userId"));
+    if (assigned.size === 0) return c.json([]);
+    rows = await db
+      .select()
+      .from(certificatesTable)
+      .where(inArray(certificatesTable.jobId, [...assigned]))
+      .orderBy(desc(certificatesTable.createdAt));
+  } else {
+    rows = await db
+      .select()
+      .from(certificatesTable)
+      .orderBy(desc(certificatesTable.createdAt));
+  }
 
   const [jobs, clients, equip] = await Promise.all([
     db
@@ -160,8 +173,28 @@ router.post("/certificates", requireRole("electrician"), async (c) => {
     );
   }
   const db = c.get("db");
+  const role = getUserRole(c);
   const { observations, distributionBoards, circuits, schedules, ...rest } =
     parsed.data;
+
+  if (role === "electrician") {
+    if (!(await isAssignedToJob(db, c.get("userId"), rest.jobId))) {
+      return c.json(
+        { error: "Forbidden: certificate must be linked to an assigned job" },
+        403,
+      );
+    }
+    if (rest.status && rest.status !== "draft") {
+      return c.json(
+        {
+          error:
+            "Forbidden: electricians may only save draft certificates. A manager or Qualifying Supervisor must issue them.",
+        },
+        403,
+      );
+    }
+  }
+
   const obsList = observations ?? [];
   const counts = countObservations(obsList);
   const hasUnsatisfactoryObs =
@@ -184,6 +217,15 @@ router.post("/certificates", requireRole("electrician"), async (c) => {
       {
         error:
           "New installation work (EIC/MEIWC) cannot be issued with unresolved C1, C2, or FI defects.",
+      },
+      400,
+    );
+  }
+  if (rest.status === "issued" && !rest.testEquipmentId) {
+    return c.json(
+      {
+        error:
+          "A calibrated test instrument must be selected before issuing a certificate.",
       },
       400,
     );
@@ -256,6 +298,12 @@ router.get("/certificates/:id", requireRole("electrician"), async (c) => {
     .from(certificatesTable)
     .where(eq(certificatesTable.id, id));
   if (!cert) return c.json({ error: "Not found" }, 404);
+  if (
+    getUserRole(c) === "electrician" &&
+    !(await isAssignedToJob(db, c.get("userId"), cert.jobId))
+  ) {
+    return c.json({ error: "Forbidden: not assigned to this job" }, 403);
+  }
   return c.json(await enrichCertificate(db, cert));
 });
 
@@ -279,14 +327,40 @@ router.patch("/certificates/:id", requireRole("electrician"), async (c) => {
   if (!existing) return c.json({ error: "Not found" }, 404);
 
   const role = getUserRole(c);
-  if (existing.status === "issued" && role === "electrician") {
-    return c.json(
-      {
-        error:
-          "Forbidden: issued certificates are locked and may only be amended or re-opened by a manager or Qualifying Supervisor.",
-      },
-      403,
-    );
+  if (role === "electrician") {
+    if (!(await isAssignedToJob(db, c.get("userId"), existing.jobId))) {
+      return c.json({ error: "Forbidden: not assigned to this job" }, 403);
+    }
+    if (
+      rest.jobId !== undefined &&
+      rest.jobId !== existing.jobId &&
+      !(await isAssignedToJob(db, c.get("userId"), rest.jobId))
+    ) {
+      return c.json(
+        {
+          error: "Forbidden: cannot reassign certificate to an unassigned job",
+        },
+        403,
+      );
+    }
+    if (existing.status === "issued" || existing.status === "superseded") {
+      return c.json(
+        {
+          error:
+            "Forbidden: issued certificates are locked and may only be amended or re-opened by a manager or Qualifying Supervisor.",
+        },
+        403,
+      );
+    }
+    if (rest.status !== undefined && rest.status !== "draft") {
+      return c.json(
+        {
+          error:
+            "Forbidden: electricians may only save draft certificates. A manager or Qualifying Supervisor must issue them.",
+        },
+        403,
+      );
+    }
   }
 
   const updateFields: Record<string, unknown> = { ...rest };
@@ -347,6 +421,15 @@ router.patch("/certificates/:id", requireRole("electrician"), async (c) => {
   }
 
   const effectiveEquipId = rest.testEquipmentId ?? existing.testEquipmentId;
+  if (nextStatus === "issued" && !effectiveEquipId) {
+    return c.json(
+      {
+        error:
+          "A calibrated test instrument must be selected before issuing a certificate.",
+      },
+      400,
+    );
+  }
   if (effectiveEquipId && (nextStatus === "issued" || rest.testEquipmentId)) {
     const [equip] = await db
       .select({
@@ -394,10 +477,19 @@ router.delete("/certificates/:id", requireRole("manager"), async (c) => {
   const db = c.get("db");
   const id = c.req.param("id");
   const [existing] = await db
-    .select({ id: certificatesTable.id })
+    .select({ id: certificatesTable.id, status: certificatesTable.status })
     .from(certificatesTable)
     .where(eq(certificatesTable.id, id));
   if (!existing) return c.json({ error: "Not found" }, 404);
+  if (existing.status === "issued") {
+    return c.json(
+      {
+        error:
+          "Issued certificates cannot be deleted for BS 7671 statutory retention. Mark the certificate as superseded instead.",
+      },
+      409,
+    );
+  }
   await db.delete(certificatesTable).where(eq(certificatesTable.id, id));
   await logAudit(c, "certificate", id, "delete", null);
   return c.body(null, 204);

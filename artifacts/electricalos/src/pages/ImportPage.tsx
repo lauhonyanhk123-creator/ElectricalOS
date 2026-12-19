@@ -15,6 +15,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useApp } from "../store/AppContext";
+import { useRole } from "../hooks/useRole";
 import { Btn } from "../components/ui/Btn";
 import { Panel } from "../components/ui/Panel";
 import { Badge } from "../components/ui/Badge";
@@ -296,10 +297,14 @@ function parseCSV(text: string): {
 }
 
 function downloadCSV(content: string, filename: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: "text/csv" }));
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([content], { type: "text/csv" }));
+  a.href = url;
   a.download = filename;
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 interface PreviewRow {
@@ -310,6 +315,7 @@ interface PreviewRow {
 
 export function ImportPage() {
   const { dispatch } = useApp();
+  const isAdmin = useRole() === "admin";
   const [tab, setTab] = useState<ImportTab>("clients");
   const [rows, setRows] = useState<PreviewRow[]>([]);
   const [headers, setHeaders] = useState<string[]>([]);
@@ -361,7 +367,7 @@ export function ImportPage() {
   }
 
   function handleFile(file: File) {
-    if (!file.name.endsWith(".csv") && file.type !== "text/csv") {
+    if (!file.name.toLowerCase().endsWith(".csv") && file.type !== "text/csv") {
       toast.error("Please upload a CSV file");
       return;
     }
@@ -408,11 +414,17 @@ export function ImportPage() {
           };
           if (!payload.companyName) throw new Error("company_name required");
         } else if (tab === "jobs") {
+          const parsedVal = d.value
+            ? Number(d.value.replace(/[£,\s]/g, ""))
+            : undefined;
+          if (parsedVal !== undefined && !Number.isFinite(parsedVal)) {
+            throw new Error(`Invalid job value "${d.value}"`);
+          }
           payload = {
             title: d.title || "",
             type: d.type || "commercial_fitout",
             status: d.status || "quoted",
-            value: d.value ? Number(d.value) : undefined,
+            value: parsedVal,
             startDate: d.start_date || undefined,
             endDate: d.end_date || undefined,
             siteAddress: d.site_address || undefined,
@@ -427,28 +439,39 @@ export function ImportPage() {
             trade: d.trade || undefined,
             email: d.email || undefined,
             phone: d.phone || undefined,
-            utrNumber: d.utr_number
-              ? d.utr_number.replace(/\s+/g, "")
-              : undefined,
-            cisStatus,
-            cisDeductionRate:
-              cisStatus === "gross"
-                ? 0
-                : cisStatus === "net" || cisStatus === "verified_net"
-                  ? 20
-                  : 30,
+            ...(isAdmin
+              ? {
+                  utrNumber: d.utr_number
+                    ? d.utr_number.replace(/\s+/g, "")
+                    : undefined,
+                  cisStatus,
+                  cisDeductionRate:
+                    cisStatus === "gross"
+                      ? 0
+                      : cisStatus === "net" || cisStatus === "verified_net"
+                        ? 20
+                        : 30,
+                }
+              : {}),
             schemeMembership: d.scheme_membership || undefined,
             schemeNumber: d.scheme_number || undefined,
           };
           if (!payload.companyName) throw new Error("company_name required");
         } else {
+          const parseMoney = (rawVal: string | undefined) => {
+            if (!rawVal) return 0;
+            const n = Number(rawVal.replace(/[£,\s]/g, ""));
+            if (!Number.isFinite(n))
+              throw new Error(`Invalid rate "${rawVal}"`);
+            return n;
+          };
           payload = {
             category: d.category || "General",
             description: d.description || "",
             unit: d.unit || "No",
-            labourRate: d.labour_rate ? Number(d.labour_rate) : 0,
-            materialRate: d.material_rate ? Number(d.material_rate) : 0,
-            equipmentRate: d.equipment_rate ? Number(d.equipment_rate) : 0,
+            labourRate: parseMoney(d.labour_rate),
+            materialRate: parseMoney(d.material_rate),
+            equipmentRate: parseMoney(d.equipment_rate),
             notes: d.notes || undefined,
           };
           if (!payload.description) throw new Error("description required");

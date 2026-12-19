@@ -6,7 +6,9 @@ import {
   clientsTable,
   createDb,
   equipmentTable,
+  jobAssignmentsTable,
   jobsTable,
+  userTable,
 } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import certificatesRouter from "./certificates";
@@ -53,6 +55,28 @@ beforeEach(async () => {
       target: jobsTable.id,
       set: { title: "Cert fixture job", clientId: "cert-test-client" },
     });
+
+  await db
+    .insert(userTable)
+    .values({
+      id: "integration-test-user",
+      name: "Field Electrician",
+      email: "elec-cert@example.com",
+      role: "electrician",
+      active: true,
+      emailVerified: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .onConflictDoNothing();
+  await db
+    .insert(jobAssignmentsTable)
+    .values({
+      jobId: "cert-test-job",
+      userId: "integration-test-user",
+      assignedAt: new Date(),
+    })
+    .onConflictDoNothing();
 
   await db
     .insert(equipmentTable)
@@ -173,8 +197,21 @@ describe("/certificates", () => {
     const fetched = (await getRes.json()) as any;
     expect(fetched.certNumber).toBe(created.certNumber);
 
-    // Electrician updates draft and formally issues it
-    const issueRes = await app.request(`/certificates/${created.id}`, {
+    // Electricians cannot formally issue certificates — manager/QS must issue
+    const elecIssueRes = await app.request(`/certificates/${created.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        status: "issued",
+        outcome: "satisfactory",
+        observations: [],
+      }),
+    });
+    expect(elecIssueRes.status).toBe(403);
+
+    // Manager/QS updates draft and formally issues it
+    const managerApp = buildApp("manager");
+    const issueRes = await managerApp.request(`/certificates/${created.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -202,8 +239,7 @@ describe("/certificates", () => {
     });
     expect(forbiddenDelete.status).toBe(403);
 
-    // Managers can still amend/mark Part P notified and delete
-    const managerApp = buildApp("manager");
+    // Managers can amend/mark Part P notified, but issued certs cannot be hard-deleted (BS 7671 retention)
     const mgrPatch = await managerApp.request(`/certificates/${created.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -217,6 +253,18 @@ describe("/certificates", () => {
     expect(patched.partPNotified).toBe(true);
     expect(patched.partPRef).toBe("NAPIT-99102");
 
+    const blockedDeleteRes = await managerApp.request(
+      `/certificates/${created.id}`,
+      { method: "DELETE" },
+    );
+    expect(blockedDeleteRes.status).toBe(409);
+
+    // Mark superseded, then cleanup succeeds
+    await managerApp.request(`/certificates/${created.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "superseded" }),
+    });
     const deleteRes = await managerApp.request(`/certificates/${created.id}`, {
       method: "DELETE",
     });

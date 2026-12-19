@@ -5,7 +5,7 @@ import {
   jobsTable,
   companySettingsTable,
 } from "@workspace/db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, inArray } from "drizzle-orm";
 import { requireRole } from "../lib/auth.js";
 import {
   CreatePurchaseOrderInput,
@@ -59,7 +59,6 @@ function computePoFinancials(opts: {
   amount?: number;
   vatRate?: number;
   reverseCharge?: boolean;
-  vatAmount?: number;
   lineItems?: Array<{
     description: string;
     quantity?: number;
@@ -93,19 +92,17 @@ function computePoFinancials(opts: {
     amount =
       Math.round(normalizedLines.reduce((s, li) => s + li.total, 0) * 100) /
       100;
+  } else if (Array.isArray(opts.lineItems)) {
+    normalizedLines = [];
+    amount = 0;
   } else {
     amount = Math.max(0, Math.round(Number(opts.amount ?? 0) * 100) / 100);
-    if (Array.isArray(opts.lineItems)) normalizedLines = [];
   }
 
-  // Always derive VAT & total server-side (never trust client-supplied totalAmount)
+  // Always derive VAT & total strictly server-side (never trust client amounts)
   const vatAmount = reverseCharge
     ? 0
-    : opts.vatRate !== undefined
-      ? Math.round(amount * vatRate * 100) / 100
-      : opts.vatAmount !== undefined
-        ? Math.max(0, Math.round(Number(opts.vatAmount) * 100) / 100)
-        : Math.round(amount * vatRate * 100) / 100;
+    : Math.round(amount * vatRate * 100) / 100;
   const totalAmount = Math.round((amount + vatAmount) * 100) / 100;
   return {
     amount,
@@ -139,6 +136,7 @@ router.get("/purchase-orders", requireRole("manager"), async (c) => {
           title: jobsTable.title,
         })
         .from(jobsTable)
+        .where(inArray(jobsTable.id, jobIds))
     : [];
   const jobMap = new Map(jobs.map((j) => [j.id, j]));
   return c.json(
@@ -164,16 +162,13 @@ router.post("/purchase-orders", requireRole("manager"), async (c) => {
     amount: rawAmount,
     vatRate,
     reverseCharge,
-    vatAmount: rawVatAmount,
     lineItems,
     ...rest
   } = parsed.data;
-  delete (rest as Record<string, unknown>).totalAmount;
   const financials = computePoFinancials({
     amount: rawAmount,
     vatRate,
     reverseCharge,
-    vatAmount: rawVatAmount,
     lineItems,
   });
   const id = generateId();
@@ -214,11 +209,9 @@ router.patch("/purchase-orders/:id", requireRole("manager"), async (c) => {
     amount: rawAmount,
     vatRate,
     reverseCharge,
-    vatAmount: rawVatAmount,
     lineItems,
     ...rest
   } = parsed.data;
-  delete (rest as Record<string, unknown>).totalAmount;
 
   const [existing] = await db
     .select()
@@ -230,17 +223,21 @@ router.patch("/purchase-orders/:id", requireRole("manager"), async (c) => {
     rawAmount !== undefined ||
     vatRate !== undefined ||
     reverseCharge !== undefined ||
-    rawVatAmount !== undefined ||
     lineItems !== undefined;
+
+  const nextReverseCharge = reverseCharge ?? existing.reverseCharge;
+  const restoredVatRate =
+    existing.reverseCharge && !nextReverseCharge && vatRate === undefined
+      ? DEFAULT_VAT_RATE
+      : (vatRate ?? existing.vatRate ?? DEFAULT_VAT_RATE);
 
   const data: Record<string, unknown> = {
     ...rest,
     ...(touchesFinancials
       ? computePoFinancials({
           amount: rawAmount ?? existing.amount,
-          vatRate: vatRate ?? existing.vatRate ?? DEFAULT_VAT_RATE,
-          reverseCharge: reverseCharge ?? existing.reverseCharge,
-          vatAmount: rawVatAmount,
+          vatRate: restoredVatRate,
+          reverseCharge: nextReverseCharge,
           lineItems,
         })
       : {}),

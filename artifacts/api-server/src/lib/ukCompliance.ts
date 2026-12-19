@@ -53,6 +53,10 @@ export function getCisTaxMonth(dateInput: Date | string): {
   const year = Number(match[1]);
   const month = Number(match[2]); // 1..12
   const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    const fallback = new Date().toISOString().slice(0, 10);
+    return getCisTaxMonth(fallback);
+  }
 
   // Tax month ending on the 5th of `endMonth`:
   let endYear = year;
@@ -83,6 +87,11 @@ export function getCisTaxMonthBounds(taxMonth: string): {
   periodStart: string;
   periodEnd: string;
 } {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(taxMonth)) {
+    throw new Error(
+      `Invalid CIS tax month "${taxMonth}" (expected YYYY-01..12)`,
+    );
+  }
   const [yStr, mStr] = taxMonth.split("-");
   const endYear = Number(yStr);
   const endMonth = Number(mStr);
@@ -121,7 +130,10 @@ export function validateCertificateInstrument(
     inspectionDate && /^\d{4}-\d{2}-\d{2}$/.test(inspectionDate)
       ? inspectionDate
       : new Date().toISOString().slice(0, 10);
-  if (equip.calibrationDue && equip.calibrationDue < refDate) {
+  if (!equip.calibrationDue) {
+    return `Test instrument "${equip.name}" has no UKAS calibration due date recorded. Record a valid calibration date before issuing.`;
+  }
+  if (equip.calibrationDue < refDate) {
     return `Test instrument "${equip.name}" UKAS calibration expired on ${equip.calibrationDue} (prior to inspection date ${refDate}). Calibrate or select a valid instrument before issuing.`;
   }
   return null;
@@ -148,18 +160,22 @@ export function computeCisDeductionAmount(opts: {
     cisStatus,
     cisDeductionRate,
   } = opts;
-  const deductibleBase =
+  const rawBase =
     labourAmount != null
       ? Math.max(0, labourAmount)
       : materialsAmount != null
         ? Math.max(0, subtotal - materialsAmount)
         : Math.max(0, subtotal);
+  const deductibleBase = Math.min(Math.max(0, subtotal), rawBase);
 
   let effectiveRate = cisDeductionRate;
   if (cisStatus === "gross") {
     effectiveRate = 0;
   } else if (cisStatus === "unverified" || cisStatus === "unmatched") {
-    effectiveRate = cisDeductionRate > 0 ? cisDeductionRate : 30;
+    // HMRC mandates 30% for unverified/unmatched subcontractors regardless of local override.
+    effectiveRate = 30;
+  } else if (cisStatus === "net" || cisStatus === "verified_net") {
+    effectiveRate = cisDeductionRate > 0 ? cisDeductionRate : 20;
   }
   return Math.round(deductibleBase * (effectiveRate / 100) * 100) / 100;
 }

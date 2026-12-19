@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import {
   accountTable,
   userTable,
@@ -69,7 +69,7 @@ export async function adminExists(c: Context<AppEnv>): Promise<boolean> {
     .get("db")
     .select({ id: userTable.id })
     .from(userTable)
-    .where(eq(userTable.role, "admin"))
+    .where(and(eq(userTable.role, "admin"), eq(userTable.active, true)))
     .limit(1);
   return !!row;
 }
@@ -86,7 +86,7 @@ async function findAdmins(
     .get("db")
     .select({ id: userTable.id, updatedAt: userTable.updatedAt })
     .from(userTable)
-    .where(eq(userTable.role, "admin"));
+    .where(and(eq(userTable.role, "admin"), eq(userTable.active, true)));
 }
 
 /**
@@ -230,6 +230,15 @@ router.patch("/admin/users/:id/active", async (c) => {
       .limit(1);
     if (!target) {
       return c.json({ error: "User not found" }, 404);
+    }
+    if (!active && target.role === "admin") {
+      const activeAdmins = await findAdmins(c);
+      if (activeAdmins.length <= 1) {
+        return c.json(
+          { error: "Cannot deactivate the last active admin account" },
+          400,
+        );
+      }
     }
     await db
       .update(userTable)
@@ -486,27 +495,59 @@ router.post("/invitations/accept", async (c) => {
   try {
     const auth = createAuth(c.env);
 
-    // Server-side calls into Better Auth's API throw on failure (an
-    // APIError, with `.message`/`.status`) rather than returning an error
-    // object, hence the try/catch around the whole flow.
-    const signUpResult = await auth.api.signUpEmail({
-      body: { email: invitation.email, password, name: name.trim() },
-    });
-    const userId = signUpResult.user?.id;
-    if (!userId) {
-      return c.json({ error: "Failed to create account" }, 500);
+    const claimed = await db
+      .update(invitationsTable)
+      .set({ acceptedAt: new Date() })
+      .where(
+        and(
+          eq(invitationsTable.id, invitation.id),
+          isNull(invitationsTable.acceptedAt),
+        ),
+      )
+      .returning({ id: invitationsTable.id });
+    if (claimed.length === 0) {
+      return c.json(
+        { error: "This invitation has already been accepted" },
+        409,
+      );
     }
 
-    await db.batch([
-      db
+    let createdUserId: string | undefined;
+    try {
+      const signUpResult = await auth.api.signUpEmail({
+        body: { email: invitation.email, password, name: name.trim() },
+      });
+      createdUserId = signUpResult.user?.id;
+      if (!createdUserId) {
+        await db
+          .update(invitationsTable)
+          .set({ acceptedAt: null })
+          .where(eq(invitationsTable.id, invitation.id));
+        return c.json({ error: "Failed to create account" }, 500);
+      }
+      await db
         .update(userTable)
         .set({ role: invitation.role, updatedAt: new Date() })
-        .where(eq(userTable.id, userId)),
-      db
+        .where(eq(userTable.id, createdUserId));
+    } catch (innerErr) {
+      // Roll back both partial user and invite claim on failure
+      if (createdUserId) {
+        await db
+          .delete(userTable)
+          .where(eq(userTable.id, createdUserId))
+          .catch(() => {});
+      }
+      await db
         .update(invitationsTable)
-        .set({ acceptedAt: new Date() })
-        .where(eq(invitationsTable.id, invitation.id)),
-    ]);
+        .set({ acceptedAt: null })
+        .where(eq(invitationsTable.id, invitation.id))
+        .catch(() => {});
+      throw innerErr;
+    }
+
+    await logAudit(c, "user", createdUserId, "accept_invite", {
+      role: invitation.role,
+    });
 
     // Sign the caller in fresh (rather than trying to reuse whatever
     // session signUpEmail itself may or may not have started) now that the
@@ -665,6 +706,8 @@ router.post("/setup/first-admin", async (c) => {
       }
     }
 
+    await logAudit(c, "user", userId, "setup_first_admin", { role: "admin" });
+
     // Sign the caller in fresh, same as POST /invitations/accept does, now
     // that the admin role is already stamped onto the user row.
     const signInResponse = await auth.api.signInEmail({
@@ -816,13 +859,13 @@ async function attemptBootstrap(
       }
     }
 
+    await logAudit(c, "user", userId, "bootstrap_admin", { priorRole });
     return { status: 200, body: { ok: true } };
   } catch (err) {
+    c.get("logger")?.error({ err }, "Failed to bootstrap admin");
     return {
       status: 500,
-      body: {
-        error: err instanceof Error ? err.message : "Failed to bootstrap admin",
-      },
+      body: { error: "Failed to bootstrap admin" },
     };
   }
 }

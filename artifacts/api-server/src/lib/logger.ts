@@ -15,7 +15,7 @@
 
 type LogFields = Record<string, unknown>;
 
-const REDACTED_KEYS = new Set([
+export const REDACTED_KEYS = new Set([
   "authorization",
   "cookie",
   "set-cookie",
@@ -25,27 +25,51 @@ const REDACTED_KEYS = new Set([
   "refresh_token",
   "password",
   "secret",
+  "apikey",
+  "api_key",
+  "resend_api_key",
+  "better_auth_secret",
+  "client_secret",
+  "clientsecret",
   "token",
   "sharetoken",
   "share_token",
   "utrnumber",
   "utr_number",
   "cisutr",
+  "cis_utr",
+  "cisreference",
+  "cis_reference",
+  "cisverificationnumber",
+  "cis_verification_number",
+  "vatnumber",
+  "vat_number",
+  "bankname",
+  "bank_name",
   "accountnumber",
+  "account_number",
   "sortcode",
+  "sort_code",
+  "reseturl",
+  "accepturl",
+  "url",
+  "email",
+  "phone",
+  "address",
 ]);
 
-function redact(value: unknown, depth = 0): unknown {
+export function redactSensitive(value: unknown, depth = 0): unknown {
   if (depth > 4 || value === null || typeof value !== "object") return value;
   if (value instanceof Error) {
     return { name: value.name, message: value.message, stack: value.stack };
   }
-  if (Array.isArray(value)) return value.map((v) => redact(v, depth + 1));
+  if (Array.isArray(value))
+    return value.map((v) => redactSensitive(v, depth + 1));
   const out: LogFields = {};
   for (const [key, v] of Object.entries(value as LogFields)) {
     out[key] = REDACTED_KEYS.has(key.toLowerCase())
       ? "[redacted]"
-      : redact(v, depth + 1);
+      : redactSensitive(v, depth + 1);
   }
   return out;
 }
@@ -56,7 +80,9 @@ function write(
   maybeMsg?: string,
 ): void {
   const hasFields = typeof fieldsOrMsg !== "string";
-  const fields = hasFields ? (redact(fieldsOrMsg) as LogFields) : undefined;
+  const fields = hasFields
+    ? (redactSensitive(fieldsOrMsg) as LogFields)
+    : undefined;
   const msg = hasFields ? maybeMsg : fieldsOrMsg;
   const line = {
     level,

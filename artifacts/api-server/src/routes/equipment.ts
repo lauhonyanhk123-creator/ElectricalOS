@@ -78,8 +78,13 @@ router.patch("/equipment/:id", requireRole("manager"), async (c) => {
 router.delete("/equipment/:id", requireRole("manager"), async (c) => {
   const db = c.get("db");
   const id = c.req.param("id");
-  await logAudit(c, "equipment", id, "delete", null);
+  const [existing] = await db
+    .select({ id: equipmentTable.id })
+    .from(equipmentTable)
+    .where(eq(equipmentTable.id, id));
+  if (!existing) return c.json({ error: "Not found" }, 404);
   await db.delete(equipmentTable).where(eq(equipmentTable.id, id));
+  await logAudit(c, "equipment", id, "delete", null);
   return c.body(null, 204);
 });
 

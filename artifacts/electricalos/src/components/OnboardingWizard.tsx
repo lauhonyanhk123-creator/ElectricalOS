@@ -528,7 +528,13 @@ export function OnboardingWizard({ onComplete }: Props) {
               {step < 2 ? (
                 <>
                   <button
-                    onClick={() => setStep((s) => s + 1)}
+                    onClick={() => {
+                      if (step === 0 && !form.companyName.trim()) {
+                        onComplete();
+                        return;
+                      }
+                      setStep((s) => s + 1);
+                    }}
                     className="text-sm"
                     style={{ color: "var(--muted-2)" }}
                   >

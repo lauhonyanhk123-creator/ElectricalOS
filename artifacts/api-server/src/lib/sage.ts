@@ -31,7 +31,7 @@ function sageTaxRateId(
 async function runBatched<T, R>(
   items: T[],
   fn: (item: T) => Promise<R>,
-  concurrency = 3,
+  concurrency = 1,
 ): Promise<R[]> {
   const results: R[] = new Array(items.length);
   let nextIdx = 0;
@@ -95,19 +95,32 @@ async function doRefresh(
       client_secret: secret,
     }),
   });
-  if (!r.ok)
-    throw new Error(`Sage token refresh failed: ${r.status} ${await r.text()}`);
+  if (!r.ok) {
+    const latest = await getConnection(db);
+    if (
+      latest &&
+      latest.refreshToken !== conn.refreshToken &&
+      Date.now() < new Date(latest.expiresAt).getTime() - 60_000
+    ) {
+      return latest;
+    }
+    throw new Error(
+      `Sage token refresh failed: ${r.status} ${(await r.text().catch(() => "")).slice(0, 500)}`,
+    );
+  }
 
   const t = (await r.json()) as {
     access_token: string;
-    refresh_token: string;
+    refresh_token?: string;
     expires_in: number;
   };
   const expiresAt = new Date(Date.now() + t.expires_in * 1000);
   const updatedAt = new Date();
   const [encAccess, encRefresh] = await Promise.all([
     encryptToken(t.access_token, env.BETTER_AUTH_SECRET),
-    encryptToken(t.refresh_token, env.BETTER_AUTH_SECRET),
+    t.refresh_token
+      ? encryptToken(t.refresh_token, env.BETTER_AUTH_SECRET)
+      : Promise.resolve(conn.refreshToken),
   ]);
 
   const [updated] = await db
@@ -488,7 +501,11 @@ export async function pullPayments(db: Database, env: Bindings) {
       env,
       `/sales_invoices/${sageInvoiceId}`,
     )) as {
-      sales_invoice?: { status?: { id?: string } };
+      sales_invoice?: {
+        status?: { id?: string };
+        payments_allocations?: Array<{ date?: string }>;
+        updated_at?: string;
+      };
     };
     const statusId = r.sales_invoice?.status?.id;
     if (statusId !== "PAID") continue;
@@ -497,10 +514,18 @@ export async function pullPayments(db: Database, env: Bindings) {
       .select()
       .from(invoicesTable)
       .where(eq(invoicesTable.id, invoiceId));
-    if (!inv || inv.status === "paid") continue;
+    if (!inv || (inv.status !== "sent" && inv.status !== "overdue")) continue;
+    const rawDate =
+      r.sales_invoice?.payments_allocations?.[0]?.date ??
+      r.sales_invoice?.updated_at;
+    const parsedDate = rawDate ? new Date(rawDate) : null;
+    const paidAt =
+      parsedDate && !Number.isNaN(parsedDate.getTime())
+        ? parsedDate
+        : new Date();
     await db
       .update(invoicesTable)
-      .set({ status: "paid", paidAt: new Date() })
+      .set({ status: "paid", paidAt })
       .where(eq(invoicesTable.id, invoiceId));
     updated++;
   }

@@ -46,6 +46,7 @@ beforeAll(async () => {
     .values({
       id: "s2",
       companyName: "Sparks & Co Testing Ltd",
+      cisStatus: "verified_net",
       cisDeductionRate: 20,
     })
     .onConflictDoNothing();

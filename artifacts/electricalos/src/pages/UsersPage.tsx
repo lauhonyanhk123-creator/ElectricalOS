@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { useSession } from "../lib/authClient";
 import { useRole, isAtLeast, ROLE_LABELS, type Role } from "../hooks/useRole";
+import { useConfirm } from "../components/ui/ConfirmDialog";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -39,6 +40,7 @@ const ROLE_COLORS: Record<Role, { bg: string; text: string; border: string }> =
   };
 
 export function UsersPage() {
+  const confirm = useConfirm();
   const { data: session, refetch: refetchSession } = useSession();
   const currentUser = session?.user;
   const role = useRole();
@@ -83,7 +85,7 @@ export function UsersPage() {
       // Network error: fail closed and just show "Admin access required"
       // instead of the bootstrap screen.
     }
-  }, [currentUser, refetchSession]);
+  }, [refetchSession]);
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -159,6 +161,14 @@ export function UsersPage() {
   }
 
   async function handleRevoke(id: string) {
+    const ok = await confirm(
+      "Revoke this pending invitation? The link will stop working immediately.",
+      {
+        title: "Revoke invitation?",
+        confirmLabel: "Revoke",
+      },
+    );
+    if (!ok) return;
     setRevokingId(id);
     try {
       const r = await fetch(`${BASE}/api/admin/invitations/${id}`, {
@@ -262,6 +272,16 @@ export function UsersPage() {
     if (userId === currentUser?.id) {
       toast.error("You can't deactivate your own account");
       return;
+    }
+    if (!nextActive) {
+      const ok = await confirm(
+        "Deactivate this account? Their active sessions will be signed out immediately.",
+        {
+          title: "Deactivate user?",
+          confirmLabel: "Deactivate",
+        },
+      );
+      if (!ok) return;
     }
     setTogglingActive(userId);
     try {
@@ -823,14 +843,17 @@ export function UsersPage() {
         <div style={{ display: "grid", gap: 6 }}>
           {(
             [
-              ["Admin", "Full access — users, settings, all modules"],
+              [
+                "Admin",
+                "Full access — users, audit log, accounting, bank/tax settings & CIS",
+              ],
               [
                 "Manager",
-                "All modules, reports and settings (no user management)",
+                "Operational modules, quotes, invoices & reports (no users, audit log, accounting or CIS/bank settings)",
               ],
               [
                 "Electrician",
-                "Jobs, Certificates, Schedule, Equipment, RAMS & Timesheets",
+                "Assigned jobs, draft certificates, schedule, shared docs, RAMS & timesheets",
               ],
             ] as const
           ).map(([r, desc]) => (

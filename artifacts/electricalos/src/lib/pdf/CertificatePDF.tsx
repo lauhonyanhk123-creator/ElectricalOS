@@ -123,7 +123,9 @@ const CERT_TITLES: Record<string, string> = {
 function fmtDate(s: string | null | undefined) {
   if (!s) return "—";
   try {
-    return new Date(s).toLocaleDateString("en-GB", {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) return s;
+    return d.toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -140,7 +142,8 @@ interface Props {
 
 export function CertificatePDF({ certificate, company }: Props) {
   const companyName = String(company?.companyName || "ElectricalOS Ltd");
-  const companyLogo = String(company?.companyLogo || "");
+  const rawLogo = String(company?.companyLogo || "");
+  const companyLogo = rawLogo.startsWith("data:image/svg") ? "" : rawLogo;
   const companyAddress = String(company?.address || "");
   const schemeBody = String(company?.schemeBody || "");
   const schemeRegNumber = String(company?.schemeRegNumber || "");
@@ -155,7 +158,7 @@ export function CertificatePDF({ certificate, company }: Props) {
 
   return (
     <Document title={`${certificate.cert_number}`} author={companyName}>
-      <Page size="A4" style={S.page}>
+      <Page size="A4" style={[S.page, { paddingBottom: 56 }]}>
         <View style={S.header}>
           <View style={{ maxWidth: "56%" }}>
             {companyLogo ? (
@@ -591,7 +594,35 @@ export function CertificatePDF({ certificate, company }: Props) {
           </View>
         ) : null}
 
-        <View style={S.footer}>
+        <View
+          style={{
+            marginTop: 18,
+            paddingTop: 12,
+            borderTopWidth: 1,
+            borderTopColor: "#cbd5e1",
+            flexDirection: "row",
+            gap: 16,
+          }}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={S.label}>Inspector / Tester</Text>
+            <Text style={S.value}>
+              {certificate.inspector_name || "____________________"}
+            </Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={S.label}>Qualifying Supervisor</Text>
+            <Text style={S.value}>
+              {certificate.qs_name || defaultQs || "____________________"}
+            </Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={S.label}>Date Issued</Text>
+            <Text style={S.value}>{fmtDate(certificate.inspection_date)}</Text>
+          </View>
+        </View>
+
+        <View style={S.footer} fixed>
           <Text style={S.footerText}>
             {companyName}
             {schemeBody ? ` · ${schemeBody}` : ""}
@@ -607,6 +638,12 @@ export function CertificatePDF({ certificate, company }: Props) {
                   : "BS 7671:2018+A2:2022+A3:2024"}{" "}
             · Generated {fmtDate(new Date().toISOString())}
           </Text>
+          <Text
+            style={S.footerText}
+            render={({ pageNumber, totalPages }) =>
+              `Page ${pageNumber} of ${totalPages}`
+            }
+          />
         </View>
       </Page>
     </Document>

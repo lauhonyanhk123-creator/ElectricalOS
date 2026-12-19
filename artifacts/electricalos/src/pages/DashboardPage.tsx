@@ -1397,7 +1397,9 @@ export function DashboardPage() {
                       >
                         <div
                           className="flex-shrink-0 w-6 h-6 flex items-center justify-center mt-0.5"
-                          style={{ backgroundColor: `${color}18` }}
+                          style={{
+                            backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`,
+                          }}
                         >
                           {icon}
                         </div>

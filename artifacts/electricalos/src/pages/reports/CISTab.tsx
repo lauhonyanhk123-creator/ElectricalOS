@@ -4,7 +4,10 @@ import { Btn } from "../../components/ui/Btn";
 import { Field, Input, Modal } from "../../components/ui/Modal";
 import { Panel } from "../../components/ui/Panel";
 import { StatCard } from "../../components/ui/StatCard";
-import { formatCurrency, formatDate } from "../../lib/utils";
+import {
+  formatCurrencyFull as formatCurrency,
+  formatDate,
+} from "../../lib/utils";
 import { GREEN } from "./types";
 import type { CISMonthGroup, ReportsCISData } from "./useCISData";
 
@@ -34,9 +37,16 @@ export function CISTab({
 
   async function confirmSubmit() {
     if (!submitModalGroup || !onSubmitMonth) return;
-    await onSubmitMonth(submitModalGroup.month, receiptRef.trim() || undefined);
-    setReceiptRef("");
-    setSubmitModalGroup(null);
+    try {
+      await onSubmitMonth(
+        submitModalGroup.month,
+        receiptRef.trim() || undefined,
+      );
+      setReceiptRef("");
+      setSubmitModalGroup(null);
+    } catch {
+      // Keep modal open so the user can see the error toast and retry.
+    }
   }
 
   return (

@@ -2,10 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "electricalos-api",
   "main": "src/index.ts",
-  "compatibility_date": "2025-08-25",
+  "compatibility_date": "2026-08-15",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {
     "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 },
   },
 
   // ── Multi-client deployment ────────────────────────────────────────────
@@ -61,6 +63,11 @@
     "production": {
       "name": "electricalos-api-production",
       "account_id": "ad5f455a1d44212f6a639eda6d1326f5",
+      "observability": {
+        "enabled": true,
+        "logs": { "enabled": true, "head_sampling_rate": 1 },
+        "traces": { "enabled": true, "head_sampling_rate": 0.1 },
+      },
       "d1_databases": [
         {
           "binding": "DB",

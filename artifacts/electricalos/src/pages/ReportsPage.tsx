@@ -103,6 +103,7 @@ export function ReportsPage() {
       toast.error(
         err instanceof Error ? err.message : "Failed to submit CIS300",
       );
+      throw err;
     } finally {
       setSubmittingMonth(null);
     }

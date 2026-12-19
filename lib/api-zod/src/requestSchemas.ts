@@ -15,6 +15,42 @@
  */
 import { z } from "zod";
 
+const UPLOAD_OBJECT_PATH_RE =
+  /^\/objects\/uploads\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const CertificateStatusEnum = z.enum(["draft", "issued", "superseded"]);
+export const CertificateOutcomeEnum = z.enum([
+  "satisfactory",
+  "unsatisfactory",
+  "pending",
+]);
+export const InvoiceStatusEnum = z.enum([
+  "draft",
+  "sent",
+  "overdue",
+  "paid",
+  "credited",
+]);
+export const QuoteStatusEnum = z.enum([
+  "draft",
+  "sent",
+  "accepted",
+  "declined",
+  "expired",
+]);
+export const PurchaseOrderStatusEnum = z.enum([
+  "draft",
+  "ordered",
+  "received",
+  "invoiced",
+  "cancelled",
+]);
+export const DocumentVisibilityEnum = z.enum([
+  "manager",
+  "assigned_job",
+  "company",
+]);
+
 export const CreateClientInput = z
   .object({
     companyName: z.string().min(1),
@@ -76,7 +112,8 @@ export const CreateJobInput = z
     progressPercent: z.number().min(0).max(100).optional(),
     description: z.string().optional(),
     leadElectrician: z.string().optional(),
-    engineerCount: z.number().min(0).optional(),
+    assignedUserIds: z.array(z.string().min(1)).max(100).optional(),
+    engineerCount: z.number().int().min(0).optional(),
     partPNotifiable: z.boolean().optional(),
     dnoNotificationRef: z.string().optional(),
     supplyType: z.string().optional(),
@@ -97,7 +134,8 @@ export const UpdateJobInput = z
     progressPercent: z.number().min(0).max(100).optional(),
     description: z.string().optional(),
     leadElectrician: z.string().optional(),
-    engineerCount: z.number().min(0).optional(),
+    assignedUserIds: z.array(z.string().min(1)).max(100).optional(),
+    engineerCount: z.number().int().min(0).optional(),
     partPNotifiable: z.boolean().optional(),
     dnoNotificationRef: z.string().optional(),
     supplyType: z.string().optional(),
@@ -176,8 +214,8 @@ export const CreateCertificateInput = z
     jobId: z.string().optional(),
     clientId: z.string().optional(),
     siteAddress: z.string().optional(),
-    status: z.string().optional(),
-    outcome: z.string().optional(),
+    status: CertificateStatusEnum.optional(),
+    outcome: CertificateOutcomeEnum.optional(),
     inspectorName: z.string().optional(),
     designerName: z.string().optional(),
     constructorName: z.string().optional(),
@@ -212,8 +250,8 @@ export const UpdateCertificateInput = z
     jobId: z.string().optional(),
     clientId: z.string().optional(),
     siteAddress: z.string().optional(),
-    status: z.string().optional(),
-    outcome: z.string().optional(),
+    status: CertificateStatusEnum.optional(),
+    outcome: CertificateOutcomeEnum.optional(),
     inspectorName: z.string().optional(),
     designerName: z.string().optional(),
     constructorName: z.string().optional(),
@@ -256,7 +294,7 @@ export const CreateQuoteInput = z
     clientId: z.string().optional(),
     jobId: z.string().optional(),
     title: z.string().optional(),
-    status: z.string().optional(),
+    status: QuoteStatusEnum.optional(),
     validUntil: z.string().optional(),
     notes: z.string().optional(),
     vatRate: z.number().min(0).max(1).optional(),
@@ -270,7 +308,7 @@ export const UpdateQuoteInput = z
     clientId: z.string().optional(),
     jobId: z.string().optional(),
     title: z.string().optional(),
-    status: z.string().optional(),
+    status: QuoteStatusEnum.optional(),
     validUntil: z.string().optional(),
     notes: z.string().optional(),
     sentAt: z.string().optional(),
@@ -296,7 +334,7 @@ export const CreateInvoiceInput = z
     vatRate: z.number().min(0).max(1).optional(),
     reverseCharge: z.boolean().optional(),
     lineItems: z.array(QuoteLineItemInput).optional(),
-    status: z.string().optional(),
+    status: InvoiceStatusEnum.optional(),
     issuedDate: z.string(),
     dueDate: z.string().optional(),
     paidAt: z.string().optional(),
@@ -316,7 +354,7 @@ export const UpdateInvoiceInput = z
     vatRate: z.number().min(0).max(1).optional(),
     reverseCharge: z.boolean().optional(),
     lineItems: z.array(QuoteLineItemInput).optional(),
-    status: z.string().optional(),
+    status: InvoiceStatusEnum.optional(),
     issuedDate: z.string().optional(),
     dueDate: z.string().optional(),
     paidAt: z.string().optional(),
@@ -390,7 +428,11 @@ export const CreateDocumentInput = z
     relatedId: z.string().optional(),
     relatedName: z.string().optional(),
     notes: z.string().optional(),
-    filePath: z.string().optional(),
+    filePath: z
+      .string()
+      .regex(UPLOAD_OBJECT_PATH_RE, "Invalid uploaded file path")
+      .optional(),
+    visibility: DocumentVisibilityEnum.optional(),
   })
   .strict();
 
@@ -405,7 +447,11 @@ export const UpdateDocumentInput = z
     relatedId: z.string().optional(),
     relatedName: z.string().optional(),
     notes: z.string().optional(),
-    filePath: z.string().optional(),
+    filePath: z
+      .string()
+      .regex(UPLOAD_OBJECT_PATH_RE, "Invalid uploaded file path")
+      .optional(),
+    visibility: DocumentVisibilityEnum.optional(),
   })
   .strict();
 
@@ -545,9 +591,12 @@ export const CreateTimesheetInput = z
     overtimeHours: z.number().min(0).max(24).optional(),
     dayRate: z.number().min(0).optional(),
     description: z.string().optional(),
-    createdBy: z.string().optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (d) => (d.hoursWorked ?? 8) + (d.overtimeHours ?? 0) <= 24,
+    "Total hours worked + overtime cannot exceed 24 hours per day",
+  );
 
 export const UpdateTimesheetInput = z
   .object({
@@ -560,7 +609,6 @@ export const UpdateTimesheetInput = z
     description: z.string().optional(),
     status: z.enum(["pending", "approved", "queried"]).optional(),
     queryReason: z.string().optional(),
-    createdBy: z.string().optional(),
   })
   .strict();
 
@@ -573,10 +621,8 @@ export const CreatePurchaseOrderInput = z
     amount: z.number().min(0).optional(),
     vatRate: z.number().min(0).max(1).optional(),
     reverseCharge: z.boolean().optional(),
-    vatAmount: z.number().min(0).optional(),
-    totalAmount: z.number().min(0).optional(),
     lineItems: z.array(QuoteLineItemInput).optional(),
-    status: z.string().optional(),
+    status: PurchaseOrderStatusEnum.optional(),
     orderDate: z.string(),
     expectedDelivery: z.string().optional(),
     deliveryDate: z.string().optional(),
@@ -593,10 +639,8 @@ export const UpdatePurchaseOrderInput = z
     amount: z.number().min(0).optional(),
     vatRate: z.number().min(0).max(1).optional(),
     reverseCharge: z.boolean().optional(),
-    vatAmount: z.number().min(0).optional(),
-    totalAmount: z.number().min(0).optional(),
     lineItems: z.array(QuoteLineItemInput).optional(),
-    status: z.string().optional(),
+    status: PurchaseOrderStatusEnum.optional(),
     orderDate: z.string().optional(),
     expectedDelivery: z.string().optional(),
     deliveryDate: z.string().optional(),
@@ -677,6 +721,7 @@ export const CompanySettingsInput = z
     invoicePrefix: z.string().optional(),
     quotePrefix: z.string().optional(),
     jobPrefix: z.string().optional(),
+    poPrefix: z.string().optional(),
     paymentTerms: z.string().optional(),
     defaultVatRate: z.number().min(0).max(1).optional(),
     quoteTerms: z.string().optional(),
@@ -695,9 +740,9 @@ export const CompanySettingsInput = z
 
 export const CisSubmissionInput = z
   .object({
-    taxMonth: z.string().regex(/^\d{4}-\d{2}$/),
-    hmrcReceiptRef: z.string().optional(),
+    taxMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+    hmrcReceiptRef: z.string().max(120).optional(),
     nilReturn: z.boolean().optional(),
-    notes: z.string().optional(),
+    notes: z.string().max(2000).optional(),
   })
   .strict();

@@ -122,6 +122,7 @@ describe("toJob", () => {
       description: "Upgrade main panelboard",
       created_at: "2026-01-01T00:00:00Z",
       lead_electrician: "Ben Mercer",
+      assigned_user_ids: [],
       engineer_count: 3,
       part_p_notifiable: true,
       dno_notification_ref: "NGED-99",
@@ -157,6 +158,7 @@ describe("toJob", () => {
       description: null,
       created_at: "2026-01-02T00:00:00Z",
       lead_electrician: null,
+      assigned_user_ids: [],
       engineer_count: null,
       part_p_notifiable: false,
       dno_notification_ref: null,
@@ -551,6 +553,7 @@ describe("toDocument", () => {
       related_name: "Sparks & Co Testing Ltd",
       notes: "Renewed annually",
       file_path: "/uploads/doc-1.pdf",
+      visibility: "manager",
       created_at: "2026-01-01T00:00:00Z",
     });
   });

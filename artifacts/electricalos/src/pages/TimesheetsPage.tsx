@@ -1091,19 +1091,25 @@ export function TimesheetsPage() {
               </Field>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Day Rate (£)">
-                <Input
-                  type="number"
-                  value={form.day_rate}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, day_rate: e.target.value }))
-                  }
-                  placeholder="e.g. 280"
-                  min="0"
-                  step="5"
-                />
-              </Field>
+            <div
+              className={
+                canManage ? "grid grid-cols-2 gap-3" : "grid grid-cols-1 gap-3"
+              }
+            >
+              {canManage && (
+                <Field label="Day Rate (£)">
+                  <Input
+                    type="number"
+                    value={form.day_rate}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, day_rate: e.target.value }))
+                    }
+                    placeholder="e.g. 280"
+                    min="0"
+                    step="5"
+                  />
+                </Field>
+              )}
               <Field label="Job (optional)">
                 <Select
                   value={form.job_id}
@@ -1121,7 +1127,8 @@ export function TimesheetsPage() {
               </Field>
             </div>
 
-            {form.day_rate &&
+            {canManage &&
+              form.day_rate &&
               form.hours_worked &&
               !isNaN(parseFloat(form.day_rate)) &&
               !isNaN(parseFloat(form.hours_worked)) && (

@@ -66,7 +66,12 @@ router.get("/cis/returns", requireRole("manager"), async (c) => {
       const { taxMonth, periodStart, periodEnd } = getCisTaxMonth(payDate);
       const key = `${taxMonth}::${sub.id}`;
 
-      const materialsCost = Math.max(0, Number(inv.materialsAmount ?? 0));
+      const materialsCost =
+        inv.materialsAmount != null
+          ? Math.max(0, Number(inv.materialsAmount))
+          : inv.labourAmount != null && inv.subtotal > inv.labourAmount
+            ? Math.max(0, inv.subtotal - inv.labourAmount)
+            : 0;
       const subtotalNet =
         inv.subtotal > 0
           ? inv.subtotal
@@ -77,7 +82,9 @@ router.get("/cis/returns", requireRole("manager"), async (c) => {
         inv.labourAmount != null
           ? Math.max(0, inv.labourAmount)
           : Math.max(0, subtotalNet - materialsCost);
-      const grossExVat = Math.round((labourGross + materialsCost) * 100) / 100;
+      const grossExVat =
+        Math.round(Math.max(subtotalNet, labourGross + materialsCost) * 100) /
+        100;
       const deducted = Math.max(0, Number(inv.cisDeduction ?? 0));
       const submission = submissionMap.get(taxMonth);
 
@@ -133,7 +140,7 @@ router.get("/cis/returns", requireRole("manager"), async (c) => {
   }
 });
 
-router.post("/cis/submissions", requireRole("manager"), async (c) => {
+router.post("/cis/submissions", requireRole("admin"), async (c) => {
   const parsed = CisSubmissionInput.safeParse(await c.req.json());
   if (!parsed.success) {
     return c.json(
@@ -152,39 +159,39 @@ router.post("/cis/submissions", requireRole("manager"), async (c) => {
     .select()
     .from(cisSubmissionsTable)
     .where(eq(cisSubmissionsTable.taxMonth, taxMonth));
+  if (existing?.submitted) {
+    return c.json(
+      {
+        error: `CIS300 return for tax month ${taxMonth} has already been marked submitted.`,
+      },
+      409,
+    );
+  }
 
-  let record: typeof cisSubmissionsTable.$inferSelect;
-  if (existing) {
-    const [updated] = await db
-      .update(cisSubmissionsTable)
-      .set({
-        submitted: true,
-        submittedAt: now,
-        submittedBy,
-        hmrcReceiptRef: hmrcReceiptRef ?? existing.hmrcReceiptRef,
-        nilReturn: nilReturn ?? existing.nilReturn,
-        notes: notes ?? existing.notes,
-      })
-      .where(eq(cisSubmissionsTable.id, existing.id))
-      .returning();
-    record = updated;
-  } else {
-    const [created] = await db
-      .insert(cisSubmissionsTable)
-      .values({
-        id,
-        taxMonth,
-        periodStart,
-        periodEnd,
-        submitted: true,
-        submittedAt: now,
-        submittedBy,
-        hmrcReceiptRef: hmrcReceiptRef ?? null,
-        nilReturn: nilReturn ?? false,
-        notes: notes ?? null,
-      })
-      .returning();
-    record = created;
+  const [record] = await db
+    .insert(cisSubmissionsTable)
+    .values({
+      id,
+      taxMonth,
+      periodStart,
+      periodEnd,
+      submitted: true,
+      submittedAt: now,
+      submittedBy,
+      hmrcReceiptRef: hmrcReceiptRef ?? null,
+      nilReturn: nilReturn ?? false,
+      notes: notes ?? null,
+    })
+    .onConflictDoNothing({ target: cisSubmissionsTable.taxMonth })
+    .returning();
+
+  if (!record) {
+    return c.json(
+      {
+        error: `CIS300 return for tax month ${taxMonth} has already been marked submitted.`,
+      },
+      409,
+    );
   }
 
   await logAudit(c, "cis_submission", record.id, "submit", {

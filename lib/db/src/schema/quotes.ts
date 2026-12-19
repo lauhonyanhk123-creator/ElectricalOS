@@ -28,6 +28,9 @@ export const quotesTable = sqliteTable(
     notes: text("notes"),
     sentAt: integer("sent_at", { mode: "timestamp_ms" }),
     shareToken: text("share_token").unique(),
+    shareTokenExpiresAt: integer("share_token_expires_at", {
+      mode: "timestamp_ms",
+    }),
     approvedByName: text("approved_by_name"),
     approvedAt: integer("approved_at", { mode: "timestamp_ms" }),
     declineReason: text("decline_reason"),

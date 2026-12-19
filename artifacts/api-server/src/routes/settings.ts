@@ -42,6 +42,17 @@ router.get("/settings/company", async (c) => {
   }
 });
 
+const ADMIN_ONLY_SETTING_KEYS = [
+  "bankName",
+  "sortCode",
+  "accountNumber",
+  "utrNumber",
+  "cisUtr",
+  "cisReference",
+  "vatNumber",
+  "defaultVatRate",
+] as const;
+
 router.put("/settings/company", requireRole("manager"), async (c) => {
   const parsed = CompanySettingsInput.safeParse(await c.req.json());
   if (!parsed.success) {
@@ -50,15 +61,45 @@ router.put("/settings/company", requireRole("manager"), async (c) => {
       400,
     );
   }
-  const data = parsed.data;
+  const incoming = parsed.data;
+  const role = getUserRole(c);
   try {
-    const json = JSON.stringify(data);
+    const [existingRow] = await c
+      .get("db")
+      .select({ data: companySettingsTable.data })
+      .from(companySettingsTable)
+      .where(eq(companySettingsTable.id, 1));
+    const existing =
+      ((existingRow?.data ?? {}) as Record<string, unknown>) ?? {};
+
+    if (role !== "admin") {
+      const touchesSensitive = ADMIN_ONLY_SETTING_KEYS.some((key) => {
+        if (!(key in incoming) || incoming[key] === undefined) return false;
+        return incoming[key] !== existing[key];
+      });
+      if (touchesSensitive) {
+        return c.json(
+          {
+            error:
+              "Forbidden: admin role required to modify bank, VAT, UTR, or CIS settings",
+          },
+          403,
+        );
+      }
+    }
+
+    const merged: Record<string, unknown> = { ...existing };
+    for (const [k, v] of Object.entries(incoming)) {
+      if (v !== undefined) merged[k] = v;
+    }
+
+    const json = JSON.stringify(merged);
     await c.get("db").run(sql`
       INSERT INTO company_settings (id, data, updated_at)
       VALUES (1, ${json}, unixepoch('now') * 1000)
       ON CONFLICT (id) DO UPDATE SET data = ${json}, updated_at = unixepoch('now') * 1000
     `);
-    await logAudit(c, "settings", "company", "update", data);
+    await logAudit(c, "settings", "company", "update", incoming);
     return c.json({ ok: true });
   } catch (err) {
     c.get("logger").error({ err }, "Failed to save company settings");

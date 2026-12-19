@@ -104,7 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           FAIL=0
-          for t in clients jobs line_items quotes invoices subcontractors documents schedule_entries equipment certificates rate_book company_settings timesheets purchase_orders audit_logs id_counters account invitations session user verification rams_records xero_client_map xero_connection xero_invoice_map xero_quote_map xero_bill_map xero_credit_note_map xero_supplier_map xero_sync_log quickbooks_client_map quickbooks_connection quickbooks_invoice_map quickbooks_quote_map sage_client_map sage_connection sage_invoice_map sage_quote_map freeagent_client_map freeagent_connection freeagent_invoice_map freeagent_quote_map; do
+          for t in clients jobs job_assignments line_items quotes invoices subcontractors cis_submissions documents schedule_entries equipment certificates rate_book company_settings timesheets purchase_orders audit_logs id_counters account invitations session user verification rams_records xero_client_map xero_connection xero_invoice_map xero_quote_map xero_bill_map xero_credit_note_map xero_supplier_map xero_sync_log quickbooks_client_map quickbooks_connection quickbooks_invoice_map quickbooks_quote_map sage_client_map sage_connection sage_invoice_map sage_quote_map freeagent_client_map freeagent_connection freeagent_invoice_map freeagent_quote_map; do
             SRC=$(pnpm exec wrangler d1 execute electricalos --remote --json --command "SELECT count(*) as c FROM $t" | jq '.[0].results[0].c')
             DST=$(pnpm exec wrangler d1 execute electricalos-eu --remote --json --command "SELECT count(*) as c FROM $t" | jq '.[0].results[0].c')
             if [ "$SRC" != "$DST" ]; then

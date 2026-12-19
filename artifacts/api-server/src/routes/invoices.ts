@@ -130,12 +130,15 @@ async function computeFinancials(db: Database, data: Record<string, any>) {
     subtotal =
       Math.round(normalizedItems.reduce((s, li) => s + li.total, 0) * 100) /
       100;
+  } else if (Array.isArray(lineItems)) {
+    // Explicit empty lineItems resets subtotal unless a manual override is passed
+    normalizedItems = [];
+    subtotal = 0;
   } else {
     subtotal = Math.max(
       0,
       Math.round((Number(rest.subtotal) || 0) * 100) / 100,
     );
-    if (Array.isArray(lineItems)) normalizedItems = [];
   }
 
   const materialsAmount =
@@ -148,6 +151,16 @@ async function computeFinancials(db: Database, data: Record<string, any>) {
       : materialsAmount !== null
         ? Math.max(0, Math.round((subtotal - materialsAmount) * 100) / 100)
         : null;
+
+  if (
+    (labourAmount !== null && labourAmount > subtotal + 0.01) ||
+    (materialsAmount !== null && materialsAmount > subtotal + 0.01) ||
+    (labourAmount !== null &&
+      materialsAmount !== null &&
+      labourAmount + materialsAmount > subtotal + 0.01)
+  ) {
+    throw new Error("INVALID_LABOUR_MATERIALS_SPLIT");
+  }
 
   const vatAmount = reverseCharge
     ? 0
@@ -249,12 +262,28 @@ router.post("/invoices", requireRole("manager"), async (c) => {
     if (err instanceof Error && err.message === "UNKNOWN_SUBCONTRACTOR") {
       return c.json({ error: "Selected subcontractor does not exist" }, 400);
     }
+    if (
+      err instanceof Error &&
+      err.message === "INVALID_LABOUR_MATERIALS_SPLIT"
+    ) {
+      return c.json(
+        {
+          error:
+            "Labour and materials amounts cannot exceed the invoice subtotal.",
+        },
+        400,
+      );
+    }
     throw err;
   }
   if (data.status === "paid" && !data.paidAt) {
     data.paidAt = new Date();
   } else if (typeof data.paidAt === "string") {
-    data.paidAt = new Date(data.paidAt);
+    const parsedPaidAt = new Date(data.paidAt);
+    if (Number.isNaN(parsedPaidAt.getTime())) {
+      return c.json({ error: "Invalid paidAt date" }, 400);
+    }
+    data.paidAt = parsedPaidAt;
   }
   const id = generateId();
   const prefix = await getInvoicePrefix(db);
@@ -312,6 +341,28 @@ router.patch("/invoices/:id", requireRole("manager"), async (c) => {
       409,
     );
   }
+  if (
+    existing.status === "credited" &&
+    rest.status !== undefined &&
+    rest.status !== "credited"
+  ) {
+    return c.json(
+      { error: "Credited invoices cannot transition back to another status." },
+      409,
+    );
+  }
+  if (
+    existing.status === "paid" &&
+    (rest.status === "sent" || rest.status === "overdue")
+  ) {
+    return c.json(
+      {
+        error:
+          "Paid invoices cannot revert to sent or overdue. Issue a credit note instead.",
+      },
+      409,
+    );
+  }
 
   const touchesFinancials =
     rest.subtotal !== undefined ||
@@ -322,27 +373,51 @@ router.patch("/invoices/:id", requireRole("manager"), async (c) => {
     rest.reverseCharge !== undefined ||
     rest.lineItems !== undefined;
 
+  const touchesLockedPeriodFields =
+    rest.clientId !== undefined ||
+    rest.issuedDate !== undefined ||
+    paidAt !== undefined;
+
   if (
-    touchesFinancials &&
+    (touchesFinancials || touchesLockedPeriodFields) &&
     (existing.status === "paid" || existing.status === "credited")
   ) {
     return c.json(
       {
-        error: "Cannot alter financial amounts on a paid or credited invoice.",
+        error:
+          "Cannot alter financial amounts, client, or tax-period dates on a paid or credited invoice.",
       },
       409,
     );
   }
 
+  let parsedPaidAt: Date | undefined;
+  if (paidAt !== undefined) {
+    parsedPaidAt = new Date(paidAt);
+    if (Number.isNaN(parsedPaidAt.getTime())) {
+      return c.json({ error: "Invalid paidAt date" }, 400);
+    }
+  }
+
   let data: Record<string, any> = {
     ...rest,
-    ...(paidAt !== undefined && { paidAt: new Date(paidAt) }),
+    ...(parsedPaidAt !== undefined && { paidAt: parsedPaidAt }),
   };
   if (rest.status === "paid" && paidAt === undefined && !existing.paidAt) {
     data.paidAt = new Date();
   }
 
   if (touchesFinancials) {
+    const nextReverseCharge =
+      rest.reverseCharge !== undefined
+        ? rest.reverseCharge
+        : existing.reverseCharge;
+    const restoredVatRate =
+      existing.reverseCharge && !nextReverseCharge && rest.vatRate === undefined
+        ? VAT_RATE
+        : rest.vatRate !== undefined
+          ? rest.vatRate
+          : (existing.vatRate ?? VAT_RATE);
     try {
       data = await computeFinancials(db, {
         subtotal: rest.subtotal ?? existing.subtotal,
@@ -358,20 +433,26 @@ router.patch("/invoices/:id", requireRole("manager"), async (c) => {
           rest.subcontractorId !== undefined
             ? rest.subcontractorId
             : existing.subcontractorId,
-        reverseCharge:
-          rest.reverseCharge !== undefined
-            ? rest.reverseCharge
-            : existing.reverseCharge,
-        vatRate:
-          rest.vatRate !== undefined
-            ? rest.vatRate
-            : (existing.vatRate ?? VAT_RATE),
         ...rest,
+        reverseCharge: nextReverseCharge,
+        vatRate: restoredVatRate,
         ...(data.paidAt !== undefined && { paidAt: data.paidAt }),
       });
     } catch (err) {
       if (err instanceof Error && err.message === "UNKNOWN_SUBCONTRACTOR") {
         return c.json({ error: "Selected subcontractor does not exist" }, 400);
+      }
+      if (
+        err instanceof Error &&
+        err.message === "INVALID_LABOUR_MATERIALS_SPLIT"
+      ) {
+        return c.json(
+          {
+            error:
+              "Labour and materials amounts cannot exceed the invoice subtotal.",
+          },
+          400,
+        );
       }
       throw err;
     }

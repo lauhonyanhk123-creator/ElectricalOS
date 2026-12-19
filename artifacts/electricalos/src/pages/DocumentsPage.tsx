@@ -22,6 +22,7 @@ import { EmptyState } from "../components/ui/EmptyState";
 import { Modal, Field, Input, Select, Textarea } from "../components/ui/Modal";
 import { formatDate, daysUntil } from "../lib/utils";
 import { useApp } from "../store/AppContext";
+import { useRole, isAtLeast } from "../hooks/useRole";
 import {
   createDocument,
   updateDocument,
@@ -65,7 +66,9 @@ const emptyForm = {
   name: "",
   type: "rams" as DocumentType,
   related_to: "company" as DocumentRelatedTo,
+  related_id: "",
   related_name: "",
+  visibility: "manager" as "manager" | "assigned_job" | "company",
   issued_date: new Date().toISOString().split("T")[0],
   expiry_date: "",
   notes: "",
@@ -73,6 +76,7 @@ const emptyForm = {
 
 export function DocumentsPage() {
   const confirm = useConfirm();
+  const canManage = isAtLeast(useRole(), "manager");
   const { state, dispatch } = useApp();
   const { documents } = state;
   const [, setLocation] = useLocation();
@@ -134,7 +138,9 @@ export function DocumentsPage() {
       name: doc.name,
       type: doc.type,
       related_to: doc.related_to,
+      related_id: doc.related_id ?? "",
       related_name: doc.related_name ?? "",
+      visibility: doc.visibility ?? "manager",
       issued_date: doc.issued_date ?? "",
       expiry_date: doc.expiry_date ?? "",
       notes: doc.notes ?? "",
@@ -163,11 +169,13 @@ export function DocumentsPage() {
           name: form.name.trim(),
           type: form.type,
           relatedTo: form.related_to,
+          relatedId: form.related_id || undefined,
           relatedName: form.related_name || undefined,
+          visibility: form.visibility,
           issuedDate: form.issued_date || undefined,
           expiryDate: form.expiry_date || undefined,
           notes: form.notes || undefined,
-        });
+        } as any);
         dispatch({
           type: "UPDATE_DOCUMENT",
           id: editingId,
@@ -190,7 +198,9 @@ export function DocumentsPage() {
           name: form.name.trim(),
           type: form.type,
           relatedTo: form.related_to,
+          relatedId: form.related_id || undefined,
           relatedName: form.related_name || undefined,
+          visibility: form.visibility,
           issuedDate: form.issued_date || undefined,
           expiryDate: form.expiry_date || undefined,
           notes: form.notes || undefined,
@@ -247,9 +257,11 @@ export function DocumentsPage() {
             RAMS, calibration certs, Part P &amp; insurance
           </p>
         </div>
-        <Btn onClick={openNew}>
-          <Plus className="w-4 h-4" strokeWidth={1.5} /> Add Document
-        </Btn>
+        {canManage && (
+          <Btn onClick={openNew}>
+            <Plus className="w-4 h-4" strokeWidth={1.5} /> Add Document
+          </Btn>
+        )}
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -586,27 +598,33 @@ export function DocumentsPage() {
             <Panel
               actions={
                 <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => openEdit(selectedDoc)}
-                    className="p-1 transition-colors hover:bg-[var(--surface-3)]"
-                    style={{ color: "var(--muted)" }}
-                    title="Edit document"
-                  >
-                    <Pencil className="w-4 h-4" strokeWidth={1.5} />
-                  </button>
-                  <button
-                    onClick={() =>
-                      handleDelete(selectedDoc.id, selectedDoc.name)
-                    }
-                    aria-label="Delete document"
-                    className="p-1 transition-colors hover:bg-red-50"
-                    style={{ color: "var(--danger)" }}
-                  >
-                    <Trash2 className="w-4 h-4" strokeWidth={1.5} />
-                  </button>
+                  {canManage && (
+                    <button
+                      onClick={() => openEdit(selectedDoc)}
+                      aria-label="Edit document"
+                      className="el-icon-btn transition-colors hover:bg-[var(--surface-3)]"
+                      style={{ color: "var(--muted)" }}
+                      title="Edit document"
+                    >
+                      <Pencil className="w-4 h-4" strokeWidth={1.5} />
+                    </button>
+                  )}
+                  {canManage && (
+                    <button
+                      onClick={() =>
+                        handleDelete(selectedDoc.id, selectedDoc.name)
+                      }
+                      aria-label="Delete document"
+                      className="el-icon-btn transition-colors hover:bg-red-50"
+                      style={{ color: "var(--danger)" }}
+                    >
+                      <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+                    </button>
+                  )}
                   <button
                     onClick={() => setSelected(null)}
                     aria-label="Close document details"
+                    className="el-icon-btn transition-colors hover:bg-[var(--surface-3)]"
                     style={{ color: "var(--muted)" }}
                   >
                     <X className="w-4 h-4" strokeWidth={1.5} />
@@ -704,7 +722,7 @@ export function DocumentsPage() {
                         className="p-3 text-xs font-mono font-medium"
                         style={{
                           backgroundColor: "var(--surface-2)",
-                          border: `1px solid ${color}30`,
+                          border: `1px solid color-mix(in srgb, ${color} 25%, transparent)`,
                           color,
                         }}
                       >
@@ -812,15 +830,60 @@ export function DocumentsPage() {
               </Select>
             </Field>
           </div>
-          <Field label="Related Name" hint="e.g. Job name, subcontractor name">
-            <Input
-              value={form.related_name}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, related_name: e.target.value }))
-              }
-              placeholder="e.g. Unit 4 Distribution Board Upgrade"
-            />
-          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Access Visibility">
+              <Select
+                value={form.visibility}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    visibility: e.target.value as
+                      | "manager"
+                      | "assigned_job"
+                      | "company",
+                  }))
+                }
+              >
+                <option value="manager">Managers &amp; Admins only</option>
+                <option value="assigned_job">Assigned job electricians</option>
+                <option value="company">All staff (company-wide)</option>
+              </Select>
+            </Field>
+            {form.related_to === "job" ? (
+              <Field label="Linked Job">
+                <Select
+                  value={form.related_id}
+                  onChange={(e) => {
+                    const job = state.jobs.find((j) => j.id === e.target.value);
+                    setForm((f) => ({
+                      ...f,
+                      related_id: e.target.value,
+                      related_name: job
+                        ? `${job.job_number} — ${job.title}`
+                        : f.related_name,
+                    }));
+                  }}
+                >
+                  <option value="">Select job…</option>
+                  {state.jobs.map((j) => (
+                    <option key={j.id} value={j.id}>
+                      {j.job_number} — {j.title}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : (
+              <Field label="Related Name" hint="e.g. Subcontractor or asset">
+                <Input
+                  value={form.related_name}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, related_name: e.target.value }))
+                  }
+                  placeholder="e.g. Unit 4 Distribution Board Upgrade"
+                />
+              </Field>
+            )}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Issue Date">
               <Input
@@ -888,6 +951,8 @@ export function DocumentsPage() {
                   </span>
                 </div>
                 <button
+                  type="button"
+                  aria-label="Remove selected file"
                   onClick={() => {
                     setSelectedFile(null);
                     if (fileInputRef.current) fileInputRef.current.value = "";

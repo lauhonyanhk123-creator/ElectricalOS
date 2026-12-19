@@ -149,7 +149,9 @@ function fmt(n: number) {
 function fmtDate(s: string | null | undefined) {
   if (!s) return "—";
   try {
-    return new Date(s).toLocaleDateString("en-GB", {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) return s;
+    return d.toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -165,15 +167,16 @@ interface Props {
 }
 
 export function QuotePDF({ quote, company }: Props) {
-  const companyName = company?.companyName ?? "ElectricalOS Ltd";
-  const companyLogo = company?.companyLogo ?? "";
-  const companyAddress = company?.address ?? "";
-  const companyNumber = company?.companyNumber ?? "";
-  const vatNumber = company?.vatNumber ?? "";
-  const schemeBody = company?.schemeBody ?? "";
-  const schemeRegNumber = company?.schemeRegNumber ?? "";
+  const companyName = company?.companyName || "ElectricalOS Ltd";
+  const rawLogo = company?.companyLogo || "";
+  const companyLogo = rawLogo.startsWith("data:image/svg") ? "" : rawLogo;
+  const companyAddress = company?.address || "";
+  const companyNumber = company?.companyNumber || "";
+  const vatNumber = company?.vatNumber || "";
+  const schemeBody = company?.schemeBody || "";
+  const schemeRegNumber = company?.schemeRegNumber || "";
   const paymentTerms =
-    company?.quoteTerms ?? company?.paymentTerms ?? "30 days net from invoice";
+    company?.quoteTerms || company?.paymentTerms || "30 days net from invoice";
   const effectiveVatRate = quote.reverse_charge
     ? 0
     : quote.vat_rate != null
@@ -416,7 +419,51 @@ export function QuotePDF({ quote, company }: Props) {
           </Text>
         </View>
 
-        <View style={S.footer}>
+        {quote.status !== "accepted" && quote.status !== "declined" && (
+          <View
+            style={{
+              marginTop: 24,
+              paddingTop: 12,
+              borderTopWidth: 1,
+              borderTopColor: "#d9d4ce",
+              flexDirection: "row",
+              gap: 24,
+            }}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={S.termsLabel}>Accepted By (Signature)</Text>
+              <View
+                style={{
+                  borderBottomWidth: 1,
+                  borderBottomColor: "#7a7469",
+                  height: 24,
+                }}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={S.termsLabel}>Printed Name</Text>
+              <View
+                style={{
+                  borderBottomWidth: 1,
+                  borderBottomColor: "#7a7469",
+                  height: 24,
+                }}
+              />
+            </View>
+            <View style={{ width: 100 }}>
+              <Text style={S.termsLabel}>Date</Text>
+              <View
+                style={{
+                  borderBottomWidth: 1,
+                  borderBottomColor: "#7a7469",
+                  height: 24,
+                }}
+              />
+            </View>
+          </View>
+        )}
+
+        <View style={S.footer} fixed>
           <Text style={S.footerText}>
             {companyName}
             {schemeBody ? ` · ${schemeBody}` : ""}
@@ -425,7 +472,12 @@ export function QuotePDF({ quote, company }: Props) {
           <Text style={S.footerText}>
             {quote.quote_number} · Valid until {fmtDate(quote.valid_until)}
           </Text>
-          <Text style={S.footerText}>Page 1</Text>
+          <Text
+            style={S.footerText}
+            render={({ pageNumber, totalPages }) =>
+              `Page ${pageNumber} of ${totalPages}`
+            }
+          />
         </View>
       </Page>
     </Document>

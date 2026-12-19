@@ -1,7 +1,13 @@
 import { env } from "cloudflare:test";
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
-import { createDb, ramsTable } from "@workspace/db";
+import {
+  createDb,
+  jobAssignmentsTable,
+  jobsTable,
+  ramsTable,
+  userTable,
+} from "@workspace/db";
 import { eq } from "drizzle-orm";
 import ramsRouter from "./rams";
 import type { AppEnv } from "../types";
@@ -126,12 +132,44 @@ describe("full write cycle for /rams/:id", () => {
     expect(rowsAfterDelete).toHaveLength(0);
   });
 
-  it("rejects create/update/delete from an electrician but allows acknowledge", async () => {
+  it("rejects create/update/delete from an electrician, blocks unassigned ack, and allows assigned ack", async () => {
+    const now = new Date();
+    await db
+      .insert(userTable)
+      .values({
+        id: "integration-test-user",
+        name: "Field Electrician",
+        email: "elec-rams@example.com",
+        role: "electrician",
+        active: true,
+        emailVerified: false,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+    await db
+      .insert(jobsTable)
+      .values({
+        id: "rams-assigned-job",
+        jobNumber: "EL-RAMS-1",
+        title: "Assigned RAMS job",
+      })
+      .onConflictDoNothing();
+    await db
+      .insert(jobAssignmentsTable)
+      .values({
+        jobId: "rams-assigned-job",
+        userId: "integration-test-user",
+        assignedAt: now,
+      })
+      .onConflictDoNothing();
+
     const managerApp = buildApp("manager");
     const createRes = await managerApp.request("/rams", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        jobId: "rams-assigned-job",
         title: "Electrician-gate test",
         activity: "Test",
       }),

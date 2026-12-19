@@ -30,6 +30,11 @@
     "prettier": "^3.8.3",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.67.0",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
+  },
+  "pnpm": {
+    "overrides": {
+      "vite": "^7.3.8"
+    }
   }
 }

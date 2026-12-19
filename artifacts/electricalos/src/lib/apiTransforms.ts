@@ -194,6 +194,11 @@ export function toJob(r: JobRecord): Job {
     description: r.description ?? null,
     created_at: r.createdAt,
     lead_electrician: r.leadElectrician ?? null,
+    assigned_user_ids: Array.isArray(
+      (r as unknown as Record<string, unknown>).assignedUserIds,
+    )
+      ? ((r as unknown as Record<string, unknown>).assignedUserIds as string[])
+      : [],
     engineer_count: r.engineerCount ?? null,
     part_p_notifiable: r.partPNotifiable,
     dno_notification_ref: r.dnoNotificationRef ?? null,
@@ -360,6 +365,9 @@ export function toDocument(r: DocumentRecord): Document {
     related_name: r.relatedName ?? null,
     notes: r.notes ?? null,
     file_path: (r as any).filePath ?? null,
+    visibility:
+      ((r as unknown as Record<string, unknown>)
+        .visibility as Document["visibility"]) ?? "manager",
     created_at: r.createdAt,
   };
 }

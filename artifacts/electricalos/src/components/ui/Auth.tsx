@@ -54,7 +54,7 @@ export function AuthCard({
             color: "var(--ink-navy)",
           }}
         >
-          ELECTRICAL<span style={{ color: "var(--amber)" }}>OS</span>
+          ELECTRICAL<span style={{ color: "#a16207" }}>OS</span>
         </span>
       </div>
       <h1

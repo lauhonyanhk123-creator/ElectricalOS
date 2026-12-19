@@ -1,7 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "electricalos",
-  "compatibility_date": "2025-08-25",
+  "compatibility_date": "2026-08-15",
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 },
+  },
   // Frontend is a static Vite SPA build (see vite.config.ts outDir) -
   // served as Cloudflare Workers static assets. A thin Worker script
   // (worker/index.js) also sits in front of the assets: it only runs for
@@ -14,7 +19,7 @@
     "directory": "dist/public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"],
+    "run_worker_first": ["/api", "/api/*"],
   },
   "services": [
     {
@@ -33,6 +38,11 @@
     "production": {
       "name": "electricalos-production",
       "account_id": "ad5f455a1d44212f6a639eda6d1326f5",
+      "observability": {
+        "enabled": true,
+        "logs": { "enabled": true, "head_sampling_rate": 1 },
+        "traces": { "enabled": true, "head_sampling_rate": 0.1 },
+      },
       "services": [
         {
           "binding": "API",

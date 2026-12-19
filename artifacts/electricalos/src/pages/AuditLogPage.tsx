@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
+import { toast } from "sonner";
 import { Search, Clock, Filter } from "lucide-react";
+import { useRole, isAtLeast } from "../hooks/useRole";
 import { Panel } from "../components/ui/Panel";
 import { StatCard } from "../components/ui/StatCard";
 import { Badge } from "../components/ui/Badge";
@@ -84,6 +86,7 @@ function dayLabel(dateStr: string): string {
 }
 
 export function AuditLogPage() {
+  const isAdmin = isAtLeast(useRole(), "admin");
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -91,20 +94,26 @@ export function AuditLogPage() {
   const [actionFilter, setActionFilter] = useState("all");
   const [days, setDays] = useState("30");
   const [selected, setSelected] = useState<AuditLog | null>(null);
-  const [forbidden, setForbidden] = useState(false);
+  const [forbidden, setForbidden] = useState(!isAdmin);
 
   useEffect(() => {
+    if (!isAdmin) {
+      setForbidden(true);
+      setLoading(false);
+      return;
+    }
+    const controller = new AbortController();
     setLoading(true);
     const params = new URLSearchParams({ days, limit: "500" });
     if (entityFilter !== "all") params.set("entityType", entityFilter);
-    fetch(`${BASE}/api/audit-logs?${params}`)
+    fetch(`${BASE}/api/audit-logs?${params}`, { signal: controller.signal })
       .then(async (r) => {
-        // The audit trail is admin-only; a non-admin (e.g. a manager who
-        // reaches this route by URL) gets 403. Show a clear access message
-        // instead of a misleading empty table.
         if (r.status === 403) {
           setForbidden(true);
           return null;
+        }
+        if (!r.ok) {
+          throw new Error(`HTTP ${r.status}`);
         }
         setForbidden(false);
         return r.json();
@@ -112,9 +121,13 @@ export function AuditLogPage() {
       .then((data) => {
         if (Array.isArray(data)) setLogs(data);
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        toast.error("Failed to load audit logs");
+      })
       .finally(() => setLoading(false));
-  }, [days, entityFilter]);
+    return () => controller.abort();
+  }, [isAdmin, days, entityFilter]);
 
   const filtered = logs.filter((l) => {
     if (actionFilter !== "all" && l.action !== actionFilter) return false;

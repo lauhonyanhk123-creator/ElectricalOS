@@ -3,6 +3,7 @@ import {
   text,
   integer,
   uniqueIndex,
+  index,
 } from "drizzle-orm/sqlite-core";
 
 /**
@@ -119,18 +120,22 @@ export const verificationTable = sqliteTable("verification", {
  * `POST /invitations/accept` route looks it up, creates the Better Auth
  * user server-side, stamps the invited role onto it, and marks `acceptedAt`.
  */
-export const invitationsTable = sqliteTable("invitations", {
-  id: text("id").primaryKey(),
-  email: text("email").notNull(),
-  role: text("role").notNull(),
-  token: text("token").notNull().unique(),
-  invitedBy: text("invited_by").references(() => userTable.id),
-  createdAt: integer("created_at", { mode: "timestamp_ms" })
-    .notNull()
-    .$defaultFn(() => new Date()),
-  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-  acceptedAt: integer("accepted_at", { mode: "timestamp_ms" }),
-});
+export const invitationsTable = sqliteTable(
+  "invitations",
+  {
+    id: text("id").primaryKey(),
+    email: text("email").notNull(),
+    role: text("role").notNull(),
+    token: text("token").notNull().unique(),
+    invitedBy: text("invited_by").references(() => userTable.id),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    acceptedAt: integer("accepted_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [index("invitations_email_idx").on(table.email)],
+);
 
 export type User = typeof userTable.$inferSelect;
 export type Session = typeof sessionTable.$inferSelect;

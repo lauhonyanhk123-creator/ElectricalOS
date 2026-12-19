@@ -32,6 +32,7 @@ export const timesheetsTable = sqliteTable(
   },
   (table) => [
     index("timesheets_job_id_idx").on(table.jobId),
+    index("timesheets_user_id_idx").on(table.userId),
     index("timesheets_work_date_idx").on(table.workDate),
     index("timesheets_status_idx").on(table.status),
   ],

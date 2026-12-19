@@ -61,6 +61,11 @@ export function useUpload(options: UseUploadOptions = {}) {
 
   const requestUploadUrl = useCallback(
     async (file: File): Promise<UploadResponse> => {
+      if (!file.type) {
+        throw new Error(
+          "Could not determine file type. Allowed: PDF, PNG, JPEG, WebP, CSV, TXT, Word, Excel.",
+        );
+      }
       const response = await fetch(`${basePath}/uploads/request-url`, {
         method: "POST",
         headers: {
@@ -69,7 +74,7 @@ export function useUpload(options: UseUploadOptions = {}) {
         body: JSON.stringify({
           name: file.name,
           size: file.size,
-          contentType: file.type || "application/octet-stream",
+          contentType: file.type,
         }),
       });
 
@@ -80,7 +85,7 @@ export function useUpload(options: UseUploadOptions = {}) {
 
       return response.json();
     },
-    [],
+    [basePath],
   );
 
   const uploadToPresignedUrl = useCallback(
@@ -89,7 +94,7 @@ export function useUpload(options: UseUploadOptions = {}) {
         method: "PUT",
         body: file,
         headers: {
-          "Content-Type": file.type || "application/octet-stream",
+          "Content-Type": file.type,
         },
       });
 
@@ -99,6 +104,8 @@ export function useUpload(options: UseUploadOptions = {}) {
     },
     [],
   );
+
+  const { onSuccess, onError } = options;
 
   const uploadFile = useCallback(
     async (file: File): Promise<UploadResponse | null> => {
@@ -114,18 +121,18 @@ export function useUpload(options: UseUploadOptions = {}) {
         await uploadToPresignedUrl(file, uploadResponse.uploadURL);
 
         setProgress(100);
-        options.onSuccess?.(uploadResponse);
+        onSuccess?.(uploadResponse);
         return uploadResponse;
       } catch (err) {
         const error = err instanceof Error ? err : new Error("Upload failed");
         setError(error);
-        options.onError?.(error);
+        onError?.(error);
         return null;
       } finally {
         setIsUploading(false);
       }
     },
-    [requestUploadUrl, uploadToPresignedUrl, options],
+    [requestUploadUrl, uploadToPresignedUrl, onSuccess, onError],
   );
 
   const getUploadParameters = useCallback(
@@ -136,6 +143,11 @@ export function useUpload(options: UseUploadOptions = {}) {
       url: string;
       headers?: Record<string, string>;
     }> => {
+      if (!file.type) {
+        throw new Error(
+          "Could not determine file type. Allowed: PDF, PNG, JPEG, WebP, CSV, TXT, Word, Excel.",
+        );
+      }
       const response = await fetch(`${basePath}/uploads/request-url`, {
         method: "POST",
         headers: {
@@ -144,7 +156,7 @@ export function useUpload(options: UseUploadOptions = {}) {
         body: JSON.stringify({
           name: file.name,
           size: file.size,
-          contentType: file.type || "application/octet-stream",
+          contentType: file.type,
         }),
       });
 
@@ -156,10 +168,10 @@ export function useUpload(options: UseUploadOptions = {}) {
       return {
         method: "PUT",
         url: data.uploadURL,
-        headers: { "Content-Type": file.type || "application/octet-stream" },
+        headers: { "Content-Type": file.type },
       };
     },
-    [],
+    [basePath],
   );
 
   return {

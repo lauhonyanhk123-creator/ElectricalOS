@@ -388,7 +388,7 @@ export function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                         className="text-xs px-1.5 py-0.5 rounded-none"
                         style={{
                           color: r.badgeColor,
-                          backgroundColor: `${r.badgeColor}1f`,
+                          backgroundColor: `color-mix(in srgb, ${r.badgeColor} 14%, transparent)`,
                           fontFamily: "'JetBrains Mono', monospace",
                         }}
                       >

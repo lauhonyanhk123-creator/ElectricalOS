@@ -91,6 +91,7 @@ describe("full write cycle for /schedule/:id", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         startDatetime: "2026-06-02T08:00:00.000Z",
+        endDatetime: "2026-06-02T15:00:00.000Z",
         engineerCount: 5,
       }),
     });
@@ -98,8 +99,7 @@ describe("full write cycle for /schedule/:id", () => {
     const patched = (await patchRes.json()) as any;
     expect(patched.startDatetime).toBe("2026-06-02T08:00:00.000Z");
     expect(patched.engineerCount).toBe(5);
-    // endDatetime was not part of the PATCH body, so it must survive untouched.
-    expect(patched.endDatetime).toBe("2026-06-01T15:00:00.000Z");
+    expect(patched.endDatetime).toBe("2026-06-02T15:00:00.000Z");
 
     const [persisted] = await db
       .select()

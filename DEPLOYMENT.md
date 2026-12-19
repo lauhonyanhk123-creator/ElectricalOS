@@ -2,8 +2,9 @@
 
 ElectricalOS deploys as two separate Cloudflare projects:
 
-- The **frontend** (`artifacts/electricalos`) is a static Vite build, deployed
-  to **Cloudflare Pages**.
+- The **frontend** (`artifacts/electricalos`) is a static Vite build deployed
+  as **Cloudflare Workers static assets** (`worker/index.js`, routing `/api`
+  and `/api/*` to the API Worker via a service binding `env.API`).
 - The **API** (`artifacts/api-server`, Hono) is deployed as a **Cloudflare
   Worker**, backed by three Cloudflare bindings: **D1** (SQLite database),
   **R2** (object storage for RAMS PDFs, test certs, ECS/scheme certs, site photos)
@@ -115,8 +116,11 @@ block (committed to the repo, or overridden per environment under `env.*`):
 
 ```bash
 pnpm exec wrangler secret put BETTER_AUTH_SECRET
+pnpm exec wrangler secret put RESEND_API_KEY                  # optional (transactional email)
 pnpm exec wrangler secret put XERO_CLIENT_SECRET              # optional, + QUICKBOOKS_/SAGE_/FREEAGENT_ equivalents
 ```
+
+Also set `EMAIL_FROM` in `wrangler.jsonc` `vars` (e.g. `"ElectricalOS <noreply@yourdomain.com>"`) using a Resend-verified sender domain; otherwise `email.ts` falls back to Resend's sandbox sender `onboarding@resend.dev`.
 
 `APP_URL` and `BETTER_AUTH_SECRET` are the only strictly required ones — the
 Worker checks these on every request (`src/lib/validateEnv.ts`) and returns a
@@ -239,11 +243,10 @@ pnpm exec wrangler d1 execute electricalos --remote --command "
 
 Push new commits to `main`:
 
-- `.github/workflows/deploy-auto.yml` runs automatically to apply pending D1
-  migrations (`wrangler d1 migrations apply electricalos --remote`) and deploy
-  both Workers for the primary client using `CLOUDFLARE_API_TOKEN`.
-- If the frontend is _also_ connected via Cloudflare Pages' own Git
-  integration (Step 5), that project rebuilds and redeploys independently.
+- `.github/workflows/deploy-auto.yml` runs automatically on push to `main`:
+  it runs `.github/workflows/ci.yml` first, and only when CI passes does it
+  apply pending D1 migrations (`wrangler d1 migrations apply electricalos --env production --remote`)
+  and deploy both Workers for `production` using `CLOUDFLARE_API_TOKEN`.
 
 ## Custom domain
 

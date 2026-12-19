@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { Database } from "@workspace/db";
 import { timesheetsTable, jobsTable } from "@workspace/db";
-import { eq, desc, inArray } from "drizzle-orm";
+import { and, eq, desc, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 import { CreateTimesheetInput, UpdateTimesheetInput } from "@workspace/api-zod";
 import { getUserRole, requireRole } from "../lib/auth.js";
@@ -78,6 +78,7 @@ router.get("/timesheets", requireRole("electrician"), async (c) => {
           title: jobsTable.title,
         })
         .from(jobsTable)
+        .where(inArray(jobsTable.id, jobIds))
     : [];
   const jobMap = new Map(jobs.map((j) => [j.id, j]));
   return c.json(
@@ -118,6 +119,7 @@ router.post("/timesheets", requireRole("electrician"), async (c) => {
       id,
       ...data,
       userId: callerId,
+      createdBy: callerId,
       hoursWorked,
       overtimeHours,
       dayRate,
@@ -151,7 +153,13 @@ router.post("/timesheets/approve", requireRole("manager"), async (c) => {
       approvedAt: now,
       queryReason: null,
     })
-    .where(inArray(timesheetsTable.id, parsed.data.ids))
+    .where(
+      and(
+        inArray(timesheetsTable.id, parsed.data.ids),
+        ne(timesheetsTable.status, "approved"),
+        ne(timesheetsTable.userId, approver),
+      ),
+    )
     .returning();
   await logAudit(c, "timesheet", "bulk", "approve", {
     count: updated.length,
@@ -219,6 +227,12 @@ router.patch("/timesheets/:id", requireRole("electrician"), async (c) => {
   if (dayRate !== undefined) updates.dayRate = dayRate;
 
   if (data.status === "approved") {
+    if (existing.userId && callerId && existing.userId === callerId) {
+      return c.json(
+        { error: "Forbidden: you cannot approve your own timesheet" },
+        403,
+      );
+    }
     updates.approvedBy = callerId ?? "manager";
     updates.approvedAt = new Date();
     updates.queryReason = null;
@@ -227,20 +241,29 @@ router.patch("/timesheets/:id", requireRole("electrician"), async (c) => {
     updates.approvedAt = null;
   }
 
+  const mergedHours =
+    (updates.hoursWorked as number | undefined) ?? existing.hoursWorked;
+  const mergedOvertime =
+    (updates.overtimeHours as number | undefined) ??
+    existing.overtimeHours ??
+    0;
+  if (mergedHours + mergedOvertime > 24) {
+    return c.json(
+      {
+        error: "Total hours worked + overtime cannot exceed 24 hours per day",
+      },
+      400,
+    );
+  }
+
   if (
     updates.hoursWorked !== undefined ||
     updates.overtimeHours !== undefined ||
     updates.dayRate !== undefined
   ) {
-    const h =
-      (updates.hoursWorked as number | undefined) ?? existing.hoursWorked;
-    const ot =
-      (updates.overtimeHours as number | undefined) ??
-      existing.overtimeHours ??
-      0;
     const d =
       (updates.dayRate as number | null | undefined) ?? existing.dayRate;
-    updates.cost = computeCost(h, ot, d);
+    updates.cost = computeCost(mergedHours, mergedOvertime, d);
   }
   const [row] = await db
     .update(timesheetsTable)
@@ -271,6 +294,14 @@ router.delete("/timesheets/:id", requireRole("electrician"), async (c) => {
         403,
       );
     }
+  } else if (existing.status === "approved") {
+    return c.json(
+      {
+        error:
+          "Approved timesheets cannot be deleted. Return to queried/pending first if a correction is needed.",
+      },
+      409,
+    );
   }
   await db.delete(timesheetsTable).where(eq(timesheetsTable.id, id));
   await logAudit(c, "timesheet", id, "delete", null);

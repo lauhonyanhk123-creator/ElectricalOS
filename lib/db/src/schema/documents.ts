@@ -16,6 +16,7 @@ export const documentsTable = sqliteTable(
     relatedName: text("related_name"),
     notes: text("notes"),
     filePath: text("file_path"),
+    visibility: text("visibility").notNull().default("manager"),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .notNull()
       .$defaultFn(() => new Date()),

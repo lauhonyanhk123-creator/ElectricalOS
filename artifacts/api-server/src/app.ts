@@ -89,7 +89,8 @@ app.use(async (c, next) =>
  * origin.
  */
 app.use(async (c, next) => {
-  const origin = c.env.APP_URL ? c.env.APP_URL.replace(/\/+$/, "") : "*";
+  if (!c.env.APP_URL) return next();
+  const origin = c.env.APP_URL.replace(/\/+$/, "");
   return cors({ credentials: true, origin })(c, next);
 });
 
@@ -153,6 +154,16 @@ app.use("/api/*", createApiAnonLimiter());
  * public sign-up" behavior without touching the handler both trusted
  * callers rely on.
  */
+app.use("/api/auth/*", async (c, next) => {
+  const normalized = c.req.path.replace(/\/+/g, "/").toLowerCase();
+  if (
+    normalized === "/api/auth/sign-up" ||
+    normalized.startsWith("/api/auth/sign-up/")
+  ) {
+    return c.json({ error: "Email and password sign up is not enabled" }, 403);
+  }
+  return next();
+});
 app.all("/api/auth/sign-up/*", (c) =>
   c.json({ error: "Email and password sign up is not enabled" }, 403),
 );
@@ -193,6 +204,12 @@ app.notFound((c) =>
  * the client.
  */
 app.onError((err, c) => {
+  if (err instanceof SyntaxError) {
+    return c.json(
+      { error: { message: "Invalid JSON body", status: 400 } },
+      400,
+    );
+  }
   const status =
     typeof (err as unknown as { status?: unknown }).status === "number"
       ? ((err as unknown as { status: number }).status as
@@ -203,8 +220,12 @@ app.onError((err, c) => {
           | 500)
       : 500;
 
+  const safePath = c.req.path.replace(
+    /^\/api\/portal\/[^/]+/,
+    "/api/portal/[redacted]",
+  );
   logger.error(
-    { err, status, method: c.req.method, url: c.req.url },
+    { err, status, method: c.req.method, path: safePath },
     "Unhandled request error",
   );
 

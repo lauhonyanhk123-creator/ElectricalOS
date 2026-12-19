@@ -38,6 +38,7 @@ export interface Job {
   description: string | null;
   created_at: string;
   lead_electrician: string | null;
+  assigned_user_ids?: string[];
   engineer_count: number | null;
   part_p_notifiable: boolean;
   dno_notification_ref: string | null;
@@ -308,6 +309,7 @@ export interface Document {
   related_name: string | null;
   notes: string | null;
   file_path: string | null;
+  visibility?: "manager" | "assigned_job" | "company";
   created_at: string;
 }
 

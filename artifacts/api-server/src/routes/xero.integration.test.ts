@@ -433,14 +433,13 @@ describe("Xero integration routes", () => {
     const app = buildApp();
     const res = await app.request("/xero/accounts", undefined, {
       ...testBindings(),
-      BETTER_AUTH_SECRET: "",
     } as Bindings);
     expect(res.status).toBe(200);
 
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     const [conn] = await db.select().from(xeroConnectionTable);
-    expect(conn.accessToken).toBe("refreshed-access-token");
-    expect(conn.refreshToken).toBe("refreshed-refresh-token");
+    expect(conn.accessToken.startsWith("enc:v1:")).toBe(true);
+    expect(conn.refreshToken.startsWith("enc:v1:")).toBe(true);
   });
 
   it("encrypts refreshed OAuth tokens at rest using AES-GCM when BETTER_AUTH_SECRET is configured", async () => {
